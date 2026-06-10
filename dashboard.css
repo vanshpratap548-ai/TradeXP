@@ -1953,3 +1953,187 @@
   cursor: not-allowed;
 }
 
+/* ================= MOBILE RESPONSIVENESS AND OVERFLOW FIXES ================= */
+
+@media (max-width: 1024px) {
+  .dashboard-container {
+    padding: 0 16px 100px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Offset for sticky bottom nav */
+  .dashboard-body {
+    padding-bottom: 80px;
+  }
+  
+  .navbar-container {
+    padding: 0 16px;
+  }
+  
+  /* Hide search bar and subtext to fit layout on mobile top bar */
+  .search-box {
+    display: none !important;
+  }
+  
+  .nav-divider, .nav-subtitle {
+    display: none !important;
+  }
+  
+  /* Welcome stats layout wrap */
+  .welcome-stats-row {
+    flex-direction: row;
+    gap: 8px;
+  }
+  
+  .welcome-stat-pill {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+  }
+  
+  /* Adjust statistics block spacing */
+  .welcome-section {
+    padding: 16px;
+    gap: 16px;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  
+  .level-progress-block {
+    flex: 1 1 100%;
+    padding: 14px;
+  }
+  
+  /* Hide large profile text, only show avatar */
+  .profile-name-span, .chevron-icon {
+    display: none !important;
+  }
+  
+  .profile-avatar-btn {
+    padding: 4px;
+    border-radius: 50%;
+  }
+  
+  /* Align elements in the dashboard grid columns */
+  .modules-grid-section .section-header {
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  
+  .module-card {
+    padding: 14px 16px;
+  }
+  
+  .module-header-row {
+    gap: 12px;
+  }
+  
+  .module-radial-progress {
+    width: 56px;
+    height: 56px;
+  }
+  
+  .module-radial-progress svg {
+    width: 56px;
+    height: 56px;
+  }
+  
+  .module-radial-progress circle {
+    r: 24;
+    cx: 28;
+    cy: 28;
+    stroke-width: 4;
+  }
+  
+  /* circ with r=24 is 2*pi*24 = 150.8 */
+  .module-radial-progress circle:nth-child(2) {
+    stroke-dasharray: 150.8;
+    stroke-dashoffset: calc(150.8 - (150.8 * var(--percent)) / 100) !important;
+  }
+  
+  .module-title-text {
+    font-size: 1.15rem !important;
+  }
+  
+  .module-desc-text {
+    font-size: 0.8rem !important;
+  }
+  
+  .lesson-card-item {
+    padding: 8px 10px;
+  }
+  
+  .lesson-item-title {
+    font-size: 0.8rem !important;
+  }
+  
+  /* Sidebar activity/leaderboard layouts */
+  .achievements-section {
+    padding: 16px !important;
+  }
+  
+  .badges-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px;
+  }
+  
+  .badge-item {
+    padding: 12px 8px !important;
+  }
+  
+  .badge-title {
+    font-size: 0.8rem !important;
+  }
+  
+  .badge-desc {
+    display: none !important; /* Hide descriptions to fit columns */
+  }
+  
+  /* Leaderboard responsive fonts */
+  .leaderboard-panel, .activity-panel {
+    padding: 16px !important;
+  }
+  
+  .leaderboard-row {
+    font-size: 0.78rem !important;
+    padding: 8px 6px !important;
+  }
+  
+  .xp-chart-container {
+    height: auto;
+  }
+  
+  .stats-indicators-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px;
+  }
+  
+  /* Touch target sizes */
+  button, a, .btn, .prompt-pill, .bottom-nav-item {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .welcome-headline {
+    font-size: 1.8rem;
+  }
+  
+  .curriculum-intro-row {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .welcome-stats-row {
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+    width: 100%;
+  }
+  
+  .welcome-stat-pill {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+

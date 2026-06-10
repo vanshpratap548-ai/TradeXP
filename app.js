@@ -149,15 +149,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ================= 5. INTERACTIVE TRADING SIMULATOR =================
   // Initial Simulation parameters
-  let wallet = 25000;
+  let wallet = 1000000;
   let streak = 5;
   let xp = 450;
   let currentLevel = 2;
   const xpNeeded = 1000;
   let simulatorTradesCount = 0; // count user actions for Daily Mission check
   
-  // Stock price simulation state (Last 8 coordinates)
-  let prices = [178.50, 179.20, 178.90, 181.10, 180.20, 182.90, 181.40, 182.50];
+  // Stock price simulation state (Last 8 coordinates for Reliance)
+  let prices = [2410.50, 2420.20, 2415.90, 2435.10, 2422.20, 2458.90, 2432.40, 2450.00];
   let currentPrice = prices[prices.length - 1];
   let prevPrice = prices[prices.length - 2];
 
@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
     prices.push(currentPrice);
     
     // Update tickers
-    simPriceVal.textContent = `$${currentPrice.toFixed(2)}`;
+    simPriceVal.textContent = `₹${currentPrice.toFixed(2)}`;
     
     // Calculate total net change from first element in array
     const startPrice = prices[0];
@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
   btnBuy.addEventListener('click', (e) => {
     if (wallet >= currentPrice) {
       wallet = parseFloat((wallet - currentPrice).toFixed(2));
-      walletVal.textContent = `$${wallet.toLocaleString()}`;
+      walletVal.textContent = `₹${wallet.toLocaleString('en-IN')}`;
       
       streak += 1;
       simulatorTradesCount++;
@@ -332,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnSell.addEventListener('click', (e) => {
     wallet = parseFloat((wallet + currentPrice).toFixed(2));
-    walletVal.textContent = `$${wallet.toLocaleString()}`;
+    walletVal.textContent = `₹${wallet.toLocaleString('en-IN')}`;
     
     streak += 1;
     simulatorTradesCount++;
@@ -575,4 +575,216 @@ document.addEventListener('DOMContentLoaded', () => {
     alert("TradeXP Demo video coming soon! Check out the interactive paper trading simulator on the right to see how it works.");
   });
 
+  // ================= 11. AI MENTOR DRAWER LOGIC =================
+  const aiMentorContainer = document.getElementById('ai-mentor-container');
+  const aiMentorLauncher = document.getElementById('ai-mentor-launcher');
+  const aiChatDrawer = document.getElementById('ai-chat-drawer');
+  const aiChatClose = document.getElementById('ai-chat-close');
+  const aiChatMessages = document.getElementById('ai-chat-messages');
+  const aiChatForm = document.getElementById('ai-chat-form');
+  const aiChatInput = document.getElementById('ai-chat-input');
+  const bnavMentor = document.getElementById('bnav-mentor');
+  const footerMentorLink = document.getElementById('footer-mentor-link');
+  const promptPills = document.querySelectorAll('.prompt-pill');
+
+  const toggleAiChat = (state) => {
+    if (state === undefined) {
+      aiChatDrawer.classList.toggle('open');
+    } else if (state) {
+      aiChatDrawer.classList.add('open');
+    } else {
+      aiChatDrawer.classList.remove('open');
+    }
+  };
+
+  if (aiMentorLauncher) aiMentorLauncher.addEventListener('click', () => toggleAiChat());
+  if (aiChatClose) aiChatClose.addEventListener('click', () => toggleAiChat(false));
+  if (bnavMentor) bnavMentor.addEventListener('click', () => toggleAiChat());
+  if (footerMentorLink) {
+    footerMentorLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggleAiChat(true);
+      aiMentorContainer.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  // Handle prompt pills
+  promptPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      const question = pill.getAttribute('data-q');
+      handleUserMsg(question);
+    });
+  });
+
+  // Handle form submission
+  if (aiChatForm) {
+    aiChatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const question = aiChatInput.value.trim();
+      if (question) {
+        handleUserMsg(question);
+        aiChatInput.value = '';
+      }
+    });
+  }
+
+  const handleUserMsg = (text) => {
+    // Append User message
+    appendMsg(text, 'user');
+    
+    // Hide prompt pills after first question to save space
+    const quickPrompts = document.getElementById('ai-quick-prompts');
+    if (quickPrompts) quickPrompts.style.display = 'none';
+
+    // Show Typing indicator
+    const typingIndicator = showTypingIndicator();
+
+    // Generate response
+    setTimeout(() => {
+      typingIndicator.remove();
+      const responseText = getAiResponse(text);
+      appendMsg(responseText, 'bot');
+    }, 1500);
+  };
+
+  const appendMsg = (text, sender) => {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `chat-message ${sender}`;
+    
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'message-content';
+    contentDiv.innerHTML = text.replace(/\n/g, '<br>');
+    
+    msgDiv.appendChild(contentDiv);
+    aiChatMessages.appendChild(msgDiv);
+    
+    // Auto scroll to bottom
+    aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+  };
+
+  const showTypingIndicator = () => {
+    const indicatorDiv = document.createElement('div');
+    indicatorDiv.className = 'chat-message bot typing';
+    indicatorDiv.innerHTML = `
+      <div class="message-content">
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+      </div>
+    `;
+    aiChatMessages.appendChild(indicatorDiv);
+    aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+    return indicatorDiv;
+  };
+
+  const getAiResponse = (query) => {
+    const q = query.toLowerCase();
+    
+    if (q.includes('stock')) {
+      return `📊 **What is a Stock?**\n\nA stock represents fractional ownership in a business. \n\n*Example:* If a company like **Reliance Industries** divides its ownership into 10 Lakh shares and you buy 1,000 shares, you own 0.1% of Reliance! As the company makes profits and expands, your share value grows, and you may receive cash payouts called **dividends**.`;
+    }
+    if (q.includes('option') || q.includes('call') || q.includes('put')) {
+      return `🔄 **Options Trading Explained**\n\nOptions are derivatives that give you the *right* (but not obligation) to buy or sell a stock/index at a fixed price in the future.\n\n* **Call Option (CE):** You buy this if you expect the price to rise (e.g., NIFTY going up).\n* **Put Option (PE):** You buy this if you expect the price to fall (e.g., NIFTY going down).\n\nThink of it like paying a small deposit (premium) to lock the price of a house before it goes up!`;
+    }
+    if (q.includes('support') || q.includes('resistance')) {
+      return `📈 **Support & Resistance**\n\n* **Support (Floor):** A price level where buying demand is strong enough to stop the price from falling further. E.g., NIFTY bouncing back every time it touches 22,800.\n* **Resistance (Ceiling):** A price level where selling pressure overcomes buying interest, stopping the price from rising higher. E.g., NIFTY reversing down whenever it hits 23,500.\n\n*Pro Tip:* A breakout happens when the price pushes past these boundaries with high volume!`;
+    }
+    if (q.includes('nifty') || q.includes('index') || q.includes('sensex')) {
+      return `🇮🇳 **How NIFTY & SENSEX Work**\n\nThese are the benchmark indexes representing the health of the Indian economy:\n\n* **NIFTY 50:** Tracks the weighted performance of the top 50 largest companies listed on the National Stock Exchange (NSE), like Reliance, TCS, HDFC.\n* **SENSEX:** Tracks the top 30 companies on the Bombay Stock Exchange (BSE).\n\nIf NIFTY goes up, it means the top Indian businesses are doing well.`;
+    }
+    if (q.includes('invest') || q.includes('start')) {
+      return `💰 **How to Start Investing in India**\n\n1. **Open Demat & Trading Account:** You need this to buy shares (via brokers like Zerodha, Groww, AngelOne).\n2. **Start Small (SIP):** Invest ₹500 or ₹1,00,00 monthly in a NIFTY 50 Index Mutual Fund. This spreads your money across India's top 50 companies.\n3. **Learn First:** Practice using the TradeXP Paper Trading Simulator before putting in real capital!`;
+    }
+    if (q.includes('future')) {
+      return `⏳ **Futures Trading**\n\nFutures are contract agreements to buy or sell an asset (like NIFTY index or Reliance stock) at a predetermined price on a specified future date.\n\nUnlike options, futures are an *obligation* for both buyers and sellers. Traders use them to hedge risk or trade with high leverage (borrowed money).`;
+    }
+    if (q.includes('risk') || q.includes('stop loss') || q.includes('loss')) {
+      return `🛡️ **Risk Management Rules**\n\n* **1% Rule:** Never risk more than 1% of your total capital on a single trade. E.g., if your account has ₹1,00,000, your maximum loss on a trade should be ₹1,000.\n* **Stop Loss (SL):** A pre-set order that automatically sells your stock if the price falls below a threshold, protecting you from huge losses.`;
+    }
+    
+    return `💡 **TradeXP AI Mentor**\n\nThat's a great question! In the Indian markets (NSE/BSE), it is crucial to understand the basics before entering. \n\nFeel free to ask about:\n* **Nifty 50 & Bank Nifty**\n* **Support and Resistance levels**\n* **Options (Call/Put CE & PE) & Futures**\n* **SEBI regulations & risk management**\n\nOr click one of the quick prompts above!`;
+  };
+
+  // ================= 12. MOBILE STICKY BOTTOM NAV ACTIONS & ACTIVE LINK HIGHLIGHTS =================
+  const bottomNavItems = document.querySelectorAll('.bottom-nav-bar .bottom-nav-item');
+  
+  // Update active status in bottom nav on click
+  bottomNavItems.forEach(item => {
+    item.addEventListener('click', (e) => {
+      if (item.id === 'bnav-mentor') {
+        e.preventDefault();
+        return; // Handled by AI Mentor drawer toggle
+      }
+      bottomNavItems.forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // Highlight bottom nav items based on page scroll
+  window.addEventListener('scroll', () => {
+    let currentSection = '';
+    const sections = document.querySelectorAll('section');
+    sections.forEach(sec => {
+      if (!sec) return;
+      const secTop = sec.offsetTop - 150;
+      if (window.pageYOffset >= secTop) {
+        currentSection = sec.getAttribute('id');
+      }
+    });
+
+    const bnavHome = document.getElementById('bnav-home');
+    const bnavFeatures = document.getElementById('bnav-features');
+
+    if (bnavHome && bnavFeatures) {
+      if (currentSection === 'home' || currentSection === 'stats') {
+        bnavHome.classList.add('active');
+        bnavFeatures.classList.remove('active');
+      } else if (currentSection === 'features' || currentSection === 'journey' || currentSection === 'why') {
+        bnavHome.classList.remove('active');
+        bnavFeatures.classList.add('active');
+      }
+    }
+  });
+
+  // ================= 13. BROWSER HISTORY & BACK BUTTON NAV FIXES =================
+  // Smooth scroll with URL hash support
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      const targetId = this.getAttribute('href');
+      if (targetId === '#' || targetId === '#ai-mentor-container') return;
+      
+      const targetElement = document.querySelector(targetId);
+      if (targetElement) {
+        e.preventDefault();
+        
+        // Push state to browser history
+        history.pushState({ target: targetId }, "", targetId);
+        
+        targetElement.scrollIntoView({
+          behavior: 'smooth'
+        });
+
+        // Close mobile hamburger menu
+        if (hamburgerToggle && hamburgerToggle.classList.contains('active')) {
+          hamburgerToggle.classList.remove('active');
+          navMenu.classList.remove('mobile-open');
+        }
+      }
+    });
+  });
+
+  // Handle browser back/forward buttons
+  window.addEventListener('popstate', (event) => {
+    const hash = window.location.hash;
+    if (hash) {
+      const targetElement = document.querySelector(hash);
+      if (targetElement) {
+        targetElement.scrollIntoView({
+          behavior: 'smooth'
+        });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
 });
