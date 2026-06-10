@@ -959,4 +959,906 @@ document.addEventListener('DOMContentLoaded', () => {
   updateTicker();
   drawChart();
   updatePortfolioSummary();
-});
+
+  // ================================================================
+  //  PAGE-LEVEL TAB SWITCHER  (Terminal ↔ Portfolio)
+  // ================================================================
+  const pageTabBtns = document.querySelectorAll('.page-tab');
+  const viewTerminal = document.getElementById('view-terminal');
+  const viewPortfolio = document.getElementById('view-portfolio');
+
+  pageTabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      pageTabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const page = btn.getAttribute('data-page');
+      if (page === 'terminal') {
+        viewTerminal.style.display = '';
+        viewTerminal.classList.add('active');
+        viewPortfolio.style.display = 'none';
+        viewPortfolio.classList.remove('active');
+      } else {
+        viewTerminal.style.display = 'none';
+        viewTerminal.classList.remove('active');
+        viewPortfolio.style.display = '';
+        viewPortfolio.classList.add('active');
+        refreshPortfolioSection();
+      }
+    });
+  });
+
+}); // end DOMContentLoaded
+
+
+// ================================================================
+//  PORTFOLIO MODULE  (runs outside the main closure for clean scoping)
+// ================================================================
+(function PortfolioModule() {
+
+  // ---- All NSE stock data (extended list for watchlist) ----
+  const ALL_STOCKS = {
+    NIFTY:      { name: 'NIFTY 50 INDEX',             basePrice: 23356.20, tickSize: 1.5,  sector: 'Index' },
+    RELIANCE:   { name: 'RELIANCE INDUSTRIES',         basePrice: 2950.50,  tickSize: 0.35, sector: 'Energy' },
+    TCS:        { name: 'TATA CONSULTANCY SERVICES',   basePrice: 3850.75,  tickSize: 0.50, sector: 'IT' },
+    INFY:       { name: 'INFOSYS LTD',                 basePrice: 1654.30,  tickSize: 0.25, sector: 'IT' },
+    HDFCBANK:   { name: 'HDFC BANK LTD',               basePrice: 1720.40,  tickSize: 0.30, sector: 'Banking' },
+    SBIN:       { name: 'STATE BANK OF INDIA',          basePrice: 830.40,   tickSize: 0.15, sector: 'Banking' },
+    ICICIBANK:  { name: 'ICICI BANK LTD',              basePrice: 1125.60,  tickSize: 0.20, sector: 'Banking' },
+    TATAMOTORS: { name: 'TATA MOTORS LTD',             basePrice: 960.15,   tickSize: 0.20, sector: 'Auto' },
+    WIPRO:      { name: 'WIPRO LTD',                   basePrice: 457.80,   tickSize: 0.10, sector: 'IT' },
+    BAJFINANCE: { name: 'BAJAJ FINANCE LTD',           basePrice: 7214.50,  tickSize: 1.0,  sector: 'Finance' }
+  };
+
+  // Live price store (updated by ticker)
+  const livePrices = {};
+  const priceHistories = {};
+
+  // Initialise live prices & mini-histories
+  Object.keys(ALL_STOCKS).forEach(key => {
+    const stock = ALL_STOCKS[key];
+    let price = stock.basePrice;
+    livePrices[key] = { price, change: 0, changePct: 0 };
+    priceHistories[key] = [];
+    for (let i = 0; i < 20; i++) {
+      const delta = (Math.random() - 0.5) * stock.tickSize * 3;
+      price = Math.max(stock.basePrice * 0.92, Math.min(stock.basePrice * 1.08, price + delta));
+      priceHistories[key].push(price);
+    }
+    livePrices[key].price = price;
+    const firstPrice = priceHistories[key][0];
+    livePrices[key].change = price - firstPrice;
+    livePrices[key].changePct = ((price - firstPrice) / firstPrice) * 100;
+  });
+
+  // Tick all portfolio stocks
+  const portfolioTickSimulator = () => {
+    Object.keys(ALL_STOCKS).forEach(key => {
+      const stock = ALL_STOCKS[key];
+      const prev = livePrices[key].price;
+      const bias = 0.02;
+      const delta = ((Math.random() - 0.49) + bias) * stock.tickSize;
+      const newPrice = Math.max(stock.basePrice * 0.9, Math.min(stock.basePrice * 1.1, prev + delta));
+      livePrices[key].price = newPrice;
+      priceHistories[key].push(newPrice);
+      if (priceHistories[key].length > 25) priceHistories[key].shift();
+
+      const firstPrice = priceHistories[key][0];
+      livePrices[key].change = newPrice - firstPrice;
+      livePrices[key].changePct = ((newPrice - firstPrice) / firstPrice) * 100;
+    });
+    // Refresh watchlist prices if visible
+    refreshWatchlistPrices();
+    // Refresh overview if visible
+    const portfolioView = document.getElementById('view-portfolio');
+    if (portfolioView && portfolioView.style.display !== 'none') {
+      const overviewPane = document.getElementById('port-overview');
+      if (overviewPane && overviewPane.style.display !== 'none') {
+        updateOverviewStats();
+      }
+    }
+  };
+  setInterval(portfolioTickSimulator, 2500);
+
+  // ---- Helper formatters ----
+  const fmtRs = (n) => '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPct = (n) => (n >= 0 ? '+' : '-') + Math.abs(n).toFixed(2) + '%';
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+  // ---- State helpers ----
+  const getPositions = () => {
+    try { return JSON.parse(localStorage.getItem('paper_positions')) || []; }
+    catch(e) { return []; }
+  };
+  const getCash = () => parseFloat(localStorage.getItem('paper_cash')) || 1000000;
+  const getTradeLogs = () => {
+    try { return JSON.parse(localStorage.getItem('paper_history')) || []; }
+    catch(e) { return []; }
+  };
+  const getWatchlist = () => {
+    try { return JSON.parse(localStorage.getItem('watchlist')) || ['RELIANCE', 'TCS', 'SBIN']; }
+    catch(e) { return ['RELIANCE', 'TCS', 'SBIN']; }
+  };
+  const saveWatchlist = (list) => localStorage.setItem('watchlist', JSON.stringify(list));
+
+  // ---- Portfolio value calculation ----
+  const calcPortfolio = () => {
+    const positions = getPositions();
+    const cash = getCash();
+    let invested = 0;
+    let currentValue = 0;
+    let unrealizedPnl = 0;
+
+    positions.forEach(pos => {
+      const liveData = livePrices[pos.assetId];
+      const curPrice = liveData ? liveData.price : pos.avgPrice;
+      const cost = pos.avgPrice * pos.quantity;
+      const val  = curPrice * pos.quantity;
+
+      if (pos.type === 'BUY') {
+        invested += cost;
+        currentValue += val;
+        unrealizedPnl += val - cost;
+      }
+    });
+
+    const totalValue = cash + currentValue;
+    const totalReturn = totalValue - 1000000;
+
+    return { cash, invested, currentValue, unrealizedPnl, totalValue, totalReturn };
+  };
+
+  // ---- Portfolio Mock History (simulate 90 days) ----
+  let portfolioHistory = null;
+  const buildPortfolioHistory = (days) => {
+    const pf = calcPortfolio();
+    const baseVal = 1000000;
+    const currentVal = pf.totalValue;
+    const history = [];
+    let val = baseVal;
+    const trend = (currentVal - baseVal) / days;
+    for (let i = 0; i < days; i++) {
+      const noise = (Math.random() - 0.5) * 3000;
+      val = clamp(val + trend + noise, baseVal * 0.85, baseVal * 1.3);
+      history.push(val);
+    }
+    history[history.length - 1] = currentVal;
+    return history;
+  };
+
+  // ================================================================
+  //  SECTION: OVERVIEW
+  // ================================================================
+  const updateOverviewStats = () => {
+    const pf = calcPortfolio();
+    const positions = getPositions();
+    const logs = getTradeLogs();
+
+    // Overview cards
+    document.getElementById('pov-total-value').textContent = fmtRs(pf.totalValue);
+    document.getElementById('pov-total-change').textContent =
+      (pf.totalReturn >= 0 ? '▲ ' : '▼ ') + fmtRs(pf.totalReturn) + ' since start';
+
+    // Today P&L (simulate as fraction of unrealized)
+    const todayPnl = pf.unrealizedPnl * 0.18 + (Math.random() - 0.5) * 200;
+    const todayPct = pf.totalValue > 0 ? (todayPnl / pf.totalValue) * 100 : 0;
+    const todayEl = document.getElementById('pov-today-pnl');
+    const todayPctEl = document.getElementById('pov-today-pct');
+    if (todayEl) {
+      todayEl.textContent = (todayPnl >= 0 ? '+' : '') + fmtRs(todayPnl);
+      todayEl.className = 'pov-value ' + (todayPnl >= 0 ? 'pnl-positive' : 'pnl-negative');
+    }
+    if (todayPctEl) todayPctEl.textContent = fmtPct(todayPct);
+
+    // Total P&L
+    const totalPnlEl = document.getElementById('pov-total-pnl');
+    const totalPnlPctEl = document.getElementById('pov-total-pnl-pct');
+    if (totalPnlEl) {
+      totalPnlEl.textContent = (pf.totalReturn >= 0 ? '+' : '') + fmtRs(pf.totalReturn);
+      totalPnlEl.className = 'pov-value ' + (pf.totalReturn >= 0 ? 'pnl-positive' : 'pnl-negative');
+    }
+    const returnPct = ((pf.totalReturn) / 1000000) * 100;
+    if (totalPnlPctEl) {
+      totalPnlPctEl.textContent = fmtPct(returnPct);
+      totalPnlPctEl.className = 'pov-change ' + (returnPct >= 0 ? 'pnl-positive' : 'pnl-negative');
+    }
+
+    // Cash
+    const cashEl = document.getElementById('pov-cash');
+    if (cashEl) cashEl.textContent = fmtRs(pf.cash);
+
+    // Invested
+    const investedEl = document.getElementById('pov-invested');
+    if (investedEl) investedEl.textContent = fmtRs(pf.invested);
+    const posCountEl = document.getElementById('pov-positions-count');
+    if (posCountEl) posCountEl.textContent = positions.length + ' position' + (positions.length !== 1 ? 's' : '');
+
+    // ---- Allocation Donut ----
+    drawAllocationDonut(pf, positions);
+
+    // ---- Quick Stats ----
+    // Best / Worst performer
+    let best = null, worst = null;
+    positions.forEach(pos => {
+      if (pos.type !== 'BUY') return;
+      const live = livePrices[pos.assetId];
+      const curPrice = live ? live.price : pos.avgPrice;
+      const pnlPct = ((curPrice - pos.avgPrice) / pos.avgPrice) * 100;
+      if (best === null || pnlPct > best.pct) best = { id: pos.assetId, pct: pnlPct };
+      if (worst === null || pnlPct < worst.pct) worst = { id: pos.assetId, pct: pnlPct };
+    });
+
+    const bestEl = document.getElementById('qs-best');
+    const worstEl = document.getElementById('qs-worst');
+    if (bestEl) bestEl.textContent = best ? `${best.id} (${fmtPct(best.pct)})` : '--';
+    if (worstEl) worstEl.textContent = worst ? `${worst.id} (${fmtPct(worst.pct)})` : '--';
+
+    // Trades
+    const tradesEl = document.getElementById('qs-trades');
+    if (tradesEl) tradesEl.textContent = logs.length;
+
+    // Win rate (based on closed trades with positive P&L)
+    const closedLogs = logs.filter(l => l.action === 'SELL' || l.style === 'Cover/Exit');
+    const wins = closedLogs.filter(l => {
+      const buyPos = logs.find(b => b.assetId === l.assetId && b.action === 'BUY');
+      return buyPos && l.price > buyPos.price;
+    });
+    const winRateEl = document.getElementById('qs-winrate');
+    if (winRateEl) {
+      winRateEl.textContent = closedLogs.length > 0
+        ? ((wins.length / closedLogs.length) * 100).toFixed(0) + '%'
+        : '--';
+    }
+
+    // Return %
+    const returnEl = document.getElementById('qs-return');
+    if (returnEl) {
+      returnEl.textContent = fmtPct(returnPct);
+      returnEl.className = 'qs-val ' + (returnPct >= 0 ? 'green' : 'red');
+    }
+
+    // Risk level
+    const riskEl = document.getElementById('qs-risk');
+    if (riskEl) {
+      const riskPct = (pf.invested / 1000000) * 100;
+      if (riskPct < 30) { riskEl.textContent = 'Low'; riskEl.className = 'qs-val qs-badge qs-low'; }
+      else if (riskPct < 70) { riskEl.textContent = 'Medium'; riskEl.className = 'qs-val qs-badge qs-medium'; }
+      else { riskEl.textContent = 'High'; riskEl.className = 'qs-val qs-badge qs-high'; }
+    }
+  };
+
+  const drawAllocationDonut = (pf, positions) => {
+    const svg = document.getElementById('allocation-donut-svg');
+    const legendEl = document.getElementById('allocation-legend');
+    const centerEl = document.getElementById('donut-center-val');
+    if (!svg) return;
+
+    const total = pf.totalValue;
+    const slices = [];
+    const PALETTE = ['#10b981','#8b5cf6','#3b82f6','#f59e0b','#ef4444','#ec4899','#06b6d4'];
+
+    // Build slices: one per holding + cash
+    let colorIdx = 0;
+    positions.forEach(pos => {
+      if (pos.type !== 'BUY') return;
+      const live = livePrices[pos.assetId];
+      const curPrice = live ? live.price : pos.avgPrice;
+      const val = curPrice * pos.quantity;
+      if (val > 0) {
+        slices.push({ label: pos.assetId, value: val, color: PALETTE[colorIdx % PALETTE.length] });
+        colorIdx++;
+      }
+    });
+    slices.push({ label: 'Cash', value: pf.cash, color: '#374151' });
+
+    // Draw donut
+    svg.innerHTML = '';
+    const cx = 100, cy = 100, r = 80, innerR = 54;
+    let startAngle = -Math.PI / 2;
+
+    slices.forEach(slice => {
+      const pct = slice.value / total;
+      const angle = pct * 2 * Math.PI;
+      const endAngle = startAngle + angle;
+
+      const x1 = cx + r * Math.cos(startAngle);
+      const y1 = cy + r * Math.sin(startAngle);
+      const x2 = cx + r * Math.cos(endAngle);
+      const y2 = cy + r * Math.sin(endAngle);
+      const ix1 = cx + innerR * Math.cos(startAngle);
+      const iy1 = cy + innerR * Math.sin(startAngle);
+      const ix2 = cx + innerR * Math.cos(endAngle);
+      const iy2 = cy + innerR * Math.sin(endAngle);
+      const large = angle > Math.PI ? 1 : 0;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',
+        `M ${ix1} ${iy1} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${ix2} ${iy2} A ${innerR} ${innerR} 0 ${large} 0 ${ix1} ${iy1} Z`
+      );
+      path.setAttribute('fill', slice.color);
+      path.setAttribute('stroke', 'var(--bg-dark-base)');
+      path.setAttribute('stroke-width', '2');
+      svg.appendChild(path);
+      startAngle = endAngle;
+    });
+
+    // Center label
+    const investedPct = ((total - pf.cash) / total) * 100;
+    if (centerEl) centerEl.textContent = investedPct.toFixed(0) + '%';
+
+    // Legend
+    if (legendEl) {
+      legendEl.innerHTML = '';
+      slices.forEach(slice => {
+        const pct = ((slice.value / total) * 100).toFixed(1);
+        const div = document.createElement('div');
+        div.className = 'alloc-legend-item';
+        div.innerHTML = `
+          <span class="alloc-dot" style="background:${slice.color};"></span>
+          <span class="alloc-legend-label">${slice.label}</span>
+          <span class="alloc-legend-pct">${pct}%</span>
+        `;
+        legendEl.appendChild(div);
+      });
+    }
+  };
+
+  // ================================================================
+  //  SECTION: HOLDINGS
+  // ================================================================
+  const renderHoldings = () => {
+    const positions = getPositions();
+    const tbody = document.getElementById('holdings-tbody');
+    const unrealizedEl = document.getElementById('holdings-unrealized-pill');
+    if (!tbody) return;
+
+    const buyPositions = positions.filter(p => p.type === 'BUY');
+
+    if (buyPositions.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-table-text">No holdings. Buy stocks from the Trading Terminal to see them here.</td></tr>';
+      if (unrealizedEl) unrealizedEl.textContent = 'Unrealized P&L: ₹0.00';
+      return;
+    }
+
+    let totalUnrealized = 0;
+    tbody.innerHTML = '';
+
+    buyPositions.forEach((pos, idx) => {
+      const live = livePrices[pos.assetId];
+      const curPrice = live ? live.price : pos.avgPrice;
+      const curValue = curPrice * pos.quantity;
+      const cost = pos.avgPrice * pos.quantity;
+      const pnl = curValue - cost;
+      const pnlPct = ((pnl) / cost) * 100;
+      totalUnrealized += pnl;
+
+      const stockInfo = ALL_STOCKS[pos.assetId];
+      const pnlClass = pnl >= 0 ? 'pnl-positive' : 'pnl-negative';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <div class="stock-name-cell">
+            <span class="stock-symbol">${pos.assetId}</span>
+            <span class="stock-fullname">${stockInfo ? stockInfo.name : pos.assetId}</span>
+          </div>
+        </td>
+        <td>${pos.quantity}</td>
+        <td>${fmtRs(pos.avgPrice)}</td>
+        <td>${fmtRs(curPrice)}</td>
+        <td>${fmtRs(curValue)}</td>
+        <td class="${pnlClass}">${pnl >= 0 ? '+' : ''}${fmtRs(pnl)}</td>
+        <td class="${pnlClass}">${fmtPct(pnlPct)}</td>
+        <td>
+          <button class="sell-holdings-btn" data-assetid="${pos.assetId}" data-qty="${pos.quantity}">
+            Sell All
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Bind sell buttons
+    document.querySelectorAll('.sell-holdings-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const assetId = e.target.getAttribute('data-assetid');
+        const qty = parseInt(e.target.getAttribute('data-qty'));
+        quickSellFromPortfolio(assetId, qty);
+      });
+    });
+
+    if (unrealizedEl) {
+      unrealizedEl.textContent = `Unrealized P&L: ${totalUnrealized >= 0 ? '+' : ''}${fmtRs(totalUnrealized)}`;
+      unrealizedEl.className = 'pill ' + (totalUnrealized >= 0 ? 'green' : 'red');
+    }
+  };
+
+  const quickSellFromPortfolio = (assetId, qty) => {
+    // Read current state
+    let positions = getPositions();
+    let cashBalance = getCash();
+    let tradeLogs = getTradeLogs();
+    const live = livePrices[assetId];
+    const exitPrice = live ? live.price : (ALL_STOCKS[assetId]?.basePrice || 100);
+
+    const posIdx = positions.findIndex(p => p.assetId === assetId && p.type === 'BUY');
+    if (posIdx === -1) return;
+
+    const pos = positions[posIdx];
+    cashBalance += qty * exitPrice;
+    positions.splice(posIdx, 1);
+
+    tradeLogs.push({
+      assetId,
+      action: 'SELL',
+      style: 'Portfolio Sale',
+      quantity: qty,
+      price: exitPrice,
+      timestamp: Date.now()
+    });
+
+    localStorage.setItem('paper_positions', JSON.stringify(positions));
+    localStorage.setItem('paper_cash', cashBalance);
+    localStorage.setItem('paper_history', JSON.stringify(tradeLogs));
+
+    showPortfolioToast(`Sold ${qty} shares of ${assetId} @ ${fmtRs(exitPrice)}`, 'success');
+    renderHoldings();
+    updateOverviewStats();
+    renderTransactionHistory();
+  };
+
+  // ================================================================
+  //  SECTION: TRANSACTION HISTORY
+  // ================================================================
+  const renderTransactionHistory = () => {
+    const logs = getTradeLogs();
+    const tbody = document.getElementById('history-tbody');
+    if (!tbody) return;
+
+    if (logs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-table-text">No transaction history yet. Execute trades to see history here.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = '';
+    // Show newest first
+    [...logs].reverse().forEach(log => {
+      const dt = new Date(log.timestamp);
+      const date = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const time = dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const total = log.price * log.quantity;
+      const actionClass = log.action === 'BUY' ? 'buy' : 'sell';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${date}</td>
+        <td>${time}</td>
+        <td>
+          <div class="stock-name-cell">
+            <span class="stock-symbol">${log.assetId}</span>
+          </div>
+        </td>
+        <td><span class="action-badge ${actionClass}">${log.action}</span></td>
+        <td>${log.quantity}</td>
+        <td>${fmtRs(log.price)}</td>
+        <td>${fmtRs(total)}</td>
+        <td><span class="status-executed">✓ Executed</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  };
+
+  // Clear history button
+  const clearHistoryBtn = document.getElementById('clear-history-btn');
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener('click', () => {
+      localStorage.removeItem('paper_history');
+      renderTransactionHistory();
+      showPortfolioToast('Transaction history cleared.', 'info');
+    });
+  }
+
+  // ================================================================
+  //  SECTION: PERFORMANCE CHART
+  // ================================================================
+  let currentPerfDays = 7;
+
+  const drawPerformanceChart = (days) => {
+    const svg = document.getElementById('perf-chart-svg');
+    if (!svg) return;
+
+    const history = buildPortfolioHistory(days);
+    const pf = calcPortfolio();
+
+    const width = 800, height = 300;
+    const padX = 60, padY = 30;
+
+    const minV = Math.min(...history);
+    const maxV = Math.max(...history);
+    const vRange = maxV - minV || 1;
+
+    svg.innerHTML = '';
+
+    // Gradient defs
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    const grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+    grad.setAttribute('id', 'perf-fill-gradient');
+    grad.setAttribute('x1','0'); grad.setAttribute('y1','0');
+    grad.setAttribute('x2','0'); grad.setAttribute('y2','1');
+    const isUp = history[history.length-1] >= history[0];
+    const stopColor = isUp ? '#10b981' : '#ef4444';
+    grad.innerHTML = `
+      <stop offset="0%" stop-color="${stopColor}" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="${stopColor}" stop-opacity="0.0"/>
+    `;
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    // Grid lines
+    for (let i = 0; i <= 5; i++) {
+      const y = padY + (height - 2*padY) * (i/5);
+      const price = maxV - vRange*(i/5);
+
+      const gridLine = document.createElementNS('http://www.w3.org/2000/svg','line');
+      gridLine.setAttribute('x1', padX); gridLine.setAttribute('y1', y.toString());
+      gridLine.setAttribute('x2', width - padX); gridLine.setAttribute('y2', y.toString());
+      gridLine.setAttribute('stroke','rgba(255,255,255,0.05)'); gridLine.setAttribute('stroke-width','1');
+      svg.appendChild(gridLine);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg','text');
+      label.setAttribute('x', (padX - 5).toString()); label.setAttribute('y', (y + 4).toString());
+      label.setAttribute('fill','rgba(255,255,255,0.4)'); label.setAttribute('font-size','9');
+      label.setAttribute('text-anchor','end');
+      label.textContent = '₹' + (price/100000).toFixed(1) + 'L';
+      svg.appendChild(label);
+    }
+
+    // Date labels on X-axis
+    const labelCount = Math.min(7, days);
+    for (let i = 0; i <= labelCount; i++) {
+      const dataIdx = Math.floor((i / labelCount) * (history.length - 1));
+      const x = padX + (dataIdx / (history.length - 1)) * (width - 2*padX);
+      const daysAgo = days - Math.floor((dataIdx / (history.length - 1)) * days);
+      const date = new Date(Date.now() - daysAgo * 86400000);
+      const label = date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+
+      const xLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+      xLabel.setAttribute('x', x.toString()); xLabel.setAttribute('y', (height - padY + 16).toString());
+      xLabel.setAttribute('fill','rgba(255,255,255,0.35)'); xLabel.setAttribute('font-size','9');
+      xLabel.setAttribute('text-anchor','middle');
+      xLabel.textContent = label;
+      svg.appendChild(xLabel);
+    }
+
+    // Line path
+    const pts = history.map((val, idx) => {
+      const x = padX + (idx / (history.length - 1)) * (width - 2*padX);
+      const y = padY + (1 - (val - minV) / vRange) * (height - 2*padY);
+      return { x, y };
+    });
+
+    let pathD = pts.map((pt, i) => (i === 0 ? `M ${pt.x} ${pt.y}` : ` L ${pt.x} ${pt.y}`)).join('');
+
+    const strokePath = document.createElementNS('http://www.w3.org/2000/svg','path');
+    strokePath.setAttribute('d', pathD);
+    strokePath.setAttribute('fill','none');
+    strokePath.setAttribute('stroke', stopColor);
+    strokePath.setAttribute('stroke-width','2.5');
+    strokePath.setAttribute('stroke-linecap','round');
+    svg.appendChild(strokePath);
+
+    // Fill area
+    const fillD = pathD + ` L ${pts[pts.length-1].x} ${height-padY} L ${pts[0].x} ${height-padY} Z`;
+    const fillPath = document.createElementNS('http://www.w3.org/2000/svg','path');
+    fillPath.setAttribute('d', fillD);
+    fillPath.setAttribute('fill','url(#perf-fill-gradient)');
+    svg.appendChild(fillPath);
+
+    // Dot on last point
+    const last = pts[pts.length-1];
+    const dotOuter = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dotOuter.setAttribute('cx', last.x); dotOuter.setAttribute('cy', last.y);
+    dotOuter.setAttribute('r','7'); dotOuter.setAttribute('fill', isUp ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)');
+    svg.appendChild(dotOuter);
+    const dotInner = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dotInner.setAttribute('cx', last.x); dotInner.setAttribute('cy', last.y);
+    dotInner.setAttribute('r','3.5'); dotInner.setAttribute('fill', stopColor);
+    svg.appendChild(dotInner);
+
+    // Baseline (starting value)
+    const baseY = padY + (1 - (1000000 - minV) / vRange) * (height - 2*padY);
+    const baseLine = document.createElementNS('http://www.w3.org/2000/svg','line');
+    baseLine.setAttribute('x1', padX); baseLine.setAttribute('y1', baseY.toString());
+    baseLine.setAttribute('x2', width-padX); baseLine.setAttribute('y2', baseY.toString());
+    baseLine.setAttribute('stroke','rgba(255,255,255,0.15)'); baseLine.setAttribute('stroke-width','1');
+    baseLine.setAttribute('stroke-dasharray','4 4');
+    svg.appendChild(baseLine);
+
+    // Update stat cards
+    const currentValEl = document.getElementById('perf-current-val');
+    const totalReturnEl = document.getElementById('perf-total-return');
+    const maxDdEl = document.getElementById('perf-max-dd');
+
+    if (currentValEl) currentValEl.textContent = fmtRs(pf.totalValue);
+
+    const totalReturn = pf.totalValue - 1000000;
+    const totalReturnPct = (totalReturn / 1000000) * 100;
+    if (totalReturnEl) {
+      totalReturnEl.textContent = (totalReturn >= 0 ? '+' : '') + fmtRs(totalReturn) + ' (' + fmtPct(totalReturnPct) + ')';
+      totalReturnEl.className = 'perf-stat-val ' + (totalReturn >= 0 ? 'pnl-positive' : 'pnl-negative');
+    }
+
+    // Max drawdown
+    let maxVal = history[0];
+    let maxDrawdown = 0;
+    history.forEach(v => {
+      if (v > maxVal) maxVal = v;
+      const dd = (maxVal - v) / maxVal * 100;
+      if (dd > maxDrawdown) maxDrawdown = dd;
+    });
+    if (maxDdEl) maxDdEl.textContent = '-' + maxDrawdown.toFixed(2) + '%';
+  };
+
+  // Stock performance breakdown cards
+  const renderStockPerfCards = () => {
+    const grid = document.getElementById('stock-perf-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    Object.keys(ALL_STOCKS).forEach(key => {
+      const stock = ALL_STOCKS[key];
+      const live = livePrices[key];
+      const isUp = live.changePct >= 0;
+      const history = priceHistories[key] || [];
+
+      const card = document.createElement('div');
+      card.className = 'stock-perf-card';
+
+      // Mini SVG sparkline
+      let miniSvgPath = '';
+      if (history.length >= 2) {
+        const minP = Math.min(...history);
+        const maxP = Math.max(...history);
+        const rng = maxP - minP || 1;
+        const pts = history.map((v, i) => {
+          const x = (i / (history.length-1)) * 120;
+          const y = 30 - ((v - minP) / rng) * 28;
+          return `${x} ${y}`;
+        });
+        miniSvgPath = `<polyline points="${pts.join(', ')}" fill="none" stroke="${isUp ? '#10b981' : '#ef4444'}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+
+      card.innerHTML = `
+        <div>
+          <div class="stock-perf-symbol">${key}</div>
+          <div class="stock-perf-name">${stock.sector}</div>
+        </div>
+        <div class="stock-perf-price">${fmtRs(live.price)}</div>
+        <span class="stock-perf-change ${isUp ? 'positive' : 'negative'}">${fmtPct(live.changePct)}</span>
+        <svg viewBox="0 0 120 30" class="watchlist-mini-chart" style="height:32px;">${miniSvgPath}</svg>
+        <div class="stock-mini-bar">
+          <div class="stock-mini-bar-fill" style="width:${Math.abs(live.changePct)*10}%;background:${isUp ? '#10b981':'#ef4444'};"></div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  };
+
+  // Perf interval buttons
+  document.querySelectorAll('.perf-interval-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.perf-interval-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPerfDays = parseInt(btn.getAttribute('data-days'));
+      drawPerformanceChart(currentPerfDays);
+    });
+  });
+
+  // ================================================================
+  //  SECTION: WATCHLIST
+  // ================================================================
+  const renderWatchlist = () => {
+    const grid = document.getElementById('watchlist-grid');
+    const emptyMsg = document.getElementById('watchlist-empty-msg');
+    if (!grid) return;
+
+    const watchlist = getWatchlist();
+    grid.innerHTML = '';
+
+    if (watchlist.length === 0) {
+      if (emptyMsg) emptyMsg.style.display = '';
+      return;
+    }
+    if (emptyMsg) emptyMsg.style.display = 'none';
+
+    watchlist.forEach(symbol => {
+      const stock = ALL_STOCKS[symbol];
+      if (!stock) return;
+
+      const live = livePrices[symbol];
+      if (!live) return;
+
+      const history = priceHistories[symbol] || [];
+      const isUp = live.changePct >= 0;
+
+      // Mini sparkline
+      let miniSvgPath = '';
+      if (history.length >= 2) {
+        const minP = Math.min(...history);
+        const maxP = Math.max(...history);
+        const rng = maxP - minP || 1;
+        const pts = history.map((v, i) => {
+          const x = (i / (history.length-1)) * 160;
+          const y = 40 - ((v - minP) / rng) * 36;
+          return `${x} ${y}`;
+        });
+        miniSvgPath = `<polyline points="${pts.join(', ')}" fill="none" stroke="${isUp ? '#10b981':'#ef4444'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+
+      const item = document.createElement('div');
+      item.className = 'watchlist-item';
+      item.setAttribute('data-symbol', symbol);
+      item.innerHTML = `
+        <div class="watchlist-item-header">
+          <div>
+            <div class="watchlist-symbol">${symbol}</div>
+            <div class="watchlist-fullname">${stock.name}</div>
+          </div>
+          <button class="watchlist-remove-btn" data-symbol="${symbol}" title="Remove from watchlist">✕</button>
+        </div>
+        <div class="watchlist-price-row">
+          <span class="watchlist-price" id="wl-price-${symbol}">${fmtRs(live.price)}</span>
+          <span class="watchlist-change ${isUp ? 'up' : 'down'}" id="wl-change-${symbol}">
+            ${isUp ? '▲' : '▼'} ${Math.abs(live.changePct).toFixed(2)}%
+          </span>
+        </div>
+        <div class="watchlist-mini-chart">
+          <svg viewBox="0 0 160 40">${miniSvgPath}</svg>
+        </div>
+        <div class="watchlist-actions">
+          <button class="watchlist-buy-btn" data-symbol="${symbol}">▲ Buy</button>
+          <button class="watchlist-sell-btn" data-symbol="${symbol}">▼ Sell</button>
+        </div>
+      `;
+      grid.appendChild(item);
+    });
+
+    // Bind remove buttons
+    document.querySelectorAll('.watchlist-remove-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const sym = e.target.getAttribute('data-symbol');
+        removeFromWatchlist(sym);
+      });
+    });
+
+    // Bind buy/sell buttons (switch to terminal + select stock)
+    document.querySelectorAll('.watchlist-buy-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const sym = e.target.getAttribute('data-symbol');
+        switchToTerminalAndSelect(sym, 'buy');
+      });
+    });
+    document.querySelectorAll('.watchlist-sell-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const sym = e.target.getAttribute('data-symbol');
+        switchToTerminalAndSelect(sym, 'sell');
+      });
+    });
+  };
+
+  const refreshWatchlistPrices = () => {
+    const watchlist = getWatchlist();
+    watchlist.forEach(symbol => {
+      const live = livePrices[symbol];
+      if (!live) return;
+      const isUp = live.changePct >= 0;
+
+      const priceEl = document.getElementById(`wl-price-${symbol}`);
+      const changeEl = document.getElementById(`wl-change-${symbol}`);
+
+      if (priceEl) priceEl.textContent = fmtRs(live.price);
+      if (changeEl) {
+        changeEl.textContent = `${isUp ? '▲' : '▼'} ${Math.abs(live.changePct).toFixed(2)}%`;
+        changeEl.className = 'watchlist-change ' + (isUp ? 'up' : 'down');
+      }
+    });
+  };
+
+  const removeFromWatchlist = (symbol) => {
+    let list = getWatchlist().filter(s => s !== symbol);
+    saveWatchlist(list);
+    renderWatchlist();
+    showPortfolioToast(`${symbol} removed from watchlist`, 'info');
+  };
+
+  const switchToTerminalAndSelect = (symbol, action) => {
+    // Check if stock is in terminal selector
+    const terminalSelector = document.getElementById('paper-stock-select');
+    if (terminalSelector) {
+      const option = terminalSelector.querySelector(`option[value="${symbol}"]`);
+      if (option) {
+        terminalSelector.value = symbol;
+        terminalSelector.dispatchEvent(new Event('change'));
+      }
+    }
+    // Switch to terminal tab
+    document.getElementById('tab-terminal')?.click();
+    // Trigger buy or sell mode
+    if (action === 'buy') {
+      document.getElementById('order-tab-buy')?.click();
+    } else {
+      document.getElementById('order-tab-sell')?.click();
+    }
+  };
+
+  // Add to watchlist button
+  const addWatchlistBtn = document.getElementById('watchlist-add-btn');
+  if (addWatchlistBtn) {
+    addWatchlistBtn.addEventListener('click', () => {
+      const select = document.getElementById('watchlist-add-select');
+      const symbol = select?.value;
+      if (!symbol) return;
+
+      let list = getWatchlist();
+      if (list.includes(symbol)) {
+        showPortfolioToast(`${symbol} is already in your watchlist`, 'warning');
+        return;
+      }
+      list.push(symbol);
+      saveWatchlist(list);
+      if (select) select.value = '';
+      renderWatchlist();
+      showPortfolioToast(`${symbol} added to watchlist!`, 'success');
+    });
+  }
+
+  // ================================================================
+  //  PORTFOLIO SUB-TAB ROUTING
+  // ================================================================
+  document.querySelectorAll('.port-subtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.port-subtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const subtab = btn.getAttribute('data-subtab');
+      ['overview', 'holdings', 'history', 'chart', 'watchlist'].forEach(id => {
+        const el = document.getElementById(`port-${id}`);
+        if (el) el.style.display = (id === subtab) ? '' : 'none';
+      });
+
+      // Load section data
+      if (subtab === 'overview') updateOverviewStats();
+      if (subtab === 'holdings') renderHoldings();
+      if (subtab === 'history') renderTransactionHistory();
+      if (subtab === 'chart')   { drawPerformanceChart(currentPerfDays); renderStockPerfCards(); }
+      if (subtab === 'watchlist') renderWatchlist();
+    });
+  });
+
+  // ================================================================
+  //  GLOBAL REFRESH (called when switching to Portfolio tab)
+  // ================================================================
+  window.refreshPortfolioSection = () => {
+    updateOverviewStats();
+  };
+
+  // ================================================================
+  //  PORTFOLIO TOAST
+  // ================================================================
+  const showPortfolioToast = (message, type = 'info') => {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+    toast.innerHTML = `<span class="toast-icon">${icons[type] || 'ℹ️'}</span><span class="toast-message">${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 4000);
+  };
+
+  // Initialize default watchlist if none exists
+  if (!localStorage.getItem('watchlist')) {
+    saveWatchlist(['RELIANCE', 'TCS', 'SBIN', 'TATAMOTORS']);
+  }
+
+})();
