@@ -92,42 +92,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const statNumbers = document.querySelectorAll('.stat-number');
   let statsAnimated = false;
 
-  const formatStatNumber = (num, target) => {
-    if (target === 50000) {
-      return num.toLocaleString() + '+';
-    } else if (target === 1000000) {
-      return (num / 1000000).toFixed(0) + 'M+';
-    } else if (target === 500) {
-      return num + '+';
-    } else if (target === 95) {
-      return num + '%';
-    }
-    return num.toLocaleString();
+  // Generic formatter using data-suffix attribute
+  const formatStatNumber = (num, target, suffix) => {
+    const formatted = num >= 1000 ? num.toLocaleString('en-IN') : num.toString();
+    return formatted + (suffix || '');
   };
 
   const animateStats = () => {
     statNumbers.forEach(stat => {
       const target = parseInt(stat.getAttribute('data-target'), 10);
-      const duration = 2000; // ms
+      const suffix = stat.getAttribute('data-suffix') || '';
+      const duration = 1800;
       const startTime = performance.now();
 
       const updateNumber = (currentTime) => {
-        const elapsedTime = currentTime - startTime;
-        const progress = Math.min(elapsedTime / duration, 1);
-        
-        // Easing out function
-        const easeProgress = 1 - Math.pow(1 - progress, 3);
-        const currentValue = Math.floor(easeProgress * target);
-
-        stat.textContent = formatStatNumber(currentValue, target);
-
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(ease * target);
+        stat.textContent = formatStatNumber(current, target, suffix);
         if (progress < 1) {
           requestAnimationFrame(updateNumber);
         } else {
-          stat.textContent = formatStatNumber(target, target);
+          stat.textContent = formatStatNumber(target, target, suffix);
         }
       };
-
       requestAnimationFrame(updateNumber);
     });
   };
@@ -663,4 +652,85 @@ document.addEventListener('DOMContentLoaded', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
+
+
+  // ================= APP LOADER (First Visit) =================
+  const appLoader = document.getElementById('app-loader');
+  const loaderShown = sessionStorage.getItem('loader_shown');
+
+  if (appLoader) {
+    if (!loaderShown) {
+      // Show loader for ~2.6s then hide
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        appLoader.classList.add('hide');
+        document.body.style.overflow = '';
+        sessionStorage.setItem('loader_shown', '1');
+
+        // After loader hides, show disclaimer if not accepted
+        setTimeout(() => {
+          showDisclaimerIfNeeded();
+        }, 400);
+      }, 2600);
+    } else {
+      // Already seen: instantly hide loader
+      appLoader.classList.add('hide');
+      showDisclaimerIfNeeded();
+    }
+  }
+
+
+  // ================= DISCLAIMER MODAL (First Visit) =================
+  function showDisclaimerIfNeeded() {
+    const accepted = localStorage.getItem('disclaimer_accepted');
+    if (accepted) return;
+
+    const overlay = document.getElementById('disclaimer-overlay');
+    if (!overlay) return;
+
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    const acceptBtn = document.getElementById('disclaimer-accept');
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', () => {
+        localStorage.setItem('disclaimer_accepted', '1');
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+      });
+    }
+  }
+
+
+  // ================= HERO STOCK SEARCH =================
+  const heroSearchInput = document.getElementById('hero-stock-search');
+  const heroSearchSubmit = document.getElementById('hero-search-submit');
+  const searchChips = document.querySelectorAll('.search-chip');
+
+  const doStockSearch = (query) => {
+    const q = (query || '').trim().toUpperCase();
+    if (!q) return;
+    window.location.href = `research.html?q=${encodeURIComponent(q)}`;
+  };
+
+  if (heroSearchSubmit) {
+    heroSearchSubmit.addEventListener('click', () => {
+      doStockSearch(heroSearchInput?.value);
+    });
+  }
+
+  if (heroSearchInput) {
+    heroSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doStockSearch(heroSearchInput.value);
+    });
+  }
+
+  searchChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const q = chip.getAttribute('data-q');
+      if (heroSearchInput) heroSearchInput.value = q;
+      doStockSearch(q);
+    });
+  });
+
 });

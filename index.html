@@ -16,6 +16,51 @@
 </head>
 <body>
 
+  <!-- ================= APP LOADER (First Visit Only) ================= -->
+  <div class="app-loader" id="app-loader">
+    <div class="loader-inner">
+      <div class="loader-logo-wrap">
+        <svg class="loader-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" fill="none">
+          <rect width="60" height="60" rx="14" fill="#050816"/>
+          <path d="M10 50 L10 20 L50 20" stroke="url(#lg1)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M18 38 L28 25 L38 32 L50 16" stroke="url(#lg2)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="50" cy="16" r="4.5" fill="#8b5cf6"/>
+          <defs>
+            <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+            <linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="loader-brand-text">TradeXP</div>
+      <div class="loader-tagline">India's Trading Learning Platform</div>
+      <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- ================= DISCLAIMER MODAL (First Visit Only) ================= -->
+  <div class="disclaimer-overlay" id="disclaimer-overlay" style="display:none;">
+    <div class="disclaimer-modal glass-panel">
+      <div class="disclaimer-icon">⚠️</div>
+      <h2 class="disclaimer-title">Educational Disclaimer</h2>
+      <div class="disclaimer-body">
+        <p>TradeXP is a <strong>purely educational platform</strong>. All content, lessons, simulations, and paper trading activities are designed for learning and skill development only.</p>
+        <ul class="disclaimer-list">
+          <li>🚫 We do <strong>not</strong> provide investment or financial advice</li>
+          <li>🚫 We do <strong>not</strong> guarantee any profits or returns</li>
+          <li>📚 All content is for <strong>educational purposes only</strong></li>
+          <li>🔬 Paper trading simulations are not real market transactions</li>
+          <li>✅ Users must conduct their own research before investing</li>
+          <li>📋 SEBI registered advisors should be consulted for real investments</li>
+        </ul>
+        <p class="disclaimer-note">By accepting, you confirm you understand this platform is for educational use only.</p>
+      </div>
+      <div class="disclaimer-actions">
+        <button class="btn btn-primary" id="disclaimer-accept">✓ I Accept &amp; Continue</button>
+        <a href="about.html" class="btn btn-secondary" id="disclaimer-learnmore">Learn More</a>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= NAV BAR ================= -->
   <nav class="navbar" id="navbar">
     <div class="container">
@@ -44,11 +89,7 @@
         <li><a href="games.html" class="nav-link">Trading Games</a></li>
         <li><a href="paper-trading.html" class="nav-link">Paper Trading</a></li>
         <li><a href="ai.html" class="nav-link">AI Mentor</a></li>
-        <!-- Mobile Actions integrated inside menu -->
-        <li class="nav-actions-mobile">
-          <a href="dashboard.html" class="btn btn-secondary">Login</a>
-          <a href="dashboard.html" class="btn btn-primary">Start Learning</a>
-        </li>
+        <li><a href="about.html" class="nav-link">About</a></li>
       </ul>
 
       <!-- Actions Area (Theme Toggler + Desktop Actions) -->
@@ -100,6 +141,25 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             Watch Demo
           </button>
+        </div>
+
+        <!-- Stock Search Bar -->
+        <div class="hero-search-wrap">
+          <div class="hero-search-box" id="hero-search-box">
+            <svg class="hero-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="hero-stock-search" class="hero-search-input" placeholder="Search any NSE stock... e.g. RELIANCE, TCS, INFY" autocomplete="off" spellcheck="false">
+            <button class="hero-search-btn" id="hero-search-submit" aria-label="Search stock">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="hero-search-chips">
+            <span class="search-chip" data-q="RELIANCE">RELIANCE</span>
+            <span class="search-chip" data-q="TCS">TCS</span>
+            <span class="search-chip" data-q="INFY">INFY</span>
+            <span class="search-chip" data-q="HDFCBANK">HDFCBANK</span>
+            <span class="search-chip" data-q="ICICIBANK">ICICIBANK</span>
+            <span class="search-chip" data-q="SBIN">SBIN</span>
+          </div>
         </div>
       </div>
       
@@ -336,19 +396,19 @@
     <div class="container">
       <div class="stats-grid glass-panel">
         <div class="stat-card">
-          <div class="stat-number text-gradient-primary" data-target="50000">0</div>
-          <div class="stat-label">Active Learners</div>
+          <div class="stat-number text-gradient-primary" data-target="2500" data-suffix="+">0</div>
+          <div class="stat-label">Early Learners</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number text-gradient-purple" data-target="1000000">0</div>
+          <div class="stat-number text-gradient-purple" data-target="12000" data-suffix="+">0</div>
           <div class="stat-label">Quizzes Completed</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number text-gradient-primary" data-target="500">0</div>
+          <div class="stat-number text-gradient-primary" data-target="120" data-suffix="+">0</div>
           <div class="stat-label">Gamified Lessons</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number text-gradient-purple" data-target="95">0</div>
+          <div class="stat-number text-gradient-purple" data-target="94" data-suffix="%">0</div>
           <div class="stat-label">Satisfaction Rate</div>
         </div>
       </div>
@@ -982,9 +1042,9 @@
         <div class="footer-col">
           <h4 class="footer-title">Company</h4>
           <ul class="footer-links">
-            <li class="footer-link"><a href="#about">About Us</a></li>
-            <li class="footer-link"><a href="#about">Mission</a></li>
-            <li class="footer-link"><a href="#about">Vision</a></li>
+            <li class="footer-link"><a href="about.html">About Us</a></li>
+            <li class="footer-link"><a href="about.html#mission">Mission</a></li>
+            <li class="footer-link"><a href="about.html#vision">Vision</a></li>
             <li class="footer-link"><a href="mailto:contact@tradexp.com">Contact</a></li>
           </ul>
         </div>
@@ -1005,15 +1065,7 @@
     </div>
   </footer>
 
-  <!-- ================= AI MENTOR FLOATING LINK ================= -->
-  <div class="ai-mentor-container" id="ai-mentor-container">
-    <!-- Floating Launcher Link -->
-    <a href="ai.html" class="ai-mentor-launcher" id="ai-mentor-launcher" aria-label="Open TradeXP AI Mentor">
-      <div class="ai-icon-pulse"></div>
-      <span class="ai-icon">🤖</span>
-      <span class="ai-badge-dot"></span>
-    </a>
-  </div>
+  <!-- AI Mentor is now in the navbar only — floating icon removed -->
 
 
   <!-- ================= STICKY BOTTOM NAVIGATION (MOBILE ONLY) ================= -->
