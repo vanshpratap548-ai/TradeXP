@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeXP Research Terminal - Stock Analysis & SWOT</title>
+  <meta name="description" content="Perform institutional-grade research on Indian NSE companies. Analyze financials, SWOT diagrams, management structures, and AI-powered summaries.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23040712%22/><path d=%22M25,70 L40,45 L55,55 L75,25%22 fill=%22none%22 stroke=%22%2310b981%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><circle cx=%2275%22 cy=%2225%22 r=%228%22 fill=%22%238b5cf6%22/></svg>">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="research.css">
+</head>
+<body class="research-body">
+
+  <div class="terminal-layout-wrapper">
+    
+    <!-- ================= TERMINAL SIDEBAR ================= -->
+    <aside class="terminal-sidebar" id="terminal-sidebar">
+      <div class="sidebar-top">
+        <a href="dashboard.html" class="logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" stroke="url(#logo-grad-primary-term)"/>
+            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" stroke="url(#logo-grad-secondary-term)"/>
+            <defs>
+              <linearGradient id="logo-grad-primary-term" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+              <linearGradient id="logo-grad-secondary-term" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+          </svg>
+          TradeXP
+        </a>
+        <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close Sidebar">&times;</button>
+      </div>
+
+      <!-- Quick Index Tickers -->
+      <div class="indices-grid">
+        <div class="index-card green">
+          <span class="index-name">NIFTY 50</span>
+          <span class="index-value">23,356.20</span>
+          <span class="index-change">+1.24%</span>
+        </div>
+        <div class="index-card green">
+          <span class="index-name">BANK NIFTY</span>
+          <span class="index-value">49,890.10</span>
+          <span class="index-change">+0.95%</span>
+        </div>
+      </div>
+
+      <!-- Sidebar Search Navigation -->
+      <div class="sidebar-nav-section">
+        <h4 class="nav-section-title">NSE 500 Featured Companies</h4>
+        <ul class="stock-list-ul" id="featured-stock-list">
+          <!-- Dynamically populated stock anchors -->
+        </ul>
+      </div>
+
+      <!-- Search History list -->
+      <div class="sidebar-nav-section search-history-section">
+        <h4 class="nav-section-title">Recent Searches</h4>
+        <div class="recent-pills-container" id="recent-pills-container">
+          <!-- Recent pills -->
+          <span class="no-history-text">No recent searches</span>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer User Panel -->
+      <div class="sidebar-footer">
+        <div class="footer-theme-row">
+          <span>Theme Mode</span>
+          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+            <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </button>
+        </div>
+        <div class="profile-card">
+          <div class="avatar">VP</div>
+          <div class="info">
+            <span class="name">Vansh Pratap</span>
+            <span class="xp-sub">Rank #15 &bull; 350 XP</span>
+          </div>
+          <a href="dashboard.html" class="dashboard-link-icon" title="Go to Dashboard">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN WORK AREA ================= -->
+    <main class="terminal-main-workspace">
+      
+      <!-- Top header bar -->
+      <header class="workspace-header">
+        <div class="header-left">
+          <button class="hamburger-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div class="terminal-title-row">
+            <h1>Research Terminal</h1>
+            <span class="status-indicator"><span class="pulse"></span>BSE/NSE Simulated Data Connected</span>
+          </div>
+        </div>
+        <nav class="header-nav-links">
+          <a href="dashboard.html" class="btn btn-secondary">Dashboard</a>
+          <a href="games.html" class="btn btn-secondary">Trading Games</a>
+          <a href="paper-trading.html" class="btn btn-primary">Paper Trading</a>
+        </nav>
+      </header>
+
+      <!-- Search bar row -->
+      <section class="search-bar-section">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="terminal-search-input" placeholder="Search by Stock symbol or Company name (e.g. RELIANCE, TCS, SBIN...)" autocomplete="off">
+          <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear Search">&times;</button>
+          <div class="search-autocomplete-box" id="search-autocomplete-box">
+            <!-- Autocomplete list items loaded here -->
+          </div>
+        </div>
+        <div class="quick-suggest-row">
+          <span class="label">Hot Stocks:</span>
+          <button class="suggest-pill" data-symbol="RELIANCE">RELIANCE</button>
+          <button class="suggest-pill" data-symbol="TCS">TCS</button>
+          <button class="suggest-pill" data-symbol="INFY">INFY</button>
+          <button class="suggest-pill" data-symbol="HDFCBANK">HDFC BANK</button>
+          <button class="suggest-pill" data-symbol="SBIN">SBI</button>
+          <button class="suggest-pill" data-symbol="TATAMOTORS">TATA MOTORS</button>
+        </div>
+      </section>
+
+      <!-- Terminal content workspace -->
+      <div class="terminal-screen-content" id="terminal-screen-content">
+        
+        <!-- Welcome Screen / Empty State -->
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-card glass-panel">
+            <span class="terminal-symbol">🖥️</span>
+            <h2>Welcome to TradeXP Research Terminal</h2>
+            <p>Conduct detailed, startup-grade fundamental and qualitative research on India's top conglomerates. Use the search bar above or choose a quick-suggested stock to inspect SWOT matrices, management profiles, and financial indicators.</p>
+            
+            <div class="featured-cards-grid">
+              <div class="f-card stock-trigger" data-symbol="RELIANCE">
+                <span class="badge green">NSE: RELIANCE</span>
+                <h3>Reliance Industries</h3>
+                <p>Energy, retail, telecom, and digital services giant.</p>
+              </div>
+              <div class="f-card stock-trigger" data-symbol="TATAMOTORS">
+                <span class="badge green">NSE: TATAMOTORS</span>
+                <h3>Tata Motors</h3>
+                <p>Leading auto brand expanding into premium Electric Vehicles.</p>
+              </div>
+              <div class="f-card stock-trigger" data-symbol="HDFCBANK">
+                <span class="badge green">NSE: HDFCBANK</span>
+                <h3>HDFC Bank</h3>
+                <p>India's largest private sector bank by assets and network.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock Profile Report Screen (Hidden initially) -->
+        <div class="stock-report-screen" id="stock-report-screen" style="display: none;">
+          
+          <!-- Report Header -->
+          <div class="report-header-card glass-panel">
+            <div class="header-main-details">
+              <div class="company-logo-circle" id="report-logo-char">R</div>
+              <div class="company-titles">
+                <div class="symbol-row">
+                  <h2 id="report-company-name">Reliance Industries Limited</h2>
+                  <span class="stock-tag" id="report-symbol-tag">NSE: RELIANCE</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-item"><strong style="color: var(--text-main);">Sector:</strong> <span id="report-sector">Conglomerate</span></span>
+                  <span class="meta-divider">|</span>
+                  <span class="meta-item"><strong style="color: var(--text-main);">Industry:</strong> <span id="report-industry">Oil & Gas, Retail, Telecom</span></span>
+                  <span class="meta-divider">|</span>
+                  <span class="meta-item"><strong style="color: var(--text-main);">HQ:</strong> <span id="report-hq">Mumbai, Maharashtra</span></span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="header-metrics">
+              <div class="metric-box">
+                <span class="label">MOCK VALUE</span>
+                <span class="value" id="report-price">₹2,450.00</span>
+                <span class="change green" id="report-change">+1.45%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Report Main Columns -->
+          <div class="report-grid-columns">
+            
+            <!-- Left Column: Business, Financials, SWOT -->
+            <div class="report-left-column">
+              
+              <!-- Business Model Card -->
+              <div class="report-card glass-panel">
+                <h3 class="card-title">📂 Business Profile & Revenue Drivers</h3>
+                <div class="card-body">
+                  <p class="summary-paragraph" id="report-business-model">Reliance operates a diversified business structure. Oil-to-chemicals (O2C) forms the legacy cash cow. Consumer-facing businesses, Jio (telecommunications) and Reliance Retail, now drive structural growth and account for over 50% of operating profits.</p>
+                  <div class="revenue-drivers-grid" id="report-drivers-list">
+                    <!-- Loaded dynamically -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- SWOT Analysis Grid Card -->
+              <div class="report-card glass-panel">
+                <h3 class="card-title">⚖️ SWOT Matrix</h3>
+                <div class="card-body">
+                  <div class="swot-grid">
+                    <div class="swot-box s-quadrant">
+                      <div class="swot-header"><span class="letter">S</span> <span>Strengths</span></div>
+                      <ul class="swot-bullets" id="report-swot-s">
+                        <!-- Loaded dynamically -->
+                      </ul>
+                    </div>
+                    <div class="swot-box w-quadrant">
+                      <div class="swot-header"><span class="letter">W</span> <span>Weaknesses</span></div>
+                      <ul class="swot-bullets" id="report-swot-w">
+                        <!-- Loaded dynamically -->
+                      </ul>
+                    </div>
+                    <div class="swot-box o-quadrant">
+                      <div class="swot-header"><span class="letter">O</span> <span>Opportunities</span></div>
+                      <ul class="swot-bullets" id="report-swot-o">
+                        <!-- Loaded dynamically -->
+                      </ul>
+                    </div>
+                    <div class="swot-box t-quadrant">
+                      <div class="swot-header"><span class="letter">T</span> <span>Threats</span></div>
+                      <ul class="swot-bullets" id="report-swot-t">
+                        <!-- Loaded dynamically -->
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Financial Summary Card -->
+              <div class="report-card glass-panel">
+                <h3 class="card-title">📊 Financial Health Indicators</h3>
+                <div class="card-body">
+                  <div class="financials-grid">
+                    <div class="fin-stat-box">
+                      <span class="label">Operating Margin</span>
+                      <span class="value" id="report-margin">18.5%</span>
+                    </div>
+                    <div class="fin-stat-box">
+                      <span class="label">Return on Equity (ROE)</span>
+                      <span class="value" id="report-roe">12.8%</span>
+                    </div>
+                    <div class="fin-stat-box">
+                      <span class="label">Debt-to-Equity Ratio</span>
+                      <span class="value" id="report-debt">0.38</span>
+                    </div>
+                    <div class="fin-stat-box">
+                      <span class="label">EPS (Earnings Per Share)</span>
+                      <span class="value" id="report-eps">₹92.40</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Revenue & Profit SVG Bar Chart Layout -->
+                  <div class="chart-container-wrapper">
+                    <h4>Revenue & Net Profit Trend (₹ in Crores)</h4>
+                    <div class="trend-charts-flex">
+                      <div class="svg-chart-block">
+                        <svg class="trend-svg" id="revenue-trend-svg" viewBox="0 0 240 120">
+                          <!-- Dynamic Revenue bars -->
+                        </svg>
+                        <span class="chart-legend">Yearly Revenue</span>
+                      </div>
+                      <div class="svg-chart-block">
+                        <svg class="trend-svg" id="profit-trend-svg" viewBox="0 0 240 120">
+                          <!-- Dynamic Profit bars -->
+                        </svg>
+                        <span class="chart-legend">Yearly Net Profit</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Column: Management, AI Summary, Risks -->
+            <div class="report-right-column">
+              
+              <!-- AI Summary Engine with Modes -->
+              <div class="report-card glass-panel ai-summary-card">
+                <div class="card-header-flex">
+                  <h3 class="card-title">🤖 AI Summary Coach</h3>
+                  <div class="mode-toggles" id="ai-mode-toggle-group">
+                    <button class="mode-toggle-btn active" data-mode="child">10yo</button>
+                    <button class="mode-toggle-btn" data-mode="beginner">Beginner</button>
+                    <button class="mode-toggle-btn" data-mode="advanced">Advanced</button>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="ai-speech-bubble">
+                    <p id="report-ai-summary-text">Reliance is like a giant shopping basket filled with many items: gas stations, telecom networks, and supermarkets. Just like a big family with multiple sources of income, if one segment faces a slow year, other segments keep the earnings steady!</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Management profile card -->
+              <div class="report-card glass-panel">
+                <h3 class="card-title">👔 Leadership & Management</h3>
+                <div class="card-body">
+                  <div class="management-profiles-list">
+                    <div class="m-profile-row">
+                      <div class="m-icon">🏢</div>
+                      <div class="m-details">
+                        <strong id="report-ceo">Mukesh Ambani</strong>
+                        <span>Chairman & Managing Director</span>
+                      </div>
+                    </div>
+                    <div class="m-profile-row">
+                      <div class="m-icon">👔</div>
+                      <div class="m-details">
+                        <strong id="report-directors">Nita Ambani, Anant Ambani, Isha Ambani</strong>
+                        <span>Board of Directors / Strategic Advisors</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Competitive Analysis Card -->
+              <div class="report-card glass-panel">
+                <h3 class="card-title">🏁 Competition & Market Moat</h3>
+                <div class="card-body">
+                  <div class="competition-details">
+                    <p class="summary-paragraph" id="report-competition-summary">Operates in intense capital-intensive sectors. Main competitors include Tata, Adani Group, Bharti Airtel in telecom, and DMart / Amazon in retail segments.</p>
+                    <div class="competitors-list" id="report-competitors-list">
+                      <!-- Loaded dynamically -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Critical Risk Factors -->
+              <div class="report-card glass-panel risk-factors-card">
+                <h3 class="card-title">⚠️ Core Business Risks</h3>
+                <div class="card-body">
+                  <ul class="risk-bullets" id="report-risks-list">
+                    <!-- Dynamic risks list -->
+                  </ul>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bottom SEBI Disclaimer panel -->
+          <footer class="report-disclaimer-footer">
+            <p><strong>Disclaimer:</strong> TradeXP is an educational platform. The profile details, financial tables, SWOT quadrants, and AI insights shown here for <span id="disclaimer-company-name">Reliance</span> are based on simulated educational data. This terminal does not provide real investment advice, buy/sell ratings, or SEBI-registered stock recommendations.</p>
+          </footer>
+
+        </div>
+
+      </div>
+
+      <!-- Sticky mobile bottom nav inside terminal too for unified navigation -->
+      <div class="bottom-nav-bar" id="bottom-nav-bar">
+        <a href="index.html" class="bottom-nav-item" id="bnav-home">
+          <span class="bnav-icon">🏠</span>
+          <span class="bnav-label">Home</span>
+        </a>
+        <a href="dashboard.html" class="bottom-nav-item" id="bnav-learn">
+          <span class="bnav-icon">🎓</span>
+          <span class="bnav-label">Learn</span>
+        </a>
+        <a href="research.html" class="bottom-nav-item active" id="bnav-research">
+          <span class="bnav-icon">🔍</span>
+          <span class="bnav-label">Research</span>
+        </a>
+        <a href="games.html" class="bottom-nav-item" id="bnav-games">
+          <span class="bnav-icon">🎮</span>
+          <span class="bnav-label">Games</span>
+        </a>
+        <a href="ai.html" class="bottom-nav-item" id="bnav-mentor">
+          <span class="bnav-icon">🤖</span>
+          <span class="bnav-label">Mentor</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Terminal JS Logic -->
+  <script src="research.js"></script>
+</body>
+</html>

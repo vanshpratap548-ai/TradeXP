@@ -1,0 +1,621 @@
+/* 
+================================================================
+   TRADEXP PAPER TRADING TERMINAL STYLESHEET
+   Aesthetics: Institutional terminal, red/green P&L alert rows
+================================================================
+*/
+
+.paper-body {
+  min-height: 100vh;
+  background-color: var(--bg-dark-base);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  padding-top: 80px; /* offset navbar */
+  background-image: var(--bg-gradient);
+}
+
+.paper-workspace-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.paper-layout-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 20px;
+}
+
+.paper-left-column, .paper-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.paper-details-card, .paper-chart-card, .paper-positions-card,
+.paper-balance-card, .paper-order-card, .paper-history-card {
+  padding: 20px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+/* ================= 1. STOCK DETAILS BAR ================= */
+.paper-details-card {
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.stock-selector {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-glass-bright);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  outline: none;
+  cursor: pointer;
+}
+
+.prices-ticker-flex {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.ticker-price-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.ticker-price-box .value {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.ticker-price-box .change {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ticker-price-box .change.green { color: var(--primary); }
+.ticker-price-box .change.red { color: var(--danger); }
+
+.high-low-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+
+.hl-item {
+  display: flex;
+  gap: 6px;
+}
+
+.hl-item .label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.hl-item .val {
+  font-weight: 700;
+}
+
+.hl-item .val.green { color: var(--primary); }
+.hl-item .val.red { color: var(--danger); }
+
+
+/* ================= 2. LIVE TRADING CHART ================= */
+.chart-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-glass);
+  padding-bottom: 10px;
+}
+
+.chart-tab-title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-interval-selectors {
+  display: flex;
+  gap: 4px;
+  background: rgba(0,0,0,0.2);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border-glass);
+}
+
+.interval-btn {
+  background: none;
+  border: none;
+  padding: 4px 10px;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.interval-btn.active {
+  background: var(--bg-card-hover);
+  color: var(--text-main);
+}
+
+.chart-canvas-container {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  height: 250px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.tradingview-mock-svg {
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ================= 3. POSITIONS TABLE ================= */
+.positions-header-row {
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-glass);
+  padding-bottom: 8px;
+}
+
+.pos-tab {
+  background: none;
+  border: none;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  position: relative;
+  transition: var(--transition-quick);
+}
+
+.pos-tab:hover {
+  color: var(--text-main);
+}
+
+.pos-tab.active {
+  color: var(--primary);
+}
+
+.pos-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
+.positions-table-wrapper {
+  overflow-x: auto;
+}
+
+.positions-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.positions-table th, .positions-table td {
+  padding: 12px 10px;
+  font-size: 0.78rem;
+  border-bottom: 1px solid var(--border-glass);
+  white-space: nowrap;
+}
+
+.positions-table th {
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.positions-table td {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.empty-table-text {
+  text-align: center;
+  color: var(--text-dark) !important;
+  font-style: italic;
+  padding: 30px 0 !important;
+}
+
+.pos-close-btn {
+  background: var(--danger);
+  border: none;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: var(--transition-quick);
+}
+
+.pos-close-btn:hover {
+  background: #dc2626;
+  transform: scale(1.02);
+}
+
+.pos-close-btn.pending {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--accent);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.pos-close-btn.pending:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+
+/* ================= 4. ACCOUNT BALANCE ================= */
+.paper-balance-card .card-title, .paper-history-card .card-title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border-glass);
+  padding-bottom: 6px;
+}
+
+.balance-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.balance-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.balance-stat .label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.balance-stat .value {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.balance-stat .value.green { color: var(--primary); }
+.balance-stat .value.red { color: var(--danger); }
+
+
+/* ================= 5. ORDER ENTRY DESK ================= */
+.paper-order-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.order-type-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.order-tab {
+  padding: 16px;
+  border: none;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition-quick);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-muted);
+}
+
+.order-tab.active.btn-buy-mode {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+
+.order-tab.active.btn-sell-mode {
+  background: var(--danger);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+}
+
+.order-form {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-style-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: rgba(0,0,0,0.15);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border-glass);
+}
+
+.style-btn {
+  background: none;
+  border: none;
+  padding: 8px 10px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: var(--transition-quick);
+}
+
+.style-btn.active {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-glass-bright);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.form-group input {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-glass);
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--text-main);
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: var(--secondary);
+}
+
+.order-estimate-summary {
+  background: rgba(0,0,0,0.12);
+  border: 1px solid var(--border-glass);
+  padding: 12px 16px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.72rem;
+}
+
+.est-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.est-row .label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.est-row span:last-child {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.order-execute-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.order-execute-btn.btn-buy-mode {
+  background: var(--primary);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+}
+
+.order-execute-btn.btn-buy-mode:hover {
+  background: #34d399;
+  transform: scale(1.02);
+}
+
+.order-execute-btn.btn-sell-mode {
+  background: var(--danger);
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.2);
+}
+
+.order-execute-btn.btn-sell-mode:hover {
+  background: #f87171;
+  transform: scale(1.02);
+}
+
+
+/* ================= 6. TRANSACTION LOGS ================= */
+.history-log-scrollable {
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.history-log-scrollable::-webkit-scrollbar {
+  width: 4px;
+}
+
+.history-log-scrollable::-webkit-scrollbar-thumb {
+  background: var(--border-glass);
+  border-radius: 2px;
+}
+
+.history-log-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.no-logs-text {
+  font-size: 0.72rem;
+  color: var(--text-dark);
+  font-style: italic;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.log-item {
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.log-item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.log-item-left strong {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.log-item-left .type-badge {
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  align-self: flex-start;
+  color: #ffffff;
+}
+
+.log-item-left .type-badge.buy { background: var(--primary); }
+.log-item-left .type-badge.sell { background: var(--danger); }
+
+.log-item-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.log-item-right .value {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.log-item-right .time {
+  font-size: 0.62rem;
+  color: var(--text-dark);
+}
+
+/* Disclaimer Footer */
+.simulator-disclaimer-card {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-glass);
+  background: rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.simulator-disclaimer-card p {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.simulator-disclaimer-card strong {
+  color: var(--text-muted);
+}
+
+
+/* ================= 7. RESPONSIVENESS ================= */
+@media (max-width: 900px) {
+  .paper-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .paper-body {
+    padding-top: 70px;
+  }
+
+  .paper-workspace-container {
+    padding: 16px;
+  }
+
+  .paper-details-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .prices-ticker-flex {
+    width: 100%;
+    border-top: 1px solid var(--border-glass);
+    padding-top: 10px;
+    justify-content: space-between;
+  }
+
+  .chart-canvas-container {
+    height: 200px;
+  }
+}
