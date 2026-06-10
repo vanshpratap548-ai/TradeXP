@@ -1,0 +1,3512 @@
+/**
+ * TradeXP Academy - Interactive 32-Lesson Database
+ * Pure JavaScript, modular, and optimized.
+ * Every lesson contains exactly 8 slides mapping to:
+ * 1. Story, 2. Scenario, 3. Simulation, 4. Drag & Drop, 
+ * 5. Click to Reveal, 6. Match following, 7. MCQ, 8. Real Trading Challenge.
+ */
+
+const LESSONS_DB = [
+  // ================= MODULE 1: STOCK MARKET BASICS =================
+  {
+    id: "stock_basics_1",
+    title: "What is a Stock?",
+    module: "Stock Market Basics",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "5 Mins",
+    badgeName: "Stock Explorer",
+    badgeIcon: "🧭",
+    slides: [
+      {
+        type: "story",
+        character: "Rahul",
+        avatar: "🧑‍💻",
+        text: "Imagine you and your friends pool in money to buy a ₹1,000 pizza. You chip in ₹100. How much of the pizza do you own? One slice, or 10%! That is what a stock is.",
+        illustration: "🍕"
+      },
+      {
+        type: "scenario",
+        situation: "Rahul needs ₹10 Lakhs to build a toy factory. He decides to split his business into 10,000 equal share slices priced at ₹100 each.",
+        question: "If you buy 100 of these shares, what are you?",
+        options: [
+          { text: "A bank creditor who lent money", correct: false, feedback: "Incorrect! You didn't lend money; you purchased equity ownership." },
+          { text: "A co-owner of the factory", correct: true, feedback: "Correct! You own 1% of Rahul's factory and share its future growth." },
+          { text: "An employee hired to pack toys", correct: false, feedback: "Incorrect! Shareholders are owners, not employees." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate trading Reliance. Buy shares when low, sell when high. Profit target: ₹500.",
+        symbol: "RELIANCE",
+        initialPrice: 2000,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 2000, news: "Market opens. Reliance is trading steady." },
+          { price: 1800, news: "Oil prices surge, raising costs for Reliance." },
+          { price: 2200, news: "Jio launches massive new AI service!" },
+          { price: 2500, news: "Reliance beats quarterly earnings estimates!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the stock market terms to their correct definition boxes.",
+        items: [
+          { id: "stock", label: "Stock", matchId: "def_ownership" },
+          { id: "dividend", label: "Dividend", matchId: "def_payout" },
+          { id: "exchange", label: "Exchange", matchId: "def_market" }
+        ],
+        zones: [
+          { id: "def_ownership", text: "Fractional ownership of a business" },
+          { id: "def_payout", text: "Cash distribution of company profits" },
+          { id: "def_market", text: "Regulated place where shares trade" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each asset card to reveal its typical risk-reward profile.",
+        cards: [
+          { title: "Stocks", emoji: "📈", reveal: "High risk, high return potential. You own business equity." },
+          { title: "Bonds", emoji: "📜", reveal: "Low risk, fixed interest. You are lending money to the issuer." },
+          { title: "Gold", emoji: "🪙", reveal: "Medium risk, safe haven. Protects against high inflation." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the company names on the left to their corresponding tickers.",
+        pairs: [
+          { leftId: "rel", leftText: "Reliance Industries", rightId: "RELIANCE", rightText: "RELIANCE" },
+          { leftId: "tcs", leftText: "Tata Consultancy", rightId: "TCS", rightText: "TCS" },
+          { leftId: "sbi", leftText: "State Bank of India", rightId: "SBIN", rightText: "SBIN" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Why do companies list their shares on public exchanges?",
+        options: [
+          { text: "To avoid paying taxes to the government", correct: false },
+          { text: "To raise public capital so they can expand operations", correct: true },
+          { text: "To guarantee that their founders can retire", correct: false }
+        ],
+        explanation: "Public listings allow companies to raise capital from millions of retail and institutional investors."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Earnings Surprise",
+        description: "You own 10 Reliance shares at ₹2,200. Earnings are announced in 5 minutes. Analysts are split. What is your strategy?",
+        choices: [
+          {
+            text: "Hold shares through the earnings report",
+            outcome: "Earnings beat expectations by 12%! The stock price jumps to ₹2,450. You gain ₹2,500!",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Sell shares now to secure your capital",
+            outcome: "You secure your ₹22,000 cash but miss the rally. Capital preserved, opportunity missed.",
+            correct: true,
+            xp: 10
+          },
+          {
+            text: "Sell shares short (Bet against the company)",
+            outcome: "Earnings are fantastic. The stock surges, causing you a ₹2,500 loss on your short position.",
+            correct: false,
+            xp: 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "stock_basics_2",
+    title: "Stock Exchanges & Indices",
+    module: "Stock Market Basics",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "Index Scout",
+    badgeIcon: "📊",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "Just like we go to a grocery store to buy vegetables, investors go to a Stock Exchange to buy and sell stocks. In India, NSE and BSE are the two major exchanges.",
+        illustration: "🏛️"
+      },
+      {
+        type: "scenario",
+        situation: "You want to buy 10 shares of Infosys. You try to call the Infosys head office directly to place an order.",
+        question: "Will they sell you the shares directly?",
+        options: [
+          { text: "Yes, they have a retail counter", correct: false, feedback: "No! Companies don't sell shares directly to individuals day-to-day." },
+          { text: "No, you must buy via an exchange broker", correct: true, feedback: "Correct! Exchanges and brokers facilitate all secondary market trades." },
+          { text: "Only if you buy more than 10,000 shares", correct: false, feedback: "No! All public trading goes through regulated exchanges." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate trading Nifty 50. Buy the index when low, sell when high. Profit target: ₹600.",
+        symbol: "NIFTY50",
+        initialPrice: 18000,
+        balance: 50000,
+        targetProfit: 600,
+        events: [
+          { price: 18000, news: "Index opens flat. IT sector leads steady gain." },
+          { price: 17500, news: "Global inflation worries trigger general sell-off." },
+          { price: 18300, news: "FMCG stocks surge; banks report strong loan growth." },
+          { price: 18900, news: "Monsoon predictions are excellent! Index peaks." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the indices and exchanges to their correct labels.",
+        items: [
+          { id: "nse", label: "NSE", matchId: "def_nse" },
+          { id: "bse", label: "BSE", matchId: "def_bse" },
+          { id: "nifty", label: "Nifty 50", matchId: "def_nifty" }
+        ],
+        zones: [
+          { id: "def_nse", text: "National Stock Exchange - largest in volume" },
+          { id: "def_bse", text: "Bombay Stock Exchange - oldest in Asia" },
+          { id: "def_nifty", text: "Flagship index tracking top 50 NSE stocks" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each market term to reveal its meaning.",
+        cards: [
+          { title: "Liquidity", emoji: "💧", reveal: "How easily you can buy/sell a stock without affecting its price." },
+          { title: "Volume", emoji: "📈", reveal: "Total number of shares traded in a day. High volume means high interest." },
+          { title: "Volatility", emoji: "⚡", reveal: "The rate at which a stock's price swings up or down." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the index to its exchange.",
+        pairs: [
+          { leftId: "nifty", leftText: "Nifty 50", rightId: "NSE", rightText: "NSE" },
+          { leftId: "sensex", leftText: "Sensex", rightId: "BSE", rightText: "BSE" },
+          { leftId: "banknifty", leftText: "Bank Nifty", rightId: "NSE_B", rightText: "NSE" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What does a stock index like Sensex show?",
+        options: [
+          { text: "The cash balance of the central bank", correct: false },
+          { text: "The general price trend of a basket of top stocks", correct: true },
+          { text: "The list of companies going bankrupt", correct: false }
+        ],
+        explanation: "An index tracks a representative group of stocks to show overall market direction."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Bear Market Shock",
+        description: "The Nifty 50 has dropped 3% today due to rising crude oil prices. You own ₹20,000 of Nifty Index Funds. What is your call?",
+        choices: [
+          {
+            text: "Hold and invest ₹5,000 more (Buy the Dip)",
+            outcome: "Oil prices settle. The market recovers over the next week. Your investment gains value!",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Panic sell everything to cut losses",
+            outcome: "You lock in a 3% loss (₹600) and miss the recovery. Sub-optimal choice.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Do nothing and monitor the trend",
+            outcome: "The market recovers. Your paper loss vanishes. Safe choice.",
+            correct: true,
+            xp: 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "stock_basics_3",
+    title: "Understanding IPOs",
+    module: "Stock Market Basics",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "IPO Scout",
+    badgeIcon: "🚀",
+    slides: [
+      {
+        type: "story",
+        character: "Kabir",
+        avatar: "🧔",
+        text: "When a private company grows large, it wants public money to expand. An IPO (Initial Public Offering) is when a company sells shares to the public for the first time.",
+        illustration: "🚀"
+      },
+      {
+        type: "scenario",
+        situation: "A popular food delivery startup announces an IPO. Everyone is talking about it. You want to apply.",
+        question: "Where do you buy these new shares?",
+        options: [
+          { text: "On the stock exchange directly", correct: false, feedback: "No! IPO applications happen in the Primary Market before exchange listing." },
+          { text: "Through the Primary Market via your broker", correct: true, feedback: "Correct! IPO bidding occurs in the primary market before exchange listing." },
+          { text: "At the startup's corporate office", correct: false, feedback: "No! Broker portals facilitate all bids." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Bid for IPO shares. Bidding price ranges ₹300-₹320. Try to make profit upon listing.",
+        symbol: "ZOMATO_IPO",
+        initialPrice: 320,
+        balance: 15000,
+        targetProfit: 400,
+        events: [
+          { price: 320, news: "IPO opens. Bidding is active." },
+          { price: 320, news: "IPO is oversubscribed by 10x!" },
+          { price: 380, news: "Listing Day! Shares list at a premium of 18.7%!" },
+          { price: 420, news: "Post-listing rally continues due to retail demand." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the market types to their correct definitions.",
+        items: [
+          { id: "primary", label: "Primary Market", matchId: "def_primary" },
+          { id: "secondary", label: "Secondary Market", matchId: "def_secondary" }
+        ],
+        zones: [
+          { id: "def_primary", text: "Where companies issue new shares to investors (IPO)" },
+          { id: "def_secondary", text: "Where investors trade existing shares with each other (NSE/BSE)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to reveal key IPO terms.",
+        cards: [
+          { title: "Price Band", emoji: "🏷️", reveal: "The price range set by the company (e.g. ₹90-95) where investors place bids." },
+          { title: "Lot Size", emoji: "📦", reveal: "The minimum number of shares you must bid for (e.g. 150 shares)." },
+          { title: "Oversubscription", emoji: "🔥", reveal: "When demand is higher than the shares offered. Allocation happens via lottery." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the IPO term to its description.",
+        pairs: [
+          { leftId: "lot", leftText: "Minimum Order", rightId: "LOT", rightText: "LOT" },
+          { leftId: "cut", leftText: "Max Bid Price", rightId: "CUTOFF", rightText: "CUTOFF" },
+          { leftId: "pre", leftText: "Listing Profit", rightId: "PREMIUM", rightText: "PREMIUM" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What does IPO stand for?",
+        options: [
+          { text: "Investment Price Option", correct: false },
+          { text: "Initial Public Offering", correct: true },
+          { text: "Instant Profit Opportunity", correct: false }
+        ],
+        explanation: "IPO stands for Initial Public Offering, representing the transition from private to public."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Oversubscribed Dilemma",
+        description: "A hyped EV startup IPO is oversubscribed 50 times. You have ₹15,000. Bids close in 1 hour. What do you do?",
+        choices: [
+          {
+            text: "Apply at Cut-off Price to maximize lottery chance",
+            outcome: "You get lucky and are allocated 1 lot! Listing day price jumps 30%, earning you ₹4,500 profit!",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Apply at the lower band price",
+            outcome: "Because of oversubscription, your lower-price bid is rejected. You miss out on allocation.",
+            correct: true,
+            xp: 10
+          },
+          {
+            text: "Avoid applying and buy on Listing Day",
+            outcome: "You buy at listing, but the stock falls 5% as early IPO investors book profits. Net loss.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "stock_basics_4",
+    title: "Dividends & Corporate Actions",
+    module: "Stock Market Basics",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "Bonus Hunter",
+    badgeIcon: "🎁",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "When a company makes profits, it can reward owners in cash. This is a dividend. Mature companies like ITC and TCS regularly pay dividends directly to your bank account.",
+        illustration: "🎁"
+      },
+      {
+        type: "scenario",
+        situation: "TCS announces a dividend of ₹15 per share. The Ex-Dividend date is tomorrow, June 12.",
+        question: "When must you buy the stock to receive this dividend?",
+        options: [
+          { text: "On the Ex-Dividend date (June 12)", correct: false, feedback: "No! Buying on or after the Ex-Dividend date excludes you from the payout." },
+          { text: "Before the Ex-Dividend date (by June 11)", correct: true, feedback: "Correct! You must buy before the ex-date so the transaction settles by the record date." },
+          { text: "On the Payment date", correct: false, feedback: "No! Payment date is when cash is sent, way after eligibility is locked." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate collecting dividends. Hold ITC shares. Capital gains + dividends target: ₹400.",
+        symbol: "ITC",
+        initialPrice: 400,
+        balance: 20000,
+        targetProfit: 400,
+        events: [
+          { price: 400, news: "ITC declares ₹10 dividend per share. Ex-date tomorrow." },
+          { price: 390, news: "Ex-date! Price adjusts down by ₹10. Dividend recorded." },
+          { price: 405, news: "Buyers demand ITC! Share price recovers." },
+          { price: 410, news: "Dividend paid. Cash balance increases by ₹500!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the corporate action terms to their correct definitions.",
+        items: [
+          { id: "dividend", label: "Dividend", matchId: "def_div" },
+          { id: "split", label: "Stock Split", matchId: "def_split" },
+          { id: "bonus", label: "Bonus Shares", matchId: "def_bonus" }
+        ],
+        zones: [
+          { id: "def_div", text: "Cash profit distribution to shareholders" },
+          { id: "def_split", text: "Subdividing high-priced shares to improve affordability" },
+          { id: "def_bonus", text: "Free additional shares given to existing holders" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each date to understand the dividend timeline.",
+        cards: [
+          { title: "Ex-Date", emoji: "📅", reveal: "The date the stock starts trading without the dividend value (price drops)." },
+          { title: "Record Date", emoji: "📁", reveal: "The cutoff date where the company checks its official books for shareowners." },
+          { title: "Pay Date", emoji: "💰", reveal: "The day the cash is directly credited to your registered bank account." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the action to the mathematical effect on shares.",
+        pairs: [
+          { leftId: "split_2", leftText: "2:1 Stock Split", rightId: "SHARES_X2", rightText: "SHARES_X2" },
+          { leftId: "bonus_1", leftText: "1:1 Bonus", rightId: "SHARES_DOUBLE", rightText: "SHARES_DOUBLE" },
+          { leftId: "div_payout", leftText: "Dividend", rightId: "CASH_UP", rightText: "CASH_UP" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What happens to a stock price on the ex-dividend date?",
+        options: [
+          { text: "It rises by the dividend amount", correct: false },
+          { text: "It drops by approximately the dividend amount", correct: true },
+          { text: "It stays exactly the same", correct: false }
+        ],
+        explanation: "Because cash leaves the company's ledger, the market value drops proportionally on the ex-date."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Stock Split Illusion",
+        description: "You own 10 shares of a company priced at ₹2,000 each. The company announces a 2:1 stock split. What happens?",
+        choices: [
+          {
+            text: "You own 20 shares worth ₹1,000 each. Total value stays ₹20,000.",
+            outcome: "Correct! Splits change share quantity and price proportionally, keeping total value unchanged.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "You own 20 shares worth ₹2,000 each. Value doubles!",
+            outcome: "No! That would be free money. Price adjusts downward to offset the split.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Your value drops because price fell to ₹1,000.",
+            outcome: "No! You have twice as many shares, so total value remains constant.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 2: MARKET ECOSYSTEM =================
+  {
+    id: "mkt_eco_1",
+    title: "SEBI & Market Regulators",
+    module: "Market Ecosystem",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "SEBI Cadet",
+    badgeIcon: "🛡️",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "Without a referee, cricket matches would be chaos. In the stock market, SEBI (Securities and Exchange Board of India) is that referee. Established in 1992, it protects retail investors.",
+        illustration: "⚖️"
+      },
+      {
+        type: "scenario",
+        situation: "You notice a telegram group promising guaranteed 50% monthly returns if you transfer money to a private trader.",
+        question: "Should you invest?",
+        options: [
+          { text: "Yes, it is highly profitable", correct: false, feedback: "No! SEBI prohibits unauthorized advisors promising guaranteed returns. It is likely a scam." },
+          { text: "No, check if they are SEBI registered", correct: true, feedback: "Correct! Always verify SEBI registration to avoid fraudulent schemes." },
+          { text: "Only if they show past profit screenshots", correct: false, feedback: "No! Screenshots can be easily faked. Insist on SEBI registration." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate a regulator auditing brokers. Ban fraudulent firms. Profit/Safety target: ₹1000.",
+        symbol: "SEBI_AUDIT",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 1000,
+        events: [
+          { price: 100, news: "Audit starts. All broker accounts under review." },
+          { price: 150, news: "Karvy Broking caught misusing client funds! Penalty issued." },
+          { price: 80, news: "Unauthorized tip provider banned. Public safety increases." },
+          { price: 200, news: "SEBI introduces tighter margin rules to protect retail traders." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the regulators to their respective domains.",
+        items: [
+          { id: "sebi", label: "SEBI", matchId: "def_sebi" },
+          { id: "rbi", label: "RBI", matchId: "def_rbi" },
+          { id: "irdai", label: "IRDAI", matchId: "def_irdai" }
+        ],
+        zones: [
+          { id: "def_sebi", text: "Regulates stock markets, mutual funds, and IPOs" },
+          { id: "def_rbi", text: "Governs commercial banking, repo rates, and currency" },
+          { id: "def_irdai", text: "Regulates insurance products and companies" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to explore SEBI's core goals.",
+        cards: [
+          { title: "Investor Protection", emoji: "🛡️", reveal: "Prevents unfair trade practices and provides grievance portals like SCORES." },
+          { title: "Market Development", emoji: "🚀", reveal: "Introduces digital reforms like Demat accounts and fast settlements (T+1)." },
+          { title: "Fair Practices", emoji: "🔍", reveal: "Monitors and bans insider trading and stock manipulation schemes." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the regulator to the entity it governs.",
+        pairs: [
+          { leftId: "sebi_e", leftText: "Stock Brokers", rightId: "SEBI", rightText: "SEBI" },
+          { leftId: "rbi_e", leftText: "HDFC Bank", rightId: "RBI", rightText: "RBI" },
+          { leftId: "irdai_e", leftText: "LIC Insurance", rightId: "IRDAI", rightText: "IRDAI" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "In which year was SEBI granted statutory powers?",
+        options: [
+          { text: "1947", correct: false },
+          { text: "1992", correct: true },
+          { text: "2005", correct: false }
+        ],
+        explanation: "SEBI was established in 1988 but received formal legal powers through the SEBI Act in 1992."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Pump and Dump Alert",
+        description: "A penny stock surges 20% daily for 5 days. A viral message says 'Buy now, big corporate announcement coming!'. What is your decision?",
+        choices: [
+          {
+            text: "Avoid. This is likely a pump-and-dump scheme",
+            outcome: "Correct decision. A week later, the stock crashes back to its original price, trapping greedy buyers.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy shares to capture listing momentum",
+            outcome: "You buy at the peak. The promoters sell out, the price locks in a lower circuit, and you lose 80% of your capital.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Report the stock ticker to SEBI's grievance portal",
+            outcome: "Outstanding civic responsibility! You report it, saving fellow investors from getting trapped.",
+            correct: true,
+            xp: 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "mkt_eco_2",
+    title: "Financial Intermediaries",
+    module: "Market Ecosystem",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "5 Mins",
+    badgeName: "Broker Scout",
+    badgeIcon: "🔗",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "You can't buy shares directly from NSE. You need a team of intermediaries. It's like ordering food online: Investor -> Broker -> Exchange -> Depository.",
+        illustration: "🔗"
+      },
+      {
+        type: "scenario",
+        situation: "You want to store your purchased shares electronically. Your friend says you must keep them in your bank savings locker.",
+        question: "Is your friend correct?",
+        options: [
+          { text: "Yes, paper shares go to the bank", correct: false, feedback: "No! Share certificates are electronic today and stored at depositories, not banks." },
+          { text: "No, they are stored in a Demat account", correct: true, feedback: "Correct! Depositories (CDSL/NSDL) hold shares digitally in your Demat account." },
+          { text: "Only if they are gold exchange shares", correct: false, feedback: "No! All stock shares are stored in Demat format." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate broker orders. Deposit funds and execute delivery trades. Profit target: ₹400.",
+        symbol: "GROWW_ORDER",
+        initialPrice: 500,
+        balance: 10000,
+        targetProfit: 400,
+        events: [
+          { price: 500, news: "Order routed to clearing corporation." },
+          { price: 450, news: "Stock drops. Buying 10 shares via limit order." },
+          { price: 520, news: "Shares surge. Selling at target price." },
+          { price: 550, news: "Clearing completed. Cash balance settled in T+1." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the intermediaries to their correct definitions.",
+        items: [
+          { id: "broker", label: "Stock Broker", matchId: "def_broker" },
+          { id: "depository", label: "Depository", matchId: "def_dep" },
+          { id: "clearing", label: "Clearing Corp", matchId: "def_cc" }
+        ],
+        zones: [
+          { id: "def_broker", text: "Registered gateway that sends your orders to the exchange" },
+          { id: "def_dep", text: "Electronic vault storing your shares (CDSL/NSDL)" },
+          { id: "def_cc", text: "Entity ensuring cash and shares are exchanged safely (NSCCL)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each class of broker to understand their models.",
+        cards: [
+          { title: "Discount Broker", emoji: "📱", reveal: "Flat fee per trade (usually zero for delivery). Low cost, self-service. E.g. Zerodha, Groww." },
+          { title: "Full-Service Broker", emoji: "🏢", reveal: "Charges a percentage commission. Offers research tips and relationship managers. E.g. ICICI Direct." },
+          { title: "Depository Participant", emoji: "🔑", reveal: "Your broker acts as an agent, giving you access to the depository locker." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the intermediary to their real-world instance in India.",
+        pairs: [
+          { leftId: "broker", leftText: "Zerodha", rightId: "BROKER", rightText: "BROKER" },
+          { leftId: "dep", leftText: "CDSL / NSDL", rightId: "DEPOSITORY", rightText: "DEPOSITORY" },
+          { leftId: "cc", leftText: "NSCCL", rightId: "CLEARING_CORP", rightText: "CLEARING_CORP" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Where is your digital locker of shares held?",
+        options: [
+          { text: "On your broker's personal servers", correct: false },
+          { text: "At a Depository (NSDL/CDSL) via a Demat Account", correct: true },
+          { text: "In the exchange trading terminal", correct: false }
+        ],
+        explanation: "Depositories are central electronic vaults. Brokers just facilitate access to your Demat locker."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Broker Default Scare",
+        description: "A headline reads: 'Broker Alpha faces liquidity issues and shuts down trading app'. You have ₹50,000 worth of shares with them. What is your risk?",
+        choices: [
+          {
+            text: "Minimal. Your shares are safe with the depository (CDSL/NSDL)",
+            outcome: "Correct! Your shares are held in your name at CDSL/NSDL. You can transfer them to another broker.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Total loss. The broker will sell your shares to pay debts",
+            outcome: "Incorrect. Brokers cannot sell your shares without your authorization. They belong to you.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Call the police immediately to retrieve shares",
+            outcome: "Incorrect. The standard process is to contact NSDL/CDSL and link your Demat to a new broker.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "mkt_eco_3",
+    title: "Opening a Demat Account",
+    module: "Market Ecosystem",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "Account Opener",
+    badgeIcon: "🔓",
+    slides: [
+      {
+        type: "story",
+        character: "Rahul",
+        avatar: "🧑‍💻",
+        text: "Before you buy your first stock, you need two accounts: a Trading Account (to place buy/sell orders) and a Demat Account (to store shares). Today, they are opened together online.",
+        illustration: "🔓"
+      },
+      {
+        type: "scenario",
+        situation: "You want to open a Demat account. The app asks for your PAN Card and bank details.",
+        question: "Is it safe to provide this?",
+        options: [
+          { text: "Yes, it is a SEBI mandate for KYC", correct: true, feedback: "Correct! SEBI mandates Know Your Customer (KYC) details to prevent money laundering." },
+          { text: "No, they might steal your money", correct: false, feedback: "No! Registered brokers are regulated. KYC is mandatory." },
+          { text: "Only if you pay them in cash", correct: false, feedback: "No! All registrations must be digital." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate completing your KYC profile. Deposit ₹5,000. Safety target: ₹1000.",
+        symbol: "KYC_PORTAL",
+        initialPrice: 100,
+        balance: 5000,
+        targetProfit: 1000,
+        events: [
+          { price: 100, news: "KYC details uploaded. Verification in progress." },
+          { price: 150, news: "PAN verified. Bank link verified." },
+          { price: 80, news: "E-sign completed via Aadhaar OTP." },
+          { price: 200, news: "Demat account activated! You receive a ₹1,000 referral bonus!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the account types to their functions.",
+        items: [
+          { id: "trading", label: "Trading Account", matchId: "def_trade" },
+          { id: "demat", label: "Demat Account", matchId: "def_demat" }
+        ],
+        zones: [
+          { id: "def_trade", text: "Used to place buy/sell execution orders on the exchange" },
+          { id: "def_demat", text: "Used to hold your purchased shares electronically" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each document to understand why it is required.",
+        cards: [
+          { title: "PAN Card", emoji: "📇", reveal: "Tax identification number. Tracks all investment profits for tax reporting." },
+          { title: "Bank Account", emoji: "🏦", reveal: "Linked to transfer funds to buy stocks or receive dividend payouts." },
+          { title: "Aadhaar", emoji: "🆔", reveal: "Used for instant digital identity verification (e-Sign via OTP)." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the account to its function.",
+        pairs: [
+          { leftId: "bank", leftText: "Bank Account", rightId: "CASH_SOURCE", rightText: "CASH_SOURCE" },
+          { leftId: "trade", leftText: "Trading Account", rightId: "ORDER_GATE", rightText: "ORDER_GATE" },
+          { leftId: "demat", leftText: "Demat Account", rightId: "SHARE_VAULT", rightText: "SHARE_VAULT" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What is the purpose of KYC?",
+        options: [
+          { text: "To charge you account opening fees", correct: false },
+          { text: "To verify your identity and prevent financial crimes", correct: true },
+          { text: "To select which stocks you can buy", correct: false }
+        ],
+        explanation: "KYC (Know Your Customer) is a legal requirement to verify investor identity."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Inactive Account",
+        description: "You opened an account but didn't buy any shares for 18 months. The broker charges a ₹300 Annual Maintenance Charge (AMC). What is your move?",
+        choices: [
+          {
+            text: "Close the account if you don't plan to use it",
+            outcome: "Smart financial move. Stop paying unnecessary fees for idle accounts.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Ignore the bills; they can't force payment",
+            outcome: "Bad move. Unpaid AMC can affect your credit score and block future account openings.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Start investing to make the AMC worth it",
+            outcome: "If you have a plan, excellent! Otherwise, don't invest just because of a fee.",
+            correct: true,
+            xp: 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "mkt_eco_4",
+    title: "Stock Market Trading Hours",
+    module: "Market Ecosystem",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "Market Timer",
+    badgeIcon: "⏰",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "The stock market isn't open 24/7. In India, equity trading on NSE/BSE runs Monday to Friday, from 9:15 AM to 3:30 PM. Let's learn the sessions.",
+        illustration: "⏰"
+      },
+      {
+        type: "scenario",
+        situation: "It is Saturday night. You read about a major deal signed by Reliance. You try to buy its shares immediately on your app.",
+        question: "Will your trade execute?",
+        options: [
+          { text: "Yes, apps trade 24/7", correct: false, feedback: "No! The exchange is closed on weekends. Your order will be queued for Monday." },
+          { text: "No, it will be placed as an After Market Order (AMO)", correct: true, feedback: "Correct! Weekend orders are sent as AMOs and executed when market opens on Monday." },
+          { text: "Only if you pay a premium night-trading fee", correct: false, feedback: "No! Indian equity markets do not trade on weekends." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Trade during market hours. Buy in pre-open, sell in normal session. Profit target: ₹500.",
+        symbol: "MARKET_CLOCK",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 100, news: "9:00 AM: Pre-open session starts. Price equilibrium calculated." },
+          { price: 105, news: "9:15 AM: Normal trading starts. Volatility is high." },
+          { price: 110, news: "12:00 PM: Midday trading. Volume settles." },
+          { price: 115, news: "3:30 PM: Market closes. Closing price calculated." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the time slots to their correct market sessions.",
+        items: [
+          { id: "preopen", label: "9:00 AM - 9:15 AM", matchId: "def_pre" },
+          { id: "normal", label: "9:15 AM - 3:30 PM", matchId: "def_norm" },
+          { id: "post", label: "3:40 PM - 4:00 PM", matchId: "def_post" }
+        ],
+        zones: [
+          { id: "def_pre", text: "Pre-Open Session (Order matching and price discovery)" },
+          { id: "def_norm", text: "Normal Trading Session (Continuous matching)" },
+          { id: "def_post", text: "Post-Close Session (Closing price transactions)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to reveal key trading time terms.",
+        cards: [
+          { title: "Pre-Open", emoji: "🌅", reveal: "First 15 mins. Helps settle overnight news shock before main trading starts." },
+          { title: "Normal Session", emoji: "☀️", reveal: "Continuous buying and selling. Price moves second-by-second." },
+          { title: "Market Holidays", emoji: "📅", reveal: "Exchanges are closed on Saturdays, Sundays, and national holidays." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the session to its description.",
+        pairs: [
+          { leftId: "pre", leftText: "9:00 - 9:08 AM", rightId: "ORDER_COLLECT", rightText: "ORDER_COLLECT" },
+          { leftId: "match", leftText: "9:08 - 9:15 AM", rightId: "PRICE_DISCOVER", rightText: "PRICE_DISCOVER" },
+          { leftId: "close", leftText: "3:30 PM", rightId: "CLOSE_BELL", rightText: "CLOSE_BELL" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "At what time does normal stock trading begin in India?",
+        options: [
+          { text: "9:00 AM", correct: false },
+          { text: "9:15 AM", correct: true },
+          { text: "10:00 AM", correct: false }
+        ],
+        explanation: "Pre-open begins at 9:00 AM, but continuous normal trading starts at 9:15 AM."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Weekend News Surprise",
+        description: "On Sunday afternoon, a major policy change positive for auto stocks is announced. You want to buy Tata Motors shares. What is your strategy?",
+        choices: [
+          {
+            text: "Place an After Market Order (AMO) immediately",
+            outcome: "Your order is queued and will execute at Monday opening price. You capture the trend, but face gap-up risk.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Wait until Monday 9:20 AM to see the trend stabilize",
+            outcome: "Wise choice. You avoid initial high opening volatility, though you might buy at a slightly higher price.",
+            correct: true,
+            xp: 15
+          },
+          {
+            text: "Try to trade on international exchanges on Sunday",
+            outcome: "Indian domestic companies only trade on domestic exchanges during set Indian hours. You cannot trade them.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 3: TECHNICAL ANALYSIS =================
+  {
+    id: "tech_analysis_1",
+    title: "Intro to Charts",
+    module: "Technical Analysis",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "5 Mins",
+    badgeName: "Chart Reader",
+    badgeIcon: "📈",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "Fundamental analysis looks at the business. Technical analysis looks at price. A chart is the visual footprint of supply and demand history.",
+        illustration: "📈"
+      },
+      {
+        type: "scenario",
+        situation: "You are looking at a line chart that only connects closing prices. You want to see the highest price reached during the day.",
+        question: "Can you see this on a line chart?",
+        options: [
+          { text: "Yes, it shows all prices", correct: false, feedback: "No! Line charts only show the Close price, ignoring highs and lows." },
+          { text: "No, you need a Candlestick chart", correct: true, feedback: "Correct! Candlesticks show Open, High, Low, and Close (OHLC) for the period." },
+          { text: "Only if you zoom in", correct: false, feedback: "No! Line charts filter out the highs and lows." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate monitoring a stock's volume. Spot a breakout. Profit target: ₹500.",
+        symbol: "TCS_CHART",
+        initialPrice: 3000,
+        balance: 30000,
+        targetProfit: 500,
+        events: [
+          { price: 3000, news: "Price flat. Trading volume is low." },
+          { price: 3010, news: "Slight rise. Volume remains dry." },
+          { price: 3100, news: "Big breakout! Volume spikes 5x average!" },
+          { price: 3150, news: "Follow-up buying. Breakout confirmed." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the chart components to their definitions.",
+        items: [
+          { id: "line", label: "Line Chart", matchId: "def_line" },
+          { id: "candle", label: "Candlestick", matchId: "def_candle" },
+          { id: "volume", label: "Volume", matchId: "def_vol" }
+        ],
+        zones: [
+          { id: "def_line", text: "Simple chart connecting closing prices only" },
+          { id: "def_candle", text: "Displays OHLC prices via wicks and bodies" },
+          { id: "def_vol", text: "Tracks the quantity of shares traded in a period" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each chart timeframe to understand its purpose.",
+        cards: [
+          { title: "Daily Chart", emoji: "📅", reveal: "Each bar represents 1 day. Best for short-term swing traders." },
+          { title: "Weekly Chart", emoji: "🗓️", reveal: "Each bar represents 1 week. Used to identify long-term macro trends." },
+          { title: "5-Min Chart", emoji: "⏱️", reveal: "Each bar represents 5 minutes. Essential for intraday day traders." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the OHLC abbreviation to its meaning.",
+        pairs: [
+          { leftId: "o", leftText: "Open", rightId: "START_PRICE", rightText: "START_PRICE" },
+          { leftId: "h", leftText: "High", rightId: "PEAK_PRICE", rightText: "PEAK_PRICE" },
+          { leftId: "c", leftText: "Close", rightId: "END_PRICE", rightText: "END_PRICE" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Which chart type displays the most price information per period?",
+        options: [
+          { text: "Line Chart", correct: false },
+          { text: "Candlestick Chart", correct: true },
+          { text: "Area Chart", correct: false }
+        ],
+        explanation: "Candlesticks display the open, high, low, and close, showing price battle dynamics."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Breakout Volume Check",
+        description: "A stock price breaks above a key level, rising 3%. However, the volume chart shows the trading volume is 40% BELOW average. What do you do?",
+        choices: [
+          {
+            text: "Avoid. This is likely a false breakout (no volume support)",
+            outcome: "Smart choice. Without high volume, institutional buyers are absent. The price quickly reverses back down.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy immediately to catch the rally",
+            outcome: "You buy, but the breakout fails due to lack of buyers. The price crashes. Net loss.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Short sell the stock immediately",
+            outcome: "A bit risky since it is rising, but logically sound. You make a small profit when it pulls back.",
+            correct: true,
+            xp: 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "tech_analysis_2",
+    title: "Support & Resistance",
+    module: "Technical Analysis",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "4 Mins",
+    badgeName: "Key Levels Finder",
+    badgeIcon: "🧱",
+    slides: [
+      {
+        type: "story",
+        character: "Kabir",
+        avatar: "🧔",
+        text: "Stock prices don't move in straight lines. They bounce off levels. Support is a price floor (buying demand). Resistance is a price ceiling (selling supply).",
+        illustration: "🧱"
+      },
+      {
+        type: "scenario",
+        situation: "Reliance has fallen to ₹2,000 three times in the past and bounced back up. Today it is dropping toward ₹2,000 again.",
+        question: "What is this level called?",
+        options: [
+          { text: "Resistance level", correct: false, feedback: "No! Ceilings are resistance. Floors are support." },
+          { text: "Support level", correct: true, feedback: "Correct! A floor where buying interest historically outweighs selling pressure is Support." },
+          { text: "Breakout zone", correct: false, feedback: "No! Bouncing areas represent support." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Trade the range. Buy at Support (₹100), sell at Resistance (₹120). Profit target: ₹400.",
+        symbol: "BOUNCE_CO",
+        initialPrice: 110,
+        balance: 10000,
+        targetProfit: 400,
+        events: [
+          { price: 100, news: "Price hits Support floor at ₹100. Buyers step in." },
+          { price: 112, news: "Price climbing. Momentum is positive." },
+          { price: 120, news: "Price hits Resistance ceiling at ₹120. Sellers active." },
+          { price: 102, news: "Pullback back to support floor." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the level types to their descriptions.",
+        items: [
+          { id: "support", label: "Support", matchId: "def_supp" },
+          { id: "resistance", label: "Resistance", matchId: "def_res" }
+        ],
+        zones: [
+          { id: "def_supp", text: "A price floor where buying demand exceeds selling supply" },
+          { id: "def_res", text: "A price ceiling where selling supply exceeds buying demand" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to reveal the role reversal concept.",
+        cards: [
+          { title: "Ceiling Breaks", emoji: "🚀", reveal: "When price breaks above resistance, that resistance level flips." },
+          { title: "New Floor", emoji: "🧱", reveal: "The broken resistance level now acts as the new support floor." },
+          { title: "Floor Breaks", emoji: "📉", reveal: "If price breaks below support, that level flips to become new resistance." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the level state to the trader action.",
+        pairs: [
+          { leftId: "at_supp", leftText: "Price at Support", rightId: "BUY_BUY", rightText: "BUY_BUY" },
+          { leftId: "at_res", leftText: "Price at Resistance", rightId: "SELL_SELL", rightText: "SELL_SELL" },
+          { leftId: "break", leftText: "Breakout above Resistance", rightId: "BUY_BREAKOUT", rightText: "BUY_BREAKOUT" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What happens when a resistance level is broken?",
+        options: [
+          { text: "It disappears completely from charts", correct: false },
+          { text: "It frequently turns into a support level", correct: true },
+          { text: "It guarantees the stock will never fall again", correct: false }
+        ],
+        explanation: "Role Reversal: Broken resistance becomes new support; broken support becomes new resistance."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Support Breakdown",
+        description: "A stock you own has fallen below its key support of ₹500, trading at ₹492 on high volume. What is your move?",
+        choices: [
+          {
+            text: "Exit the trade immediately to cut losses",
+            outcome: "Correct risk management. A breakdown on high volume signals institutional selling. The price drops further to ₹440.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy more shares to average your entry cost",
+            outcome: "Dangerous move ('catching a falling knife'). The breakdown continues, and your losses double.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Hold and hope it recovers",
+            outcome: "Emotional decision. Hope is not a strategy. The stock price slides further.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "tech_analysis_3",
+    title: "Trendlines & Channels",
+    module: "Technical Analysis",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "4 Mins",
+    badgeName: "Trend Follower",
+    badgeIcon: "📈",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "The trend is your friend. Markets move in trends: Uptrends (higher highs and higher lows) and Downtrends (lower highs and lower lows). Let's trace diagonal lines.",
+        illustration: "📈"
+      },
+      {
+        type: "scenario",
+        situation: "A stock price makes a peak of ₹100, falls to ₹90, then rises to a peak of ₹110, then falls to ₹95.",
+        question: "What market structure is this?",
+        options: [
+          { text: "Downtrend", correct: false, feedback: "No! Peaks and troughs are rising." },
+          { text: "Uptrend", correct: true, feedback: "Correct! Rising peaks (Higher Highs) and troughs (Higher Lows) define an Uptrend." },
+          { text: "Sideways range", correct: false, feedback: "No! The price is steadily climbing." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Buy on the trendline support in an uptrend. Sell near the channel peak. Profit target: ₹400.",
+        symbol: "TREND_LINE",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 400,
+        events: [
+          { price: 100, news: "Stock in clear uptrend. Touches diagonal trendline support." },
+          { price: 115, news: "Price rallies along the channel." },
+          { price: 130, news: "Hits upper channel resistance. Time to book profit." },
+          { price: 120, news: "Pullback back to trendline support." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the trend terms to their definitions.",
+        items: [
+          { id: "uptrend", label: "Uptrend", matchId: "def_up" },
+          { id: "downtrend", label: "Downtrend", matchId: "def_down" },
+          { id: "sideways", label: "Sideways", matchId: "def_side" }
+        ],
+        zones: [
+          { id: "def_up", text: "Rising structure of Higher Highs and Higher Lows" },
+          { id: "def_down", text: "Falling structure of Lower Highs and Lower Lows" },
+          { id: "def_side", text: "Flat range bounded between horizontal support and resistance" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each item to learn how to draw trendlines.",
+        cards: [
+          { title: "Uptrend Line", emoji: "📈", reveal: "Drawn by connecting at least two major swing lows. Acts as support." },
+          { title: "Downtrend Line", emoji: "📉", reveal: "Drawn by connecting at least two major swing highs. Acts as resistance." },
+          { title: "Validity Check", emoji: "🔍", reveal: "A trendline is considered stronger when price tests and bounces off it 3+ times." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the trend direction to its trendline draw points.",
+        pairs: [
+          { leftId: "up", leftText: "Uptrend Support", rightId: "CONNECT_LOWS", rightText: "CONNECT_LOWS" },
+          { leftId: "down", leftText: "Downtrend Resistance", rightId: "CONNECT_HIGHS", rightText: "CONNECT_HIGHS" },
+          { leftId: "break", leftText: "Trendline Break", rightId: "TREND_REVERSAL", rightText: "TREND_REVERSAL" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "How many points are required to draw a valid trendline?",
+        options: [
+          { text: "At least two swing points", correct: true },
+          { text: "Only one extreme point", correct: false },
+          { text: "At least ten price close points", correct: false }
+        ],
+        explanation: "Two points define a line, though a third test confirms its market strength."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Trendline Breakout",
+        description: "A stock in a long downtrend breaks above its descending trendline on high volume. What does this suggest?",
+        choices: [
+          {
+            text: "A potential bullish trend reversal. Consider buying.",
+            outcome: "Correct! Breaking a downtrend line on high volume signals that buyers are taking control. The price begins a new uptrend.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "The downtrend is accelerating. Short sell.",
+            outcome: "Incorrect. Breaking above resistance suggests the downtrend is ending, not accelerating.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Ignore. Trendlines only work for sideways ranges.",
+            outcome: "Incorrect. Trendlines are key tools for identifying trend changes.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "tech_analysis_4",
+    title: "Moving Averages",
+    module: "Technical Analysis",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "4 Mins",
+    badgeName: "Average Specialist",
+    badgeIcon: "〰️",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "Stock prices swing wildly daily, creating noise. A Moving Average (MA) smooths this price action out by calculating a running average price.",
+        illustration: "〰️"
+      },
+      {
+        type: "scenario",
+        situation: "You are looking at a 50-day Simple Moving Average (SMA). The current stock price has just crossed above this average line.",
+        question: "What signal does this crossover generate?",
+        options: [
+          { text: "Bearish (sell) signal", correct: false, feedback: "No! Crossing above suggests rising momentum." },
+          { text: "Bullish (buy) signal", correct: true, feedback: "Correct! Price crossing above a moving average suggests bullish momentum is building." },
+          { text: "No signal; averages are only historical", correct: false, feedback: "No! Crossovers are key technical triggers." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Buy when short-term MA crosses above long-term MA (Golden Cross). Target profit: ₹500.",
+        symbol: "CROSS_TECH",
+        initialPrice: 150,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 150, news: "Averages flat. Price consolidation." },
+          { price: 162, news: "Bullish momentum! Short-term 50 EMA crosses above 200 EMA!" },
+          { price: 175, news: "Crossover verified. Institutional buyers step in." },
+          { price: 185, news: "Rally continues. Close position for profit." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the MA types to their definitions.",
+        items: [
+          { id: "sma", label: "SMA", matchId: "def_sma" },
+          { id: "ema", label: "EMA", matchId: "def_ema" }
+        ],
+        zones: [
+          { id: "def_sma", text: "Weighs all days in the period equally (Simple)" },
+          { id: "def_ema", text: "Weighs recent prices heavier, reacting faster (Exponential)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each crossover type to learn its market name.",
+        cards: [
+          { title: "Golden Cross", emoji: "🟡", reveal: "Short-term MA (e.g. 50-day) crosses above long-term MA (200-day). Strong buy signal." },
+          { title: "Death Cross", emoji: "💀", reveal: "Short-term MA crosses below long-term MA. Strong sell / crash signal." },
+          { title: "Support MA", emoji: "🛡️", reveal: "Major MAs (like 50 or 200 SMA) often act as dynamic support levels where price bounces." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the MA signal to the market interpretation.",
+        pairs: [
+          { leftId: "gold", leftText: "Golden Cross", rightId: "BULLISH_RUN", rightText: "BULLISH_RUN" },
+          { leftId: "death", leftText: "Death Cross", rightId: "BEARISH_CRASH", rightText: "BEARISH_CRASH" },
+          { leftId: "bounce", leftText: "Price at 200 SMA", rightId: "DYNAMIC_SUPPORT", rightText: "DYNAMIC_SUPPORT" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Why does the EMA react faster to price changes than the SMA?",
+        options: [
+          { text: "It uses complex derivatives math", correct: false },
+          { text: "It places greater weight on recent price data", correct: true },
+          { text: "It ignores weekends and holidays", correct: false }
+        ],
+        explanation: "EMA places higher mathematical weight on current days, making it more responsive."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Death Cross Alert",
+        description: "You own ₹25,000 worth of shares in a banking stock. The 50 SMA has just crossed below the 200 SMA (Death Cross) on the daily chart. What is your move?",
+        choices: [
+          {
+            text: "Sell position or hedge. Major downtrend is likely.",
+            outcome: "Correct! The Death Cross is a reliable macro trend reversal signal. The stock falls 15% over the next month.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy more. Average down now.",
+            outcome: "Poor choice. You averaged down right into a major bearish wave, amplifying your capital loss.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Ignore. Crossovers are lagging indicators.",
+            outcome: "While they lag, ignoring major crossovers leads to holding through deep drawdowns.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 4: CANDLESTICK PATTERNS =================
+  {
+    id: "candlesticks_1",
+    title: "Reading a Single Candle",
+    module: "Candlestick Patterns",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "5 Mins",
+    badgeName: "Candle Reader",
+    badgeIcon: "🕯️",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "A single candlestick tells a story of a battle between bulls (buyers) and bears (sellers). The body is the open-close range. The wicks (shadows) are the extremes.",
+        illustration: "🕯️"
+      },
+      {
+        type: "scenario",
+        situation: "You observe a candlestick with a very tiny body and long wicks on both the top and bottom.",
+        question: "What does this candle represent?",
+        options: [
+          { text: "Aggressive buyers dominated", correct: false, feedback: "No! Equal wicks and a small body show balance, not dominance." },
+          { text: "Market indecision (Doji)", correct: true, feedback: "Correct! High indecision where opening and closing prices are almost equal is a Doji." },
+          { text: "Aggressive sellers dominated", correct: false, feedback: "No! Sellers pushed low but buyers pushed back, ending in a draw." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Spot a Hammer candle at support (long lower wick). Buy the reversal. Target profit: ₹500.",
+        symbol: "HAMMER_CO",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 100, news: "Stock in downtrend. Selling pressure is heavy." },
+          { price: 92, news: "Sellers push low, but price shoots back up, leaving a long lower wick (Hammer)!" },
+          { price: 105, news: "Follow-up green candle confirms the reversal!" },
+          { price: 112, news: "Rally continues. Exit trade for profit." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the candle anatomy terms to their correct parts.",
+        items: [
+          { id: "body", label: "Real Body", matchId: "def_body" },
+          { id: "upper", label: "Upper Wick", matchId: "def_up" },
+          { id: "lower", label: "Lower Wick", matchId: "def_low" }
+        ],
+        zones: [
+          { id: "def_body", text: "The rectangular area between the opening and closing price" },
+          { id: "def_up", text: "The thin line showing the highest price boundary of the session" },
+          { id: "def_low", text: "The thin line showing the lowest price boundary of the session" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each candlestick type to learn its psychology.",
+        cards: [
+          { title: "Bullish Green", emoji: "🟢", reveal: "Close is higher than Open. Buyers won the session." },
+          { title: "Bearish Red", emoji: "🔴", reveal: "Close is lower than Open. Sellers won the session." },
+          { title: "Hammer", emoji: "🔨", reveal: "Small upper body, long lower shadow. Indicates rejection of lower prices by buyers." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the candle structure to its market psychology.",
+        pairs: [
+          { leftId: "long_low", leftText: "Long Lower Wick", rightId: "BUY_REJECTION", rightText: "BUY_REJECTION" },
+          { leftId: "long_up", leftText: "Long Upper Wick", rightId: "SELL_REJECTION", rightText: "SELL_REJECTION" },
+          { leftId: "doji", leftText: "Tiny Body + Equal Wicks", rightId: "INDECISION", rightText: "INDECISION" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What does the wick of a candlestick represent?",
+        options: [
+          { text: "The volume traded in that session", correct: false },
+          { text: "The highest and lowest prices reached", correct: true },
+          { text: "The average price of the session", correct: false }
+        ],
+        explanation: "Wicks (shadows) represent the high-low extremes reached during that timeframe."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Shooting Star at Peak",
+        description: "A stock you own has rallied 20% in 3 days. Today, it opens high but closes near its low, forming a Shooting Star (long upper wick). What do you do?",
+        choices: [
+          {
+            text: "Sell position. Rejection of highs suggests fatigue.",
+            outcome: "Correct! A Shooting Star at a peak signals buying exhaustion and impending pullback. The price drops 8% next day.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy more because it tested new highs",
+            outcome: "Poor choice. The long upper wick means the highs were rejected by sellers. The price falls.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Hold and ignore. Single candles don't matter.",
+            outcome: "Incorrect. Single candles at trend extremes are highly reliable rejection signals.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "candlesticks_2",
+    title: "Bullish Reversal Patterns",
+    module: "Candlestick Patterns",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "4 Mins",
+    badgeName: "Bull Reverser",
+    badgeIcon: "🐂",
+    slides: [
+      {
+        type: "story",
+        character: "Kabir",
+        avatar: "🧔",
+        text: "Single candles are good, but combinations are stronger. Bullish reversal patterns consist of 2 or 3 candles signaling that a downtrend is exhausting.",
+        illustration: "🐂"
+      },
+      {
+        type: "scenario",
+        situation: "You see a small red candle followed by a giant green candle that completely 'swallows' the body of the red candle.",
+        question: "What is this pattern called?",
+        options: [
+          { text: "Morning Star", correct: false, feedback: "No! Morning Star is a 3-candle pattern." },
+          { text: "Bullish Engulfing", correct: true, feedback: "Correct! A large green body swallowing the previous red body is Bullish Engulfing." },
+          { text: "Bearish Engulfing", correct: false, feedback: "No! Green swallowing red is bullish, not bearish." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Spot a Bullish Engulfing pattern. Buy the reversal breakout. Target profit: ₹600.",
+        symbol: "ENGULF_CO",
+        initialPrice: 200,
+        balance: 10000,
+        targetProfit: 600,
+        events: [
+          { price: 200, news: "Price declining. Small red candle forms." },
+          { price: 195, news: "Bears push down, but huge buying volume swallows the previous body (Bullish Engulfing)!" },
+          { price: 212, news: "Buyers follow up. Reversal confirmed." },
+          { price: 220, news: "Profit target met. Exit trade." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the patterns to their correct description.",
+        items: [
+          { id: "engulf", label: "Bullish Engulfing", matchId: "def_eng" },
+          { id: "morning", label: "Morning Star", matchId: "def_morn" }
+        ],
+        zones: [
+          { id: "def_eng", text: "A 2-candle pattern: Green body completely covers previous red body" },
+          { id: "def_morn", text: "A 3-candle pattern: Red candle, small star, followed by strong green candle" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to reveal pattern success factors.",
+        cards: [
+          { title: "Location is Key", emoji: "📍", reveal: "Reversal patterns are only valid at the bottom of a downtrend or at support." },
+          { title: "Volume Check", emoji: "📊", reveal: "The engulfing or breakout candle should have above-average trading volume." },
+          { title: "Confirmation", emoji: "✓", reveal: "Wait for the next candle to close above the pattern high before entering." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the pattern to the number of candles it contains.",
+        pairs: [
+          { leftId: "hammer", leftText: "Hammer", rightId: "ONE_CANDLE", rightText: "ONE_CANDLE" },
+          { leftId: "engulf", leftText: "Bullish Engulfing", rightId: "TWO_CANDLES", rightText: "TWO_CANDLES" },
+          { leftId: "star", leftText: "Morning Star", rightId: "THREE_CANDLES", rightText: "THREE_CANDLES" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Where should a Morning Star pattern appear to be valid?",
+        options: [
+          { text: "At the peak of an uptrend", correct: false },
+          { text: "At the bottom of a downtrend", correct: true },
+          { text: "Anywhere in a sideways market", correct: false }
+        ],
+        explanation: "Morning Star is a bullish bottom reversal pattern, signifying the end of a downtrend."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Bottom Reversal Entry",
+        description: "A stock has fallen 15%. At key support, a Bullish Engulfing pattern forms with 2x average volume. However, the global market is flat. What do you do?",
+        choices: [
+          {
+            text: "Buy shares. High-volume engulfing at support is a strong signal.",
+            outcome: "Correct! The local pattern dynamics override flat global cues. The stock reverses and gains 7%.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Wait for global markets to turn positive first",
+            outcome: "You miss the optimal entry. By the time you buy, the stock has already run up 5%.",
+            correct: true,
+            xp: 10
+          },
+          {
+            text: "Short sell because of the long downtrend",
+            outcome: "Poor choice. Shorting at support after a high-volume bullish reversal leads to instant losses.",
+            correct: false,
+            xp: 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "candlesticks_3",
+    title: "Bearish Reversal Patterns",
+    module: "Candlestick Patterns",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "4 Mins",
+    badgeName: "Bear Deflector",
+    badgeIcon: "🐻",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "What goes up must come down. Bearish reversal patterns signal that buyers are exhausted at peaks, and sellers are taking control.",
+        illustration: "🐻"
+      },
+      {
+        type: "scenario",
+        situation: "After a long rally, a large green candle is followed by a giant red candle that completely swallows the green candle's body.",
+        question: "What is this pattern?",
+        options: [
+          { text: "Bullish Engulfing", correct: false, feedback: "No! Bullish is green swallowing red." },
+          { text: "Bearish Engulfing", correct: true, feedback: "Correct! A large red body swallowing the previous green body is Bearish Engulfing." },
+          { text: "Evening Star", correct: false, feedback: "No! Evening Star is a 3-candle pattern." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Spot a Bearish Engulfing pattern. Short sell / sell long positions. Target profit: ₹500.",
+        symbol: "BEAR_WAVE",
+        initialPrice: 500,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 500, news: "Price peaks. Large green candle forms." },
+          { price: 495, news: "Giant red candle swallows the green body (Bearish Engulfing)!" },
+          { price: 470, news: "Sellers push hard. Reversal begins." },
+          { price: 450, news: "Price slides. Book profit on short position." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the bearish patterns to their correct descriptions.",
+        items: [
+          { id: "bear_engulf", label: "Bearish Engulfing", matchId: "def_b_eng" },
+          { id: "evening_star", label: "Evening Star", matchId: "def_e_star" }
+        ],
+        zones: [
+          { id: "def_b_eng", text: "Red body completely swallows the previous green body at peak" },
+          { id: "def_e_star", text: "3-candle peak pattern: green, small star body, followed by strong red candle" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each pattern to understand its visual clue.",
+        cards: [
+          { title: "Evening Star", emoji: "🌇", reveal: "A 3-candle pattern signaling the 'sun is setting' on the uptrend." },
+          { title: "Shooting Star", emoji: "🌠", reveal: "Long upper wick showing buyers tried to push high but were beaten back." },
+          { title: "Hanging Man", emoji: "👤", reveal: "Looks like a hammer but forms at peaks, signaling vulnerability." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the pattern to its bullish counterpart.",
+        pairs: [
+          { leftId: "b_eng", leftText: "Bearish Engulfing", rightId: "BULLISH_ENGULFING", rightText: "BULLISH_ENGULFING" },
+          { leftId: "e_star", leftText: "Evening Star", rightId: "MORNING_STAR", rightText: "MORNING_STAR" },
+          { leftId: "s_star", leftText: "Shooting Star", rightId: "HAMMER", rightText: "HAMMER" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What does an Evening Star pattern at a peak suggest?",
+        options: [
+          { text: "Bulls are stronger than ever", correct: false },
+          { text: "Bears have taken control, ending the uptrend", correct: true },
+          { text: "The market is entering a holiday session", correct: false }
+        ],
+        explanation: "Evening Star marks trend fatigue and bearish takeover at peaks."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Peak Reversal Dilemma",
+        description: "You have a 25% profit on a stock. Today it forms a massive Bearish Engulfing pattern at key resistance on 3x average volume. What is your move?",
+        choices: [
+          {
+            text: "Sell immediately and lock in your 25% profit",
+            outcome: "Excellent trade. The stock plunges 12% in the next two sessions, erasing most of the gains for those who held.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Hold and ignore; it is just a temporary pullback",
+            outcome: "Incorrect. High-volume engulfing at resistance is a strong exit signal. You lose half your profits.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Buy more to double down on the company",
+            outcome: "Terrible move. Buying at a major bearish reversal level leads to steep losses.",
+            correct: false,
+            xp: 0
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 5: RISK MANAGEMENT =================
+  {
+    id: "risk_mgmt_1",
+    title: "Position Sizing",
+    module: "Risk Management",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "5 Mins",
+    badgeName: "Capital Shield",
+    badgeIcon: "🛡️",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "The golden rule of trading: Never risk more than 1% to 2% of your total capital on a single trade. This is position sizing.",
+        illustration: "🛡️"
+      },
+      {
+        type: "scenario",
+        situation: "You have a trading account of ₹1,00,000. You want to buy a stock where your stop loss is ₹10 away.",
+        question: "If you apply the 1% risk rule, what is the maximum money you can lose on this trade?",
+        options: [
+          { text: "₹10,000", correct: false, feedback: "No! 1% of ₹1,00,000 is ₹1,000, not ₹10,000." },
+          { text: "₹1,000", correct: true, feedback: "Correct! Risks are capped at 1% of total capital (₹1,000) on any single trade." },
+          { text: "₹100", correct: false, feedback: "No! That is 0.1% risk." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Calculate shares to buy. Capital: ₹1,00,000. Risk: 1% (₹1,000). Stop Loss: ₹20. Buy size = ₹1000 / ₹20 = 50 shares. Profit target: ₹500.",
+        symbol: "SIZE_CO",
+        initialPrice: 500,
+        balance: 100000,
+        targetProfit: 500,
+        events: [
+          { price: 500, news: "Position size: 50 shares purchased. Risk is capped at ₹1,000." },
+          { price: 480, news: "Price drops to stop loss. Position closed. You lose exactly ₹1,000." },
+          { price: 520, news: "Alternative run: Stock rallies to ₹520! You make ₹1,000 profit!" },
+          { price: 530, news: "Target met." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the elements to complete the position sizing formula.",
+        items: [
+          { id: "risk_cap", label: "Rupee Risk Capital", matchId: "num" },
+          { id: "sl_dist", label: "Stop Loss Distance", matchId: "den" }
+        ],
+        zones: [
+          { id: "num", text: "Numerator: Total capital x Risk percentage (e.g. ₹1,000)" },
+          { id: "den", text: "Denominator: Distance between entry and stop loss (e.g. ₹20)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to understand position size variables.",
+        cards: [
+          { title: "Risk Capital", emoji: "💰", reveal: "The maximum cash you allow yourself to lose if the trade fails (usually 1%)." },
+          { title: "SL Distance", emoji: "📏", reveal: "Difference between entry price and stop loss price (e.g. ₹500 - ₹480 = ₹20)." },
+          { title: "Share Qty", emoji: "📦", reveal: "Shares to buy = Risk Capital / SL Distance. Limits loss automatically." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the account capital to its 1% risk limit.",
+        pairs: [
+          { leftId: "cap_10k", leftText: "₹10,000 Capital", rightId: "RISK_100", rightText: "RISK_100" },
+          { leftId: "cap_1l", leftText: "₹1,00,000 Capital", rightId: "RISK_1000", rightText: "RISK_1000" },
+          { leftId: "cap_5l", leftText: "₹5,00,000 Capital", rightId: "RISK_5000", rightText: "RISK_5000" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "If your capital is ₹50,000 and you risk 1%, what is your maximum risk per trade?",
+        options: [
+          { text: "₹500", correct: true },
+          { text: "₹5,000", correct: false },
+          { text: "₹50", correct: false }
+        ],
+        explanation: "1% of ₹50,000 is ₹500. This is the maximum loss you allow."
+      },
+      {
+        type: "trading_challenge",
+        title: "The All-In Temptation",
+        description: "You have ₹1,00,000. A hot stock tip suggests a biotech firm will triple in value. You want to buy shares.",
+        choices: [
+          {
+            text: "Apply 1% risk rule. Purchase only the calculated amount of shares.",
+            outcome: "Smart. The biotech drug fails clinical trials and the stock drops 50%. You lose only ₹1,000 (1%). Capital preserved.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Go All-In (invest all ₹1,00,000)",
+            outcome: "Disaster. The stock drops 50%, wiping out ₹50,000 of your capital in one day. Emotional breakdown.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Invest ₹20,000 (20% of your account)",
+            outcome: "Risky. A 50% drop wipes out ₹10,000 (10% of account). Destroys your monthly performance.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "risk_mgmt_2",
+    title: "Risk-to-Reward Ratios",
+    module: "Risk Management",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "4 Mins",
+    badgeName: "Ratio Planner",
+    badgeIcon: "⚖️",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "You don't need to win every trade to be highly profitable. If you risk ₹1 to make ₹3 (1:3 ratio), you can lose 60% of your trades and still make money.",
+        illustration: "⚖️"
+      },
+      {
+        type: "scenario",
+        situation: "You enter a trade at ₹100. You place a Stop Loss at ₹90 (Risk: ₹10) and a Target at ₹130 (Reward: ₹30).",
+        question: "What is your Risk-to-Reward (R:R) ratio?",
+        options: [
+          { text: "1:2 R:R", correct: false, feedback: "No! Reward is ₹30, which is three times the risk." },
+          { text: "1:3 R:R", correct: true, feedback: "Correct! Risk is ₹10 and Reward is ₹30, which equals a 1:3 ratio." },
+          { text: "1:1 R:R", correct: false, feedback: "No! Risk and reward are not equal here." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate a series of 5 trades with a 1:3 R:R. Lose 3 trades, win 2. Profit target: ₹1000.",
+        symbol: "RR_MATH",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 1000,
+        events: [
+          { price: 100, news: "Trade 1: Lose. Loss: -₹500. Balance: ₹9,500." },
+          { price: 100, news: "Trade 2: Lose. Loss: -₹500. Balance: ₹9,000." },
+          { price: 100, news: "Trade 3: Win! Gain: +₹1,500. Balance: ₹10,500." },
+          { price: 100, news: "Trade 4: Win! Gain: +₹1,500. Balance: ₹12,000! Net profit: ₹2,000!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the ratio tags to their win-rate profitability thresholds.",
+        items: [
+          { id: "rr_1_1", label: "1:1 Ratio", matchId: "win_50" },
+          { id: "rr_1_2", label: "1:2 Ratio", matchId: "win_33" },
+          { id: "rr_1_3", label: "1:3 Ratio", matchId: "win_25" }
+        ],
+        zones: [
+          { id: "win_50", text: "Requires a >50% win rate to be profitable" },
+          { id: "win_33", text: "Requires a >33% win rate to be profitable" },
+          { id: "win_25", text: "Requires a >25% win rate to be profitable" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each component of the planning sheet.",
+        cards: [
+          { title: "Risk (Stop Loss)", emoji: "🛑", reveal: "Maximum loss allowed. The distance from entry to stop loss order." },
+          { title: "Reward (Target)", emoji: "🎯", reveal: "Expected gain. The distance from entry to take-profit order." },
+          { title: "The Math", emoji: "🧮", reveal: "R:R = (Target Price - Entry) / (Entry - Stop Loss). Keep it above 1:2." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the trade setup to its R:R ratio.",
+        pairs: [
+          { leftId: "risk5_rew10", leftText: "Risk ₹5, Reward ₹10", rightId: "1:2", rightText: "1:2" },
+          { leftId: "risk5_rew15", leftText: "Risk ₹5, Reward ₹15", rightId: "1:3", rightText: "1:3" },
+          { leftId: "risk10_rew10", leftText: "Risk ₹10, Reward ₹10", rightId: "1:1", rightText: "1:1" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "If you win 4 out of 10 trades using a 1:3 R:R, are you profitable?",
+        options: [
+          { text: "No, you lost most trades", correct: false },
+          { text: "Yes, you are highly profitable", correct: true },
+          { text: "You just broke even", correct: false }
+        ],
+        explanation: "Losses: 6 x ₹1 = -₹6. Wins: 4 x ₹3 = +₹12. Net: +₹6 profit."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Low R:R Trap",
+        description: "You see a trade setup with a 70% win probability, but the reward is only ₹500 while the risk is ₹1,500 (3:1 inverse R:R). What do you do?",
+        choices: [
+          {
+            text: "Reject. Inverse R:R can wipe out multiple wins in one loss.",
+            outcome: "Correct. A single loss wipes out 3 wins. Over time, high win-rate with poor R:R is unprofitable.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Take the trade since win probability is high",
+            outcome: "You take it, win twice (₹1,000), but the third trade hits stop loss (-₹1,500). Net loss ₹500.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Take the trade but double your capital size",
+            outcome: "Extremely risky. Amplifies the drawdown when it fails.",
+            correct: false,
+            xp: 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "risk_mgmt_3",
+    title: "Stop Loss Orders",
+    module: "Risk Management",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "4 Mins",
+    badgeName: "Stop Guardian",
+    badgeIcon: "🛑",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "Hoping a losing trade will turn around is the fastest way to blow up an account. A Stop Loss is a system instruction that exits your trade automatically when it hits a set limit.",
+        illustration: "🛑"
+      },
+      {
+        type: "scenario",
+        situation: "You buy a stock at ₹250. You plan to set a stop loss at ₹240, but decide to use a 'mental stop loss' to avoid brokerage execution fees.",
+        question: "What is the danger of a mental stop loss?",
+        options: [
+          { text: "The broker will sue you", correct: false, feedback: "No! Brokers do not care about mental stops." },
+          { text: "Emotion will stop you from executing it when price hits ₹240", correct: true, feedback: "Correct! Hope and denial make traders hold losers, leading to massive drawdowns." },
+          { text: "The stock exchange will freeze your account", correct: false, feedback: "No! The exchange has no track of mental stops." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Test stop loss safety. Stock crashes. Close via stop loss. Target safety: ₹1000.",
+        symbol: "CRASH_TEST",
+        initialPrice: 500,
+        balance: 10000,
+        targetProfit: 1000,
+        events: [
+          { price: 500, news: "Shares purchased at ₹500. Stop loss active at ₹480." },
+          { price: 485, news: "Earnings miss! Panic selling starts." },
+          { price: 480, news: "Stop loss triggered! Shares sold automatically. Loss capped." },
+          { price: 400, news: "Stock continues crashing to ₹400! You saved ₹8,000!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the stop loss types to their descriptions.",
+        items: [
+          { id: "hard_sl", label: "System Stop Loss", matchId: "def_hard" },
+          { id: "trail_sl", label: "Trailing Stop", matchId: "def_trail" }
+        ],
+        zones: [
+          { id: "def_hard", text: "A pending sell order triggered automatically at a set price" },
+          { id: "def_trail", text: "A stop loss that automatically adjusts upward as the price climbs" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to learn how stop orders work in terminals.",
+        cards: [
+          { title: "Trigger Price", emoji: "🔫", reveal: "The threshold price that activates your stop order in the exchange system." },
+          { title: "SL-Market", emoji: "⚡", reveal: "Triggers a market order to sell instantly when the threshold is hit." },
+          { title: "SL-Limit", emoji: "🔒", reveal: "Triggers a limit order at a specific price. Risk: might slip if crash is too fast." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the market state to the trailing stop adjustment.",
+        pairs: [
+          { leftId: "price_up", leftText: "Price rises to ₹300", rightId: "SL_TRAILS_UP", rightText: "SL_TRAILS_UP" },
+          { leftId: "price_down", leftText: "Price falls to ₹280", rightId: "SL_STAYS_FLAT", rightText: "SL_STAYS_FLAT" },
+          { leftId: "crash", leftText: "Price hits Trailing SL", rightId: "AUTO_EXIT_PROFIT", rightText: "AUTO_EXIT_PROFIT" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Does a trailing stop loss protect open profits?",
+        options: [
+          { text: "No, it only limits initial loss", correct: false },
+          { text: "Yes, it moves up, locking in gains as price rises", correct: true },
+          { text: "It freezes the stock price", correct: false }
+        ],
+        explanation: "Trailing stops follow the price upward, protecting profit if trend reverses."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Sudden Circuit Crash",
+        description: "You own shares at ₹150. The company faces a corporate governance scandal, and the stock is falling fast in pre-open. What is your action?",
+        choices: [
+          {
+            text: "Verify that your system stop loss is active",
+            outcome: "Safe. The system exits you at ₹140, containing the damage. The stock hits multiple lower circuits down to ₹90.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Cancel stop loss and wait for panic to settle",
+            outcome: "Disastrous. You cancel it out of hope. The stock locks in lower circuits for days. You lose 40% of capital.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Call the broker to complain",
+            outcome: "Brokers do not guarantee stock prices. Your capital remains frozen in a crash.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 6: PAPER TRADING =================
+  {
+    id: "paper_trade_1",
+    title: "Simulator Basics",
+    module: "Paper Trading",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "5 Mins",
+    badgeName: "Paper Pioneer",
+    badgeIcon: "🎮",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "Before risking a single rupee of real money, practice. Paper Trading is virtual trading using live market data but fake capital. It builds muscle memory.",
+        illustration: "🎮"
+      },
+      {
+        type: "scenario",
+        situation: "You want to test a new trading strategy. You have ₹50,000 cash in savings.",
+        question: "How should you start testing it?",
+        options: [
+          { text: "Use your real savings to feel the pressure", correct: false, feedback: "No! Testing unproven strategies with real savings is a recipe for loss." },
+          { text: "Use a paper trading simulator first", correct: true, feedback: "Correct! Validate your strategy risk-free in a simulator before funding it." },
+          { text: "Ask a friend to test it for you", correct: false, feedback: "No! You need to build your own execution habits." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Trade paper cash. Buy Tata Steel virtual shares. Target profit: ₹500.",
+        symbol: "TATASTEEL",
+        initialPrice: 120,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 120, news: "Virtual cash deposited. Initiating trade." },
+          { price: 115, news: "Steel demand slows. Buying dip." },
+          { price: 130, news: "Global steel tariffs announced! Price surges." },
+          { price: 135, news: "Sell virtual position. Target profit achieved!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the trading modes to their correct attributes.",
+        items: [
+          { id: "live", label: "Live Trading", matchId: "def_live" },
+          { id: "paper", label: "Paper Trading", matchId: "def_paper" }
+        ],
+        zones: [
+          { id: "def_live", text: "Real money, actual financial risk, full emotional stress" },
+          { id: "def_paper", text: "Virtual cash, zero financial risk, builds strategy habits" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each item to reveal simulator limitations.",
+        cards: [
+          { title: "Execution Speed", emoji: "⚡", reveal: "Simulators assume instant fills. In reality, large orders face delays." },
+          { title: "No Emotion", emoji: "🧠", reveal: "Losing virtual cash is easy. Losing real cash triggers panic and greed." },
+          { title: "Slippage", emoji: "📉", reveal: "Real trades might execute at slightly worse prices due to market speed." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the trading environment to its core utility.",
+        pairs: [
+          { leftId: "sim", leftText: "Simulator", rightId: "STRATEGY_TEST", rightText: "STRATEGY_TEST" },
+          { leftId: "real", leftText: "Live Terminal", rightId: "CAPITAL_GROWTH", rightText: "CAPITAL_GROWTH" },
+          { leftId: "journal", leftText: "Trade Journal", rightId: "HABIT_REVIEW", rightText: "HABIT_REVIEW" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What is the main advantage of paper trading?",
+        options: [
+          { text: "It pays out tax-free virtual cash dividends", correct: false },
+          { text: "It allows you to test systems without financial risk", correct: true },
+          { text: "It guarantees real market returns later", correct: false }
+        ],
+        explanation: "Paper trading allows risk-free practice to refine rules and muscle memory."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Emotional Disconnect",
+        description: "You have double your paper trading account in 2 weeks. You feel like a genius and want to instantly open a live trading account with ₹5,000 L.",
+        choices: [
+          {
+            text: "Start live trading with a tiny account (₹10,000) first",
+            outcome: "Wise. Emotional stress changes your decisions. Starting small allows you to adapt to real risk.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Deposit all ₹5,00,000 and trade the same sizes",
+            outcome: "Risky. The first loss with real cash causes panic; you ignore your stop loss and face major drawdown.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Keep paper trading for another 3 months to verify consistency",
+            outcome: "Excellent discipline. Verifying performance across different market phases is key.",
+            correct: true,
+            xp: 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "paper_trade_2",
+    title: "Market vs Limit Orders",
+    module: "Paper Trading",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "4 Mins",
+    badgeName: "Order Operator",
+    badgeIcon: "⚙️",
+    slides: [
+      {
+        type: "story",
+        character: "Kabir",
+        avatar: "🧔",
+        text: "How you buy matters. A Market Order buys immediately at whatever price is active. A Limit Order lets you set your target entry price.",
+        illustration: "⚙"
+      },
+      {
+        type: "scenario",
+        situation: "SBI is trading at ₹580. You want to buy shares, but only if the price pulls back to ₹570.",
+        question: "Which order type should you place?",
+        options: [
+          { text: "Market Order", correct: false, feedback: "No! Market orders buy instantly at ₹580." },
+          { text: "Limit Order at ₹570", correct: true, feedback: "Correct! A Limit Order executes only at ₹570 or better, waiting for the price to drop." },
+          { text: "After Market Order (AMO)", correct: false, feedback: "No! AMOs execute at market open, not specific prices." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "SBI is volatile. Set a Limit Order at ₹570. Target profit: ₹500.",
+        symbol: "SBIN",
+        initialPrice: 580,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 580, news: "Limit order placed at ₹570." },
+          { price: 575, news: "Price dropping. Limit order pending." },
+          { price: 570, news: "Order filled! You own SBI shares at your target price of ₹570." },
+          { price: 600, news: "SBI rallies! Sell at market to lock profit." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the order types to their execution traits.",
+        items: [
+          { id: "market", label: "Market Order", matchId: "def_mkt" },
+          { id: "limit", label: "Limit Order", matchId: "def_lim" }
+        ],
+        zones: [
+          { id: "def_mkt", text: "Guarantees instant execution speed, but does NOT guarantee entry price" },
+          { id: "def_lim", text: "Guarantees entry price or better, but does NOT guarantee execution" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to explore order execution terms.",
+        cards: [
+          { title: "Slippage", emoji: "📉", reveal: "When a market order executes at a slightly worse price due to fast market speed." },
+          { title: "Bid-Ask Spread", emoji: "↔️", reveal: "Difference between buyers' highest bid and sellers' lowest ask price." },
+          { title: "Validity (DAY)", emoji: "⏳", reveal: "Orders remain active until 3:30 PM. If unfilled, they are cancelled." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the objective to the best order type.",
+        pairs: [
+          { leftId: "fast", leftText: "Panic exit stock now", rightId: "MARKET_ORDER", rightText: "MARKET_ORDER" },
+          { leftId: "cheap", leftText: "Buy only at discount", rightId: "LIMIT_ORDER", rightText: "LIMIT_ORDER" },
+          { leftId: "night", leftText: "Order after 4 PM", rightId: "AMO_ORDER", rightText: "AMO_ORDER" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Is execution guaranteed for a Limit Order?",
+        options: [
+          { text: "Yes, it will always execute eventually", correct: false },
+          { text: "No, only if the market price reaches your limit level", correct: true },
+          { text: "Only on NSE exchanges", correct: false }
+        ],
+        explanation: "Limit orders only execute if market price crosses your specified limit trigger."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Slippage Shock",
+        description: "A highly volatile stock surges from ₹100 to ₹105. You place a Market Buy order. The trade executes at ₹107 due to slippage. What is your reaction?",
+        choices: [
+          {
+            text: "Accept it as a cost of market orders in volatile stocks",
+            outcome: "Correct. High volatility means prices change faster than orders route. Use limit orders to avoid this.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Call the broker to demand a refund of ₹2",
+            outcome: "Brokers do not refund market order slippage. This is standard market mechanics.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Assume the system is rigged and stop trading",
+            outcome: "Emotional reaction. Understanding order mechanics is key to professional trading.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "paper_trade_3",
+    title: "Analyzing Simulated Trades",
+    module: "Paper Trading",
+    xp: 50,
+    difficulty: "Intermediate",
+    timeEst: "4 Mins",
+    badgeName: "Journal Keeper",
+    badgeIcon: "📓",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "Trading is a game of statistics. To know if you are ready for real money, look at your simulator metrics. A trading journal is your mirror.",
+        illustration: "📓"
+      },
+      {
+        type: "scenario",
+        situation: "You check your trading log. You had 10 trades: 4 wins (each ₹2,000) and 6 losses (each ₹500).",
+        question: "Are you ready to trade real money?",
+        options: [
+          { text: "No, you lost most of your trades", correct: false, feedback: "No! Win rate is only 40%, but your profit is positive. Look at the net value!" },
+          { text: "Yes, your net profit is positive (₹5,000)", correct: true, feedback: "Correct! Your win rate is 40% but R:R is 1:4, making you profitable. This shows readiness." },
+          { text: "Only if you reach a 90% win rate", correct: false, feedback: "No! 90% win rate is virtually impossible. 40% with good R:R is excellent." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Review journal metrics. Win rate: 50%. Average Win: ₹1,500. Average Loss: ₹500. Target profit: ₹1000.",
+        symbol: "STATS_CHECK",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 1000,
+        events: [
+          { price: 100, news: "Journal review active." },
+          { price: 100, news: "Win Rate: 50%. Profit factor: 3.0." },
+          { price: 100, news: "Max Drawdown: 8%. Well within limits." },
+          { price: 100, news: "System validates profitability! Target met!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the metrics to their formulas.",
+        items: [
+          { id: "winrate", label: "Win Rate", matchId: "def_wr" },
+          { id: "profitfactor", label: "Profit Factor", matchId: "def_pf" }
+        ],
+        zones: [
+          { id: "def_wr", text: "Total Winning Trades / Total Executed Trades x 100" },
+          { id: "def_pf", text: "Gross Profits / Gross Losses. Should be >1.5" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each metric to understand its meaning.",
+        cards: [
+          { title: "Drawdown", emoji: "📉", reveal: "The peak-to-trough decline in your capital balance. Measures risk exposure." },
+          { title: "Expectancy", emoji: "🔮", reveal: "Average profit you expect to make per trade (includes win rate and sizes)." },
+          { title: "Over-Trading", emoji: "🚨", reveal: "Executing too many trades out of boredom or revenge. Destroys performance." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the journal metric to its target value.",
+        pairs: [
+          { leftId: "pf", leftText: "Profit Factor", rightId: "GREATER_1_5", rightText: "GREATER_1_5" },
+          { leftId: "dd", leftText: "Max Drawdown", rightId: "LESS_10_PCT", rightText: "LESS_10_PCT" },
+          { leftId: "trades", leftText: "Trades Per Day", rightId: "LESS_THAN_3", rightText: "LESS_THAN_3" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What is the primary indicator of a trading system's health?",
+        options: [
+          { text: "Having a 100% win rate", correct: false },
+          { text: "Positive expectancy over a large sample of trades", correct: true },
+          { text: "Making ₹10,000 on day one", correct: false }
+        ],
+        explanation: "Expectancy combines win rate and average win/loss sizes to show average payout per trade."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Revenge Trade Temptation",
+        description: "You just lost 3 simulator trades in a row (-₹1,500 total). You feel angry and want to prove the market wrong. What is your move?",
+        choices: [
+          {
+            text: "Shut down the app and review your logs tomorrow",
+            outcome: "Excellent discipline. Revenge trading leads to emotional decisions and account destruction.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Double your trade size to recover losses instantly",
+            outcome: "Disastrous. You trade out of anger, lose a 4th time, and double your losses (-₹4,500).",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Take a break, drink water, and follow your set plan",
+            outcome: "Correct. Restoring emotional equilibrium is essential before executing further trades.",
+            correct: true,
+            xp: 15
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 7: FUNDAMENTAL ANALYSIS =================
+  {
+    id: "fund_analysis_1",
+    title: "Qualitative Analysis",
+    module: "Fundamental Analysis",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "Moat Finder",
+    badgeIcon: "🏰",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "Fundamental analysis helps you buy a business, not a ticker. Qualitative analysis looks at non-numeric things: management quality, brand power, and economic moats.",
+        illustration: "🏰"
+      },
+      {
+        type: "scenario",
+        situation: "You are analyzing two tea companies in India. Company A has a strong brand (everyone asks for it by name). Company B has no brand but is slightly cheaper.",
+        question: "Which company has a competitive advantage (Moat)?",
+        options: [
+          { text: "Company B because it is cheaper", correct: false, feedback: "No! Low price alone without brand power is easily copyable." },
+          { text: "Company A because of brand loyalty", correct: true, feedback: "Correct! Brand equity allows Company A to charge premium prices. This is a Moat." },
+          { text: "Neither; tea has no moats", correct: false, feedback: "No! Brand value is a major moat in consumer products." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Analyze moats. Avoid generic products. Invest in moat giants. Profit target: ₹500.",
+        symbol: "MOAT_CHECK",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 100, news: "Analyzing consumer brands. Brand equity evaluated." },
+          { price: 120, news: "Company increases prices by 5%. Customers continue buying! Revenue climbs." },
+          { price: 90, news: "Generic competitor enters. Moat company unaffected." },
+          { price: 130, news: "Corporate earnings grow due to pricing power! Target met." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the qualitative parameters to their definitions.",
+        items: [
+          { id: "moat", label: "Economic Moat", matchId: "def_moat" },
+          { id: "gov", label: "Corp Governance", matchId: "def_gov" }
+        ],
+        zones: [
+          { id: "def_moat", text: "A company's unique advantage that protects it from competitors" },
+          { id: "def_gov", text: "The rules and ethics by which management runs the business" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each moat type to learn how companies survive.",
+        cards: [
+          { title: "Brand Moat", emoji: "🏷️", reveal: "Customers trust the name and pay more. E.g. iPhone, Maggi." },
+          { title: "Network Effect", emoji: "🌐", reveal: "The product becomes more valuable as more people use it. E.g. WhatsApp, NSE." },
+          { title: "Cost Advantage", emoji: "📉", reveal: "Producing goods at a cost competitors cannot match. E.g. DMart." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the company to its primary economic moat.",
+        pairs: [
+          { leftId: "dmart", leftText: "DMart Retail", rightId: "LOW_COST_OPS", rightText: "LOW_COST_OPS" },
+          { leftId: "pidilite", leftText: "Fevicol (Pidilite)", rightId: "BRAND_DOMINANCE", rightText: "BRAND_DOMINANCE" },
+          { leftId: "irctc", leftText: "IRCTC Railways", rightId: "MONOPOLY", rightText: "MONOPOLY" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What is an 'Economic Moat'?",
+        options: [
+          { text: "A cash reserve held at the central bank", correct: false },
+          { text: "A sustainable competitive advantage over rivals", correct: true },
+          { text: "A debt repayment program", correct: false }
+        ],
+        explanation: "Moats protect companies from competitors, ensuring long-term profitability."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Management Red Flag",
+        description: "You own shares in a tech company. The CEO is accused of transferring corporate funds to a private family company. The auditor resigns. What do you do?",
+        choices: [
+          {
+            text: "Sell immediately. Corporate governance failure is a major red flag.",
+            outcome: "Correct. Corporate governance issues destroy trust. The stock falls 40% in two weeks.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Hold and wait for management explanation",
+            outcome: "Poor choice. Auditing irregularities are severe warnings. You suffer deep losses.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Buy more because the stock price dropped",
+            outcome: "Extremely risky. Do not average down on companies facing fraud allegations.",
+            correct: false,
+            xp: 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "fund_analysis_2",
+    title: "Quantitative Analysis (P/E Ratio)",
+    module: "Fundamental Analysis",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "Ratio Analyst",
+    badgeIcon: "🔍",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "Price is what you pay, value is what you get. The Price-to-Earnings (P/E) ratio tells you how many rupees investors pay for every ₹1 of profit.",
+        illustration: "🔍"
+      },
+      {
+        type: "scenario",
+        situation: "Company A has EPS (Earnings Per Share) of ₹10, and stock price is ₹200. Company B has EPS of ₹10, and stock price is ₹400.",
+        question: "What is the P/E ratio of Company A?",
+        options: [
+          { text: "10 P/E", correct: false, feedback: "No! P/E = Price / EPS. ₹200 / ₹10 = 20." },
+          { text: "20 P/E", correct: true, feedback: "Correct! P/E ratio is 20 (₹200 / ₹10). Investors pay ₹20 for every ₹1 of earnings." },
+          { text: "40 P/E", correct: false, feedback: "No! That is Company B's P/E ratio (₹400 / ₹10)." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Evaluate stock P/E ratios. Avoid overvalued stocks (high P/E). Target profit: ₹500.",
+        symbol: "VALUATION",
+        initialPrice: 150,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 150, news: "P/E is 15. Sector average is 22. Undervalued." },
+          { price: 180, news: "Buying shares. Earnings grow by 10%." },
+          { price: 210, news: "Price surges. P/E reaches 35. Overvalued." },
+          { price: 195, news: "Target profit reached. Sell before corrections." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the ratio components to their formula positions.",
+        items: [
+          { id: "share_price", label: "Stock Price", matchId: "num" },
+          { id: "eps", label: "Earnings Per Share", matchId: "den" }
+        ],
+        zones: [
+          { id: "num", text: "Numerator: Current market price of one share" },
+          { id: "den", text: "Denominator: Net profit generated per outstanding share (EPS)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each ratio to learn what it measures.",
+        cards: [
+          { title: "P/E Ratio", emoji: "🔍", reveal: "Price / Earnings. Measures general valuation. High P/E means expensive." },
+          { title: "P/B Ratio", emoji: "📖", reveal: "Price / Book Value. Compares market price to asset value. Essential for banks." },
+          { title: "Debt to Equity", emoji: "⚖️", reveal: "Total Debt / Equity. Measures leverage. High ratios indicate leverage risk." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the P/E range to the valuation assessment.",
+        pairs: [
+          { leftId: "pe_8", leftText: "P/E of 8 (Sector: 20)", rightId: "UNDERVALUED", rightText: "UNDERVALUED" },
+          { leftId: "pe_80", leftText: "P/E of 80 (Sector: 20)", rightId: "OVERVALUED", rightText: "OVERVALUED" },
+          { leftId: "pe_20", leftText: "P/E of 20 (Sector: 20)", rightId: "FAIR_VALUE", rightText: "FAIR_VALUE" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "How is Earnings Per Share (EPS) calculated?",
+        options: [
+          { text: "Total Revenue / Total Shareholders", correct: false },
+          { text: "Net Profit / Total Number of Shares", correct: true },
+          { text: "Stock Price / Dividend Payout", correct: false }
+        ],
+        explanation: "EPS is net profit divided by outstanding shares, showing profit per slice."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Hype Stock Valuation",
+        description: "A trendy green energy stock has a P/E of 150. Sector average is 25. Management promises massive future growth, but has no revenue yet. What is your choice?",
+        choices: [
+          {
+            text: "Avoid. P/E of 150 without revenue is highly speculative.",
+            outcome: "Correct decision. The hype fades, expectations aren't met, and the stock crashes 60% back to sector levels.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy shares because green energy is the future",
+            outcome: "You buy at the peak. Valuation corrects, leaving you with heavy paper losses.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Wait for earnings to match the high P/E valuation",
+            outcome: "Prudent. You avoid initial speculative bubbles and wait for actual cash flow data.",
+            correct: true,
+            xp: 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "fund_analysis_3",
+    title: "Balance Sheets Explained",
+    module: "Fundamental Analysis",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "Vault Inspector",
+    badgeIcon: "🏦",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "A Balance Sheet is a snapshot of what a company owns (Assets) and what it owes (Liabilities) at a specific moment. The equation must always balance.",
+        illustration: "🏦"
+      },
+      {
+        type: "scenario",
+        situation: "A company has ₹10 Crores in Cash and Factories (Assets) and has ₹6 Crores in Bank Loans (Liabilities).",
+        question: "What is the Shareholders' Equity (Net Worth) of this company?",
+        options: [
+          { text: "₹16 Crores", correct: false, feedback: "No! Equity = Assets - Liabilities." },
+          { text: "₹4 Crores", correct: true, feedback: "Correct! Equity = Assets (10) - Liabilities (6) = ₹4 Crores. This is the owners' net worth." },
+          { text: "₹10 Crores", correct: false, feedback: "No! That is total assets." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Manage assets. Reduce debt liabilities to grow net equity value. Profit target: ₹500.",
+        symbol: "BALANCE_SH",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 100, news: "Initial debt liability is high. Debt/Equity ratio: 2.5." },
+          { price: 110, news: "Company pays off bank loans using operating cash. Liabilities drop." },
+          { price: 120, news: "Retained earnings increase assets. Equity climbs!" },
+          { price: 125, news: "Balance sheet health improves. Target achieved!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the sheet components to complete the accounting equation.",
+        items: [
+          { id: "assets", label: "Assets", matchId: "left" },
+          { id: "liab", label: "Liabilities", matchId: "right_1" },
+          { id: "equity", label: "Equity", matchId: "right_2" }
+        ],
+        zones: [
+          { id: "left", text: "Left Side: What the company owns (Assets)" },
+          { id: "right_1", text: "Right Side Item 1: What the company owes to others" },
+          { id: "right_2", text: "Right Side Item 2: What belongs to the shareholders" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each category to learn its details.",
+        cards: [
+          { title: "Current Assets", emoji: "💵", reveal: "Cash, inventory, and receivables that can be converted to cash within 1 year." },
+          { title: "Fixed Assets", emoji: "🏭", reveal: "Long-term assets like land, factories, machinery, and patents." },
+          { title: "Current Liabilities", emoji: "🗓️", reveal: "Short-term debts and bills that must be paid within 1 year." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the balance sheet item to its category.",
+        pairs: [
+          { leftId: "cash", leftText: "Cash in Hand", rightId: "CURRENT_ASSET", rightText: "CURRENT_ASSET" },
+          { leftId: "loan", leftText: "Bank Term Loan", rightId: "LONGTERM_LIABILITY", rightText: "LONGTERM_LIABILITY" },
+          { leftId: "factory", leftText: "Manufacturing Plant", rightId: "FIXED_ASSET", rightText: "FIXED_ASSET" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What is the core Balance Sheet equation?",
+        options: [
+          { text: "Assets = Liabilities + Shareholders' Equity", correct: true },
+          { text: "Assets = Liabilities - Equity", correct: false },
+          { text: "Equity = Liabilities + Assets", correct: false }
+        ],
+        explanation: "Assets must always equal the sum of Liabilities and Shareholders' Equity."
+      },
+      {
+        type: "trading_challenge",
+        title: "The High Debt Risk",
+        description: "You analyze an infrastructure company with ₹5,000 Crores of debt and ₹500 Crores of cash. Interest rates are rising. What is your call?",
+        choices: [
+          {
+            text: "Avoid. Rising interest rates will increase debt servicing costs.",
+            outcome: "Correct. Rising interest rates eat up operating profits. The company struggles to pay interest and stock falls.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy shares because they have massive assets",
+            outcome: "Poor choice. Assets funded entirely by expensive debt are risky in high interest rate cycles.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Assume government will bail them out",
+            outcome: "Speculative. Bailouts are rare and equity holders usually get wiped out first.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "fund_analysis_4",
+    title: "Income Statements Explained",
+    module: "Fundamental Analysis",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "4 Mins",
+    badgeName: "Profit Tracker",
+    badgeIcon: "💰",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "While the Balance Sheet is a snapshot, the Income Statement is a movie. It shows sales, expenses, and profits over a period (quarter or year).",
+        illustration: "🎬"
+      },
+      {
+        type: "scenario",
+        situation: "A software company has ₹100 Crores in Sales (Revenue). It spends ₹40 Crores on salaries and ₹20 Crores on servers and taxes.",
+        question: "What is the Net Profit of this company?",
+        options: [
+          { text: "₹100 Crores", correct: false, feedback: "No! That is the Revenue (top line), not profit." },
+          { text: "₹40 Crores", correct: true, feedback: "Correct! Net Profit (bottom line) = Sales (100) - Expenses (40 + 20) = ₹40 Crores." },
+          { text: "₹60 Crores", correct: false, feedback: "No! That is operating profit before tax/server costs." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate growing net profit margin. Cut manufacturing costs. Profit target: ₹500.",
+        symbol: "PL_STATEMENT",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 100, news: "Revenue: ₹10,000. Operating Margin: 10%." },
+          { price: 115, news: "Raw material cost reduced. Operating margin increases to 18%." },
+          { price: 130, news: "Net profits grow 80% year-on-year!" },
+          { price: 135, news: "Share price rallies on profit expansion! Target met." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the statement items to their correct order (Top line to Bottom line).",
+        items: [
+          { id: "rev", label: "Revenue (Sales)", matchId: "first" },
+          { id: "opex", label: "Operating Expenses", matchId: "second" },
+          { id: "netprof", label: "Net Profit", matchId: "third" }
+        ],
+        zones: [
+          { id: "first", text: "Top Line: Total money received from selling products" },
+          { id: "second", text: "Middle Line: Cost of operations, salaries, and marketing" },
+          { id: "third", text: "Bottom Line: Final profit left after all taxes and interest" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each margin type to understand its relevance.",
+        cards: [
+          { title: "Gross Margin", emoji: "🏭", reveal: "Revenue minus direct manufacturing cost. Measures factory efficiency." },
+          { title: "Operating Margin", emoji: "⚙️", reveal: "EBITDA. Measures core business profitability before interest and taxes." },
+          { title: "Net Margin", emoji: "💰", reveal: "Final profit percentage. Shows actual return for shareholders." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the term to its alternative financial name.",
+        pairs: [
+          { leftId: "top", leftText: "Top Line", rightId: "REVENUE", rightText: "REVENUE" },
+          { leftId: "bottom", leftText: "Bottom Line", rightId: "NET_PROFIT", rightText: "NET_PROFIT" },
+          { leftId: "ebitda", leftText: "Core Operating Profit", rightId: "EBITDA", rightText: "EBITDA" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What does Net Profit Margin calculate?",
+        options: [
+          { text: "Total sales divided by employee count", correct: false },
+          { text: "Net Profit divided by Total Revenue (expressed as %)", correct: true },
+          { text: "Stock price divided by earnings", correct: false }
+        ],
+        explanation: "Net Profit Margin shows how many paisa of profit a firm keeps for every rupee of sales."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Profitless Growth Trap",
+        description: "An e-commerce startup report shows Sales grew 100% (doubled), but Net Losses grew 300% due to aggressive advertising discounts. What is your action?",
+        choices: [
+          {
+            text: "Avoid buying. Cash-burning growth is unsustainable without profit.",
+            outcome: "Correct. Funding dries up eventually, growth stops, and valuation collapses. Stock falls 70%.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy shares because sales growth is outstanding",
+            outcome: "You buy the sales growth. The firm runs out of cash, issues new shares, diluting you, and price drops.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Wait for the business model to prove it can cut marketing and stay profitable",
+            outcome: "Prudent. Safe way to invest in growth companies.",
+            correct: true,
+            xp: 15
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 8: FUTURES TRADING =================
+  {
+    id: "futures_1",
+    title: "What is a Future Contract?",
+    module: "Futures Trading",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "5 Mins",
+    badgeName: "Futures Cadet",
+    badgeIcon: "⚡",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "Derivatives are financial contracts whose value depends on an underlying asset (like shares). A Futures Contract is an agreement to buy or sell that asset at a fixed price in the future.",
+        illustration: "⚡"
+      },
+      {
+        type: "scenario",
+        situation: "A farmer wants to lock in a selling price for his wheat harvest in 3 months to protect against price drops. A baker wants to lock in a buying price to protect against price spikes.",
+        question: "What type of contract fits their mutual need?",
+        options: [
+          { text: "A cash equity trade", correct: false, feedback: "No! Equity is immediate. They need a future commitment." },
+          { text: "A Futures Contract", correct: true, feedback: "Correct! Futures lock in prices today for transactions occurring at a future expiry date." },
+          { text: "A savings deposit agreement", correct: false, feedback: "No! Deposits do not lock commodity prices." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate trading Reliance Futures. Lock in buy price at ₹2,200. Profit target: ₹500.",
+        symbol: "RELIANCE-FUT",
+        initialPrice: 2200,
+        balance: 20000,
+        targetProfit: 500,
+        events: [
+          { price: 2200, news: "Reliance Futures contract active. Locked price: ₹2,200." },
+          { price: 2150, news: "Underlying stock drops. Futures contract value drops." },
+          { price: 2280, news: "Underlying stock surges! Futures price moves up." },
+          { price: 2350, news: "Close contract. You capture the price difference! Target met." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the derivative terms to their correct definitions.",
+        items: [
+          { id: "underlying", label: "Underlying", matchId: "def_und" },
+          { id: "derivative", label: "Derivative", matchId: "def_der" }
+        ],
+        zones: [
+          { id: "def_und", text: "The actual asset (stock, gold) from which the contract derives value" },
+          { id: "def_der", text: "A contract whose value fluctuates based on the underlying asset's price" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to reveal key features of futures contracts.",
+        cards: [
+          { title: "Standardized", emoji: "📦", reveal: "Traded on exchanges in fixed lot sizes (e.g. 250 shares of Reliance)." },
+          { title: "Expiry Date", emoji: "📅", reveal: "The deadline when the contract must settle (last Thursday of the month in India)." },
+          { title: "Obligation", emoji: "🔒", reveal: "Unlike options, both buyer and seller are legally obligated to execute." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the contract type to its exchange behavior.",
+        pairs: [
+          { leftId: "spot", leftText: "Spot (Cash) Trade", rightId: "IMMEDIATE_DELIVERY", rightText: "IMMEDIATE_DELIVERY" },
+          { leftId: "fut", leftText: "Futures Contract", rightId: "FUTURE_DELIVERY", rightText: "FUTURE_DELIVERY" },
+          { leftId: "lot_f", leftText: "Lot Size", rightId: "MIN_CONTRACT_QTY", rightText: "MIN_CONTRACT_QTY" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Who is obligated to fulfill a Futures Contract at expiry?",
+        options: [
+          { text: "Only the buyer", correct: false },
+          { text: "Both the buyer and the seller", correct: true },
+          { text: "Only the exchange board", correct: false }
+        ],
+        explanation: "Futures carry binding obligations on both counterparties to buy and sell at the agreed price."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Wheat Lock-in",
+        description: "You are a baker. Wheat is trading at ₹30 per kg. Inflation is rising. You expect wheat prices to hit ₹40 next month. What is your hedging move?",
+        choices: [
+          {
+            text: "Buy Wheat Futures at ₹30 to lock in your purchase cost",
+            outcome: "Correct. Wheat price surges to ₹38. Your contract allows you to buy at ₹30, saving ₹8 per kg. Successful hedge.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Wait and buy in the spot market next month",
+            outcome: "Risky. You buy at ₹38 spot price, raising your baking costs and lowering margins.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Sell Wheat Futures at ₹30",
+            outcome: "Disastrous. As a buyer, selling futures exposes you to massive losses if prices surge.",
+            correct: false,
+            xp: 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "futures_2",
+    title: "Margin & Leverage",
+    module: "Futures Trading",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "4 Mins",
+    badgeName: "Leverage Operator",
+    badgeIcon: "⚖️",
+    slides: [
+      {
+        type: "story",
+        character: "Kabir",
+        avatar: "🧔",
+        text: "You don't need to pay the full contract value to trade futures. You only pay a fraction upfront. This is Margin. It creates Leverage (borrowed trading power).",
+        illustration: "⚖️"
+      },
+      {
+        type: "scenario",
+        situation: "A Reliance futures contract controls ₹5,00,000 worth of shares. The exchange requires a 20% Initial Margin (₹1,00,000) to trade it.",
+        question: "What is your leverage ratio on this trade?",
+        options: [
+          { text: "2x Leverage", correct: false, feedback: "No! 20% margin means you control 5x the capital." },
+          { text: "5x Leverage", correct: true, feedback: "Correct! With ₹1,00,000 margin controlling ₹5,00,000, you have 5x leverage. A 1% stock move changes your capital by 5%." },
+          { text: "10x Leverage", correct: false, feedback: "No! 10x leverage would require only a 10% margin." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate leverage. Stock price rises 2%. With 5x leverage, profit is 10%! Profit target: ₹1000.",
+        symbol: "LEVERAGE_SIM",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 1000,
+        events: [
+          { price: 100, news: "Trade entered with 5x leverage. Margin deposited: ₹10,000." },
+          { price: 101, news: "Underlying rises 1%. Your paper profit is +₹500 (5%)." },
+          { price: 102.5, news: "Underlying rises 2.5%. Paper profit: +₹1,250 (12.5%)!" },
+          { price: 103, news: "Close trade. Target profit met!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the margin terms to their correct descriptions.",
+        items: [
+          { id: "init_margin", label: "Initial Margin", matchId: "def_init" },
+          { id: "maint_margin", label: "Maint Margin", matchId: "def_maint" },
+          { id: "margin_call", label: "Margin Call", matchId: "def_call" }
+        ],
+        zones: [
+          { id: "def_init", text: "Upfront cash required by exchange to open a contract" },
+          { id: "def_maint", text: "Minimum cash balance required to keep the trade open" },
+          { id: "def_call", text: "Broker demand to deposit cash or face automatic liquidation" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each level to understand leverage double-edged sword.",
+        cards: [
+          { title: "Amplified Gains", emoji: "🚀", reveal: "A 2% stock rise with 5x leverage turns into a 10% profit on your margin." },
+          { title: "Amplified Losses", emoji: "🚨", reveal: "A 2% stock drop turns into a 10% loss on your margin. Can wipe out capital fast." },
+          { title: "Liquidation", emoji: "💀", reveal: "If losses hit maintenance limits, your broker sells your position instantly." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the stock move to the leveraged equity change (5x leverage).",
+        pairs: [
+          { leftId: "stock_up_2", leftText: "Stock rises +2%", rightId: "MARGIN_UP_10", rightText: "MARGIN_UP_10" },
+          { leftId: "stock_down_2", leftText: "Stock falls -2%", rightId: "MARGIN_DOWN_10", rightText: "MARGIN_DOWN_10" },
+          { leftId: "stock_down_20", leftText: "Stock falls -20%", rightId: "MARGIN_WIPEOUT", rightText: "MARGIN_WIPEOUT" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What does leverage do in derivative trading?",
+        options: [
+          { text: "It guarantees that you cannot lose money", correct: false },
+          { text: "It amplifies both potential profits and potential losses", correct: true },
+          { text: "It extends the expiry date of contracts", correct: false }
+        ],
+        explanation: "Leverage multiplies price movements on margin, magnifying both risk and return."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Margin Call Threat",
+        description: "You hold a leveraged future position. The underlying stock drops 4%, causing a ₹8,000 paper loss. Your margin balance falls below maintenance limits. You receive a Margin Call. What do you do?",
+        choices: [
+          {
+            text: "Deposit more cash immediately if you trust the support level",
+            outcome: "You restore margin. Price bounces, and you recover. Risk: you might lose the new cash too.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Exit the trade immediately to cut losses and preserve cash",
+            outcome: "Prudent risk management. You take a controlled loss, avoiding total liquidation.",
+            correct: true,
+            xp: 15
+          },
+          {
+            text: "Ignore the alert and hope it recovers before market close",
+            outcome: "Disastrous. The broker liquidates your position automatically at the worst market price, charging penalty fees.",
+            correct: false,
+            xp: 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "futures_3",
+    title: "Long vs Short Futures",
+    module: "Futures Trading",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "4 Mins",
+    badgeName: "Two Way Trader",
+    badgeIcon: "🔄",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "In the cash market, you buy first and sell later. In futures, you can sell first (Short) if you expect prices to drop, making money as the stock crashes.",
+        illustration: "🔄"
+      },
+      {
+        type: "scenario",
+        situation: "You expect a metal company's earnings to be terrible. The stock is trading at ₹500.",
+        question: "How can you profit from this expectation using futures?",
+        options: [
+          { text: "Go Long Futures at ₹500", correct: false, feedback: "No! Long positions make money when price rises, not falls." },
+          { text: "Go Short Futures at ₹500", correct: true, feedback: "Correct! Short selling futures allows you to lock in a high sell price. You profit if price drops below ₹500." },
+          { text: "Buy cash shares in the spot market", correct: false, feedback: "No! Cash shares drop in value if the company fails." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Short sell metal futures at ₹500. Buy back at support floor. Target profit: ₹500.",
+        symbol: "METAL-FUT",
+        initialPrice: 500,
+        balance: 15000,
+        targetProfit: 500,
+        events: [
+          { price: 500, news: "Short position entered at ₹500. Expected crash." },
+          { price: 480, news: "Metal demand declines globally. Price dropping. Profit: +₹600." },
+          { price: 460, news: "Earnings report released. Earnings miss! Stock slides. Profit: +₹1,200." },
+          { price: 450, news: "Price hits support. Buy back (Cover) to lock profit. Target achieved!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the positions to their profitable directions.",
+        items: [
+          { id: "long", label: "Long Futures", matchId: "def_long" },
+          { id: "short", label: "Short Futures", matchId: "def_short" }
+        ],
+        zones: [
+          { id: "def_long", text: "Buy contract. Profitable when price goes up" },
+          { id: "def_short", text: "Sell contract first. Profitable when price goes down" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to reveal key terms of directional trading.",
+        cards: [
+          { title: "Short Selling", emoji: "📉", reveal: "Selling an asset you don't own by borrowing or contracting, planning to buy back cheaper." },
+          { title: "Covering", emoji: "🛒", reveal: "Buying back the short contract to close the position and lock profits/losses." },
+          { title: "Short Squeeze", emoji: "💥", reveal: "When price unexpectedly rises, forcing short sellers to buy back fast, fueling an explosive rally." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the market outlook to the futures position.",
+        pairs: [
+          { leftId: "bull", leftText: "Bullish Outlook", rightId: "GO_LONG", rightText: "GO_LONG" },
+          { leftId: "bear", leftText: "Bearish Outlook", rightId: "GO_SHORT", rightText: "GO_SHORT" },
+          { leftId: "neutral", leftText: "Range-Bound Outlook", rightId: "NO_TRADE", rightText: "NO_TRADE" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "When does a short futures position lose money?",
+        options: [
+          { text: "When the underlying stock price declines", correct: false },
+          { text: "When the underlying stock price rises", correct: true },
+          { text: "When trading volume is flat", correct: false }
+        ],
+        explanation: "Short positions lose money when price moves up, as buying back to cover becomes more expensive."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Short Squeeze Trap",
+        description: "You short sold Nifty Futures at 18,000. Suddenly, the government announces tax cuts. Price gap-ups to 18,200 in pre-open. What do you do?",
+        choices: [
+          {
+            text: "Exit (Cover) immediately at market open to cut losses",
+            outcome: "Correct. A gap-up on good news triggers short covering. Staying in short positions during a squeeze leads to infinite losses.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Hold and short sell more at 18,200 to average",
+            outcome: "Extremely dangerous. The squeeze continues, and your losses multiply rapidly.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Assume the index must pull back soon",
+            outcome: "Speculative. Squeezes can push indexes up for days, wiping out short accounts.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "futures_4",
+    title: "Futures Expiry & Settlement",
+    module: "Futures Trading",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "4 Mins",
+    badgeName: "Settlement Master",
+    badgeIcon: "🏁",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "Unlike cash shares that you can hold for 50 years, futures contracts are temporary. They expire on a set day and must settle.",
+        illustration: "🏁"
+      },
+      {
+        type: "scenario",
+        situation: "You hold a June Futures Contract of Reliance. Today is the last Thursday of June.",
+        question: "What is today in the futures market?",
+        options: [
+          { text: "Declaration Day", correct: false, feedback: "No! Ceilings are for earnings. Derivatives have Expiry." },
+          { text: "Expiry Day", correct: true, feedback: "Correct! The last Thursday of the month is the Expiry Day for Indian derivative contracts." },
+          { text: "Bonus Day", correct: false, feedback: "No! Contracts don't pay bonuses." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Hold futures near expiry. Roll over position or cash settle. Target profit: ₹500.",
+        symbol: "EXPIRY_SET",
+        initialPrice: 100,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 100, news: "Wednesday: 1 day to expiry. Rollover spreads calculated." },
+          { price: 105, news: "Thursday 2:00 PM: Expiry hour volume surge." },
+          { price: 110, news: "Thursday 3:30 PM: Contract expires. Cash settlement completed." },
+          { price: 112, news: "Profits credited. Next month contract active." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the settlement types to their descriptions.",
+        items: [
+          { id: "cash_set", label: "Cash Settlement", matchId: "def_cash" },
+          { id: "phys_set", label: "Physical Delivery", matchId: "def_phys" }
+        ],
+        zones: [
+          { id: "def_cash", text: "Profits/losses are adjusted in cash balance; no actual stock is delivered" },
+          { id: "def_phys", text: "Actual delivery of shares occurs, requiring full value capital (mandatory for individual stock futures in India)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to explore expiry terms.",
+        cards: [
+          { title: "Last Thursday", emoji: "📅", reveal: "In India, all monthly F&O contracts expire on the last Thursday of the contract month." },
+          { title: "Rollover", emoji: "🔄", reveal: "Closing the current month's contract and simultaneously opening next month's to extend your trade." },
+          { title: "Mark-to-Market", emoji: "💸", reveal: "M2M. Daily adjustment of profits/losses on margin balance at the close of every trading day." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the action to the settlement method.",
+        pairs: [
+          { leftId: "idx_set", leftText: "Nifty Index Futures", rightId: "CASH_SETTLED", rightText: "CASH_SETTLED" },
+          { leftId: "stk_set", leftText: "Stock Futures (Individual)", rightId: "PHYSICAL_DELIVERY", rightText: "PHYSICAL_DELIVERY" },
+          { leftId: "roll", leftText: "Rollover Position", rightId: "NEXT_MONTH_CONTRACT", rightText: "NEXT_MONTH_CONTRACT" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What is Rollover in futures trading?",
+        options: [
+          { text: "Bouncing a check", correct: false },
+          { text: "Moving an active contract position to a future expiry month", correct: true },
+          { text: "The broker failing to settle cash", correct: false }
+        ],
+        explanation: "Rollover is shifting your trade to the next contract period before current expiry."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Physical Delivery Shock",
+        description: "You hold 1 lot of stock futures at expiry. You forgot to close it. The contract value is ₹8,00,000. Your account has only ₹50,000 cash. What is your risk?",
+        choices: [
+          {
+            text: "Broker will execute delivery, charge massive margins, and penalty fees",
+            outcome: "Correct. In India, individual stock F&O requires physical delivery at expiry. Always close before expiry week if you lack full funds.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Exchange will automatically convert it to cash settlement",
+            outcome: "Incorrect. Indian stock derivatives require physical delivery. Cash settlement only applies to index contracts.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "Nothing, the contract just vanishes",
+            outcome: "Incorrect. Defaulting on physical delivery leads to severe fines and broker penalties.",
+            correct: false,
+            xp: 0
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 9: OPTIONS BASICS =================
+  {
+    id: "options_1",
+    title: "What is an Option?",
+    module: "Options Basics",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "5 Mins",
+    badgeName: "Options Rookie",
+    badgeIcon: "🚀",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "Options are derivatives that give the buyer the right (but not the obligation) to buy or sell a stock at a fixed price. The seller takes the obligation.",
+        illustration: "🚀"
+      },
+      {
+        type: "scenario",
+        situation: "You pay a token amount (premium) to lock in a house purchase price of ₹50 Lakhs for 3 months. If house prices crash to ₹40 Lakhs, you can walk away, losing only the token premium.",
+        question: "What type of financial contract is this token premium like?",
+        options: [
+          { text: "A Futures Contract", correct: false, feedback: "No! Futures obligate you to buy. Options let you walk away." },
+          { text: "An Option Contract", correct: true, feedback: "Correct! Options provide rights without obligations. You pay a premium and can let the contract expire worthless if market moves against you." },
+          { text: "A cash equity purchase", correct: false, feedback: "No! Equity is a direct purchase." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Buy Call Option premium for ₹50. Stock surges. Profit target: ₹500.",
+        symbol: "CALL_OPT",
+        initialPrice: 50,
+        balance: 5000,
+        targetProfit: 500,
+        events: [
+          { price: 50, news: "Call Option purchased. Premium paid: ₹50." },
+          { price: 40, news: "Underlying stock drops. Option premium decays to ₹40." },
+          { price: 80, news: "Stock surges! Premium rises to ₹80. Profit: +₹300." },
+          { price: 110, news: "Premium reaches ₹110! Sell to lock profit! Target achieved!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the options contracts to their correct rights.",
+        items: [
+          { id: "call", label: "Call Option (CE)", matchId: "def_call" },
+          { id: "put", label: "Put Option (PE)", matchId: "def_put" }
+        ],
+        zones: [
+          { id: "def_call", text: "Right to BUY the underlying stock at a set strike price" },
+          { id: "def_put", text: "Right to SELL the underlying stock at a set strike price" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each component of the option contract.",
+        cards: [
+          { title: "Strike Price", emoji: "🎯", reveal: "The pre-agreed price at which the stock transaction will occur if option is exercised." },
+          { title: "Premium", emoji: "💸", reveal: "The purchase price of the option contract paid by buyer to seller. Non-refundable." },
+          { title: "Expiration", emoji: "⏳", reveal: "The deadline date of the contract rights. If not exercised by this date, option expires worthless." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the options player role to their risk/reward profile.",
+        pairs: [
+          { leftId: "buyer", leftText: "Option Buyer", rightId: "LIMITED_RISK", rightText: "LIMITED_RISK" },
+          { leftId: "seller", leftText: "Option Seller", rightId: "UNLIMITED_RISK", rightText: "UNLIMITED_RISK" },
+          { leftId: "prem", leftText: "Premium Payout", rightId: "BUYER_TO_SELLER", rightText: "BUYER_TO_SELLER" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Does an option buyer have an obligation to buy the underlying stock?",
+        options: [
+          { text: "Yes, they must buy it at expiry", correct: false },
+          { text: "No, they have the right, not the obligation", correct: true },
+          { text: "Only if the stock price drops to zero", correct: false }
+        ],
+        explanation: "Option buyers purchase a right. If exercising is not profitable, they can let it expire worthless."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Premium Buyer Risk",
+        description: "You buy a Call Option of Reliance for a premium of ₹2,000. Reliance stock stays completely flat until expiration. What happens to your investment?",
+        choices: [
+          {
+            text: "Your option expires worthless; you lose the ₹2,000 premium",
+            outcome: "Correct. If underlying stays flat, Call options lose value due to time decay, expiring worthless. Net loss is capped at ₹2,000.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "The exchange refunds your ₹2,000 premium",
+            outcome: "Incorrect. Premiums are paid to the seller and are non-refundable.",
+            correct: false,
+            xp: 5
+          },
+          {
+            text: "You are forced to buy ₹2,00,000 worth of shares",
+            outcome: "Incorrect. As a buyer, you have no obligation. You only lose your premium.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "options_2",
+    title: "Call Options Explored",
+    module: "Options Basics",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "4 Mins",
+    badgeName: "Call Master",
+    badgeIcon: "📈",
+    slides: [
+      {
+        type: "story",
+        character: "Kabir",
+        avatar: "🧔",
+        text: "A Call Option (CE) is a bullish contract. You buy it when you expect stock prices to rise. Let's learn strike prices and break-even math.",
+        illustration: "📈"
+      },
+      {
+        type: "scenario",
+        situation: "You buy a Reliance ₹2,400 Call Option for a premium of ₹50.",
+        question: "What is your Break-even price at expiration?",
+        options: [
+          { text: "₹2,400", correct: false, feedback: "No! You must recover the ₹50 premium too." },
+          { text: "₹2,450", correct: true, feedback: "Correct! Call Break-even = Strike Price (2,400) + Premium (50) = ₹2,450. Any price above this is pure profit." },
+          { text: "₹2,350", correct: false, feedback: "No! That is for a Put option." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Hold ₹2,400 Call Option. Spot stock rally. Target profit: ₹500.",
+        symbol: "CE_TRADE",
+        initialPrice: 2400,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 2400, news: "Reliance trading at ₹2,400. Premium: ₹50." },
+          { price: 2430, news: "Stock climbing. Premium rises to ₹75." },
+          { price: 2470, news: "Surge! Stock crosses break-even! Premium: ₹110." },
+          { price: 2500, news: "Sell option to close position! Target profit met." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the states to their relationship with Strike Price (e.g. Strike = ₹500).",
+        items: [
+          { id: "itm", label: "In the Money (ITM)", matchId: "stock_520" },
+          { id: "otm", label: "Out of Money (OTM)", matchId: "stock_480" }
+        ],
+        zones: [
+          { id: "stock_520", text: "Underlying Stock Price is ABOVE Strike Price (e.g. ₹520)" },
+          { id: "stock_480", text: "Underlying Stock Price is BELOW Strike Price (e.g. ₹480)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to explore Call Option moneyness terms.",
+        cards: [
+          { title: "ITM Call", emoji: "💰", reveal: "In-the-Money. Stock price > Strike price. Option has intrinsic value." },
+          { title: "ATM Call", emoji: "↔️", reveal: "At-the-Money. Stock price = Strike price." },
+          { title: "OTM Call", emoji: "💨", reveal: "Out-of-the-Money. Stock price < Strike price. Option consists only of time value." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the Call strike price to the option value if stock ends at ₹300 at expiry.",
+        pairs: [
+          { leftId: "str_280", leftText: "Strike ₹280 Call", rightId: "WORTH_20", rightText: "WORTH_20" },
+          { leftId: "str_300", leftText: "Strike ₹300 Call", rightId: "WORTH_0_ATM", rightText: "WORTH_0_ATM" },
+          { leftId: "str_320", leftText: "Strike ₹320 Call", rightId: "WORTH_0_OTM", rightText: "WORTH_0_OTM" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What is the maximum loss for a Call Option buyer?",
+        options: [
+          { text: "Unlimited", correct: false },
+          { text: "The premium paid upfront", correct: true },
+          { text: "The full strike price of the shares", correct: false }
+        ],
+        explanation: "Call buyers can let contracts expire, limiting risk strictly to premium paid."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Expiry Cliff",
+        description: "You hold a Reliance ₹2,500 Call Option (premium paid ₹30). On Expiry day, Reliance closes at ₹2,490. What is your action?",
+        choices: [
+          {
+            text: "Let the option expire. It is OTM and worthless.",
+            outcome: "Correct. Exercising at ₹2,500 when market price is ₹2,490 is illogical. You lose only the ₹30 premium.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Exercise option to buy at ₹2,500",
+            outcome: "Poor choice. You pay ₹2,500 for shares you could buy in the market for ₹2,490. Instant extra loss.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Demand the broker roll over the premium",
+            outcome: "Incorrect. Expiry is absolute; premiums are lost at deadline.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "options_3",
+    title: "Put Options Explored",
+    module: "Options Basics",
+    xp: 50,
+    difficulty: "Advanced",
+    timeEst: "4 Mins",
+    badgeName: "Put Master",
+    badgeIcon: "📉",
+    slides: [
+      {
+        type: "story",
+        character: "Maya",
+        avatar: "👩‍💼",
+        text: "A Put Option (PE) is a bearish contract. You buy it when you expect stock prices to fall, or as insurance to protect your share portfolio.",
+        illustration: "📉"
+      },
+      {
+        type: "scenario",
+        situation: "You buy a Nifty ₹18,000 Put Option for a premium of ₹100.",
+        question: "What is your Break-even price at expiration?",
+        options: [
+          { text: "18,100", correct: false, feedback: "No! Put buyers make money when price falls below strike minus premium." },
+          { text: "17,900", correct: true, feedback: "Correct! Put Break-even = Strike Price (18,000) - Premium (100) = 17,900. Price dropping below this yields profits." },
+          { text: "18,000", correct: false, feedback: "No! You must subtract the premium." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Hold Nifty Put option during a market sell-off. Target profit: ₹500.",
+        symbol: "PE_TRADE",
+        initialPrice: 18000,
+        balance: 10000,
+        targetProfit: 500,
+        events: [
+          { price: 18000, news: "Market peaks. Put option premium: ₹100." },
+          { price: 17800, news: "Index drops 200 points. Premium surges to ₹210!" },
+          { price: 17600, news: "Panic selling! Premium reaches ₹350!" },
+          { price: 17500, news: "Close position. Profit target achieved!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the states to their relationship with Put Strike Price (e.g. Strike = ₹500).",
+        items: [
+          { id: "itm_p", label: "In the Money (ITM)", matchId: "stock_p_480" },
+          { id: "otm_p", label: "Out of Money (OTM)", matchId: "stock_p_520" }
+        ],
+        zones: [
+          { id: "stock_p_480", text: "Underlying Stock Price is BELOW Strike Price (e.g. ₹480)" },
+          { id: "stock_p_520", text: "Underlying Stock Price is ABOVE Strike Price (e.g. ₹520)" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each item to reveal how puts act as portfolio insurance.",
+        cards: [
+          { title: "Portfolio Hedge", emoji: "🛡️", reveal: "If you own physical shares, buying puts protects you. If shares crash, puts gain value." },
+          { title: "ITM Put", emoji: "💰", reveal: "In-the-Money. Stock price is below strike price." },
+          { title: "Time Decay", emoji: "⏳", reveal: "Option value decays daily. If stock stays flat, put premium goes to zero." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the Put strike price to option value if stock ends at ₹300 at expiry.",
+        pairs: [
+          { leftId: "put_320", leftText: "Strike ₹320 Put", rightId: "WORTH_20_P", rightText: "WORTH_20_P" },
+          { leftId: "put_300", leftText: "Strike ₹300 Put", rightId: "WORTH_0_P_ATM", rightText: "WORTH_0_P_ATM" },
+          { leftId: "put_280", leftText: "Strike ₹280 Put", rightId: "WORTH_0_P_OTM", rightText: "WORTH_0_P_OTM" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "When does a Put Option buyer make money?",
+        options: [
+          { text: "When the stock price rises above strike", correct: false },
+          { text: "When the stock price falls below break-even", correct: true },
+          { text: "When volatility collapses to zero", correct: false }
+        ],
+        explanation: "Put buyers have selling rights. They profit when stock falls below strike minus premium."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Insurance Choice",
+        description: "You own ₹2,00,000 of shares. An election is next week. You fear a market crash of 15% but don't want to sell shares. What do you do?",
+        choices: [
+          {
+            text: "Buy Put Options (PE) as insurance",
+            outcome: "Correct. A crash occurs. Your shares lose ₹30,000, but your Puts gain ₹28,000. Net loss minimized. Successful hedge.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Buy Call Options (CE) to hedge",
+            outcome: "Double loss. Calls lose value in a crash, adding premium loss to your share losses.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Do nothing and hope for the best",
+            outcome: "Hoping is not hedging. Your portfolio takes the full 15% hit. High paper losses.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  }
+];
+
+// Attach to window for global access
+window.LESSONS_DB = LESSONS_DB;

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson: What is a Stock? - TradeXP Academy</title>
+  <meta name="description" content="Learn what a stock is using interactive stories, pizza visualizers, and test your knowledge.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lesson.css">
+</head>
+<body class="lesson-body">
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <nav class="navbar scrolled">
+    <div class="container navbar-container">
+      <div class="logo-group">
+        <a href="dashboard.html" class="logo" id="lesson-logo">
+          <!-- SVG Logo -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" stroke="url(#nav-grad-primary)"/>
+            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" stroke="url(#nav-grad-secondary)"/>
+            <defs>
+              <linearGradient id="nav-grad-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+              <linearGradient id="nav-grad-secondary" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+          </svg>
+          TradeXP
+        </a>
+        <span class="nav-divider"></span>
+        <span class="nav-subtitle">Module 1</span>
+      </div>
+
+      <!-- Navigation Actions / Duolingo-style status -->
+      <div class="nav-actions-wrapper">
+        <!-- XP Indicator -->
+        <div class="nav-status-item xp-indicator">
+          <span class="status-icon">🏆</span>
+          <span class="status-value" id="nav-xp-val">350 XP</span>
+        </div>
+
+        <!-- Level Indicator -->
+        <div class="nav-status-item level-indicator">
+          <span class="status-icon">👑</span>
+          <span class="status-value" id="nav-lvl-val">Lvl 1</span>
+        </div>
+
+        <!-- Streak Counter -->
+        <div class="nav-status-item streak-indicator">
+          <span class="status-icon">🔥</span>
+          <span class="status-value" id="nav-streak-val">3 Days</span>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- User Profile -->
+        <div class="user-avatar-small">V</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN CONTENT LAYOUT ================= -->
+  <main class="lesson-container">
+    <div class="lesson-layout-grid">
+      
+      <!-- Stepper Main Panel -->
+      <section class="lesson-stepper-panel glass-panel">
+        
+        <!-- Lesson Header -->
+        <div class="lesson-meta-header">
+          <div class="meta-row">
+            <div class="meta-breadcrumbs">
+              <span class="meta-module-name" id="breadcrumb-module-name">Stock Market Basics</span>
+              <span class="meta-arrow-divider">/</span>
+              <span class="meta-lesson-name" id="breadcrumb-lesson-name">Lesson 1 of 20: What is a Stock?</span>
+            </div>
+            <div class="meta-badges-row">
+              <span class="meta-badge" id="badge-difficulty">Beginner</span>
+              <span class="meta-badge reward-xp" id="badge-xp-reward">+50 XP Reward</span>
+              <span class="meta-badge time-est" id="badge-time-est">⏱️ 5 Mins</span>
+            </div>
+          </div>
+          
+          <!-- Stepper Progress Bar -->
+          <div class="stepper-progress-wrapper">
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="lesson-progress-bar" style="width: 0%;"></div>
+            </div>
+            <span class="progress-percent-label" id="lesson-progress-percent">0% Completed</span>
+          </div>
+        </div>
+
+        <!-- Stepper Slides Container -->
+        <div class="stepper-slides-wrapper" id="stepper-slides-wrapper">
+          <!-- Dynamically populated slides will be injected here by lesson.js -->
+        </div>
+
+        <!-- Stepper Navigation buttons -->
+        <div class="stepper-navigation-bar">
+          <button class="btn btn-secondary" id="prev-step-btn" disabled>Back</button>
+          <button class="btn btn-primary" id="next-step-btn">Continue</button>
+        </div>
+
+      </section>
+
+      <!-- Sidebar Column (Sidebar Navigation Index) -->
+      <aside class="lesson-sidebar-column">
+        
+        <!-- Sidebar Navigation Index -->
+        <div class="sidebar-widget glass-panel">
+          <div class="widget-header">
+            <h3 class="widget-title" id="sidebar-widget-module-title">Module Lessons</h3>
+          </div>
+          
+          <ul class="lesson-sidebar-index-list" id="sidebar-lessons-list">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+
+        <!-- XP Progress Panel -->
+        <div class="sidebar-widget glass-panel">
+          <div class="widget-header">
+            <h3 class="widget-title">Daily Level Tracker</h3>
+          </div>
+          
+          <div class="sidebar-progress-container">
+            <div class="level-progress-header">
+              <span class="current-xp-span" id="sidebar-xp-text">350 / 1000 XP</span>
+              <span class="next-level-span">Level 2</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="sidebar-level-progress-bar" style="width: 35%;"></div>
+            </div>
+            <p class="xp-needed-text" id="sidebar-xp-needed-text" style="margin-top: 6px; font-size: 0.72rem; text-align: right;">Earn 650 XP more to level up!</p>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ================= CONFETTI FLOATER ================= -->
+  <div class="confetti-container" id="confetti-container"></div>
+
+  <!-- Scripts -->
+  <script src="lessons-db.js"></script>
+  <script src="lesson.js"></script>
+</body>
+</html>
