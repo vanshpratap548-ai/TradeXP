@@ -2387,9 +2387,11 @@ button, input {
   box-shadow: var(--shadow-neon-primary);
 }
 
-.founder-svg {
+.founder-svg,
+.founder-img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
 .founder-title h4 {
