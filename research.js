@@ -776,6 +776,14 @@ document.addEventListener('DOMContentLoaded', () => {
       risksContainer.appendChild(li);
     });
 
+    // 11. Update MacBook Terminal Metrics & Interactive Timeframe Chart
+    if (typeof updateMacBookMetrics === 'function') {
+      updateMacBookMetrics(stock, symbol);
+    }
+    if (typeof renderAdvChart === 'function') {
+      renderAdvChart(symbol, currentActiveTimeframe);
+    }
+
     // Scroll main panel to top
     document.getElementById('terminal-screen-content').scrollTop = 0;
   };
@@ -928,15 +936,329 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeMobileSidebar);
 
 
+  // ================= 7. MACBOOK TERMINAL & GUILD ARENA ENGINE =================
+
+  // --- A. Tab Switching (MacBook Terminal vs Guilds Arena) ---
+  const tabBtnResearch = document.getElementById('tab-btn-research');
+  const tabBtnGuilds = document.getElementById('tab-btn-guilds');
+  const viewResearch = document.getElementById('advanced-research-view');
+  const viewGuilds = document.getElementById('guilds-arena-view');
+
+  const switchView = (targetView) => {
+    if (targetView === 'guilds-arena-view') {
+      if (tabBtnGuilds) tabBtnGuilds.classList.add('active');
+      if (tabBtnResearch) tabBtnResearch.classList.remove('active');
+      if (viewResearch) viewResearch.style.display = 'none';
+      if (viewGuilds) viewGuilds.style.display = 'block';
+    } else {
+      if (tabBtnResearch) tabBtnResearch.classList.add('active');
+      if (tabBtnGuilds) tabBtnGuilds.classList.remove('active');
+      if (viewGuilds) viewGuilds.style.display = 'none';
+      if (viewResearch) viewResearch.style.display = 'block';
+    }
+  };
+
+  if (tabBtnResearch) {
+    tabBtnResearch.addEventListener('click', () => switchView('advanced-research-view'));
+  }
+  if (tabBtnGuilds) {
+    tabBtnGuilds.addEventListener('click', () => switchView('guilds-arena-view'));
+  }
+
+  // --- B. MacBook Financial Metrics & Interactive Timeframe Chart ---
+  const METRICS_ENRICHMENT = {
+    RELIANCE: {
+      marketCap: "₹20.15L Cr", rank: "#1 in Indian Equities",
+      pe: "26.8x", peSub: "Sector Median: 29.4x (Fairly Valued)",
+      range52w: "₹2,220 - ₹3,024", rangeThumb: 72,
+      divYield: "0.38%", divSub: "Payout Ratio: 12.4%",
+      moat: "Wide Moat ★★★★★", moatSub: "Cost Advantage & Scale"
+    },
+    TCS: {
+      marketCap: "₹14.85L Cr", rank: "#2 in Indian Equities",
+      pe: "28.4x", peSub: "Sector Median: 31.2x (Quality Leader)",
+      range52w: "₹3,312 - ₹4,592", rangeThumb: 65,
+      divYield: "1.42%", divSub: "Payout Ratio: 44.5% (High Dividend)",
+      moat: "Wide Moat ★★★★★", moatSub: "High Switching Costs & Global Scale"
+    },
+    INFY: {
+      marketCap: "₹7.82L Cr", rank: "#4 in Indian Equities",
+      pe: "24.6x", peSub: "Sector Median: 31.2x (Attractive)",
+      range52w: "₹1,350 - ₹1,950", rangeThumb: 80,
+      divYield: "2.15%", divSub: "Payout Ratio: 52.0%",
+      moat: "Narrow Moat ★★★★☆", moatSub: "Digital Cloud Capabilities"
+    },
+    HDFCBANK: {
+      marketCap: "₹12.40L Cr", rank: "#3 in Indian Equities",
+      pe: "18.9x", peSub: "Sector Median: 19.5x (Attractive P/B)",
+      range52w: "₹1,363 - ₹1,794", rangeThumb: 60,
+      divYield: "1.18%", divSub: "Payout Ratio: 22.0%",
+      moat: "Wide Moat ★★★★★", moatSub: "Lowest Cost of CASA Capital"
+    },
+    SBIN: {
+      marketCap: "₹7.45L Cr", rank: "#5 in Indian Equities",
+      pe: "11.2x", peSub: "Sector Median: 14.8x (Deep Value)",
+      range52w: "₹555 - ₹898", rangeThumb: 84,
+      divYield: "1.75%", divSub: "Government Backed & High Dividend",
+      moat: "Wide Moat ★★★★★", moatSub: "Largest Branch & Deposit Network"
+    },
+    TATAMOTORS: {
+      marketCap: "₹3.65L Cr", rank: "#11 in Indian Equities",
+      pe: "15.8x", peSub: "Sector Median: 22.4x (EV Growth Play)",
+      range52w: "₹620 - ₹1,179", rangeThumb: 76,
+      divYield: "0.62%", divSub: "Reinvesting Free Cash Flow in EV",
+      moat: "Narrow Moat ★★★★☆", moatSub: "70%+ Indian Electric Car Share"
+    }
+  };
+
+  let currentActiveTimeframe = '1D';
+
+  const updateMacBookMetrics = (stock, symbol) => {
+    const data = METRICS_ENRICHMENT[symbol] || {
+      marketCap: "₹1.50L Cr", rank: "Top 50 NSE",
+      pe: "22.5x", peSub: "Sector Median: 25.0x",
+      range52w: "₹450 - ₹780", rangeThumb: 55,
+      divYield: "1.10%", divSub: "Healthy Payout",
+      moat: "Narrow Moat ★★★★☆", moatSub: "Established Brand"
+    };
+
+    const elCap = document.getElementById('adv-market-cap');
+    const elRank = document.getElementById('adv-market-rank');
+    const elPe = document.getElementById('adv-pe-ratio');
+    const elPeSub = document.getElementById('adv-pe-sub');
+    const el52w = document.getElementById('adv-52w-range');
+    const el52wThumb = document.getElementById('adv-52w-thumb');
+    const elDiv = document.getElementById('adv-div-yield');
+    const elDivSub = document.getElementById('adv-div-sub');
+    const elMoat = document.getElementById('adv-moat-rating');
+    const elMoatSub = document.getElementById('adv-moat-sub');
+    const elChartSymbol = document.getElementById('adv-chart-symbol');
+
+    if (elCap) elCap.textContent = data.marketCap;
+    if (elRank) elRank.textContent = data.rank;
+    if (elPe) elPe.textContent = data.pe;
+    if (elPeSub) elPeSub.textContent = data.peSub;
+    if (el52w) el52w.textContent = data.range52w;
+    if (el52wThumb) el52wThumb.style.left = `${data.rangeThumb}%`;
+    if (elDiv) elDiv.textContent = data.divYield;
+    if (elDivSub) elDivSub.textContent = data.divSub;
+    if (elMoat) elMoat.textContent = data.moat;
+    if (elMoatSub) elMoatSub.textContent = data.moatSub;
+    if (elChartSymbol) elChartSymbol.textContent = `NSE: ${symbol}`;
+  };
+
+  // Render Interactive Price SVG Chart
+  const renderAdvChart = (symbol, tf = '1D') => {
+    const chartPath = document.getElementById('adv-chart-path');
+    const chartArea = document.getElementById('adv-chart-area');
+    if (!chartPath) return;
+
+    // Seeded coordinate simulation based on symbol + timeframe
+    const symCode = (symbol || 'RELIANCE').charCodeAt(0);
+    const tfCode = (tf || '1D').charCodeAt(0);
+    const seed = (symCode * 13 + tfCode * 17) % 90;
+
+    const basePrices = [
+      { x: 0, y: 120 + (seed % 15) },
+      { x: 100, y: 110 - (seed % 12) },
+      { x: 200, y: 125 - (seed % 20) },
+      { x: 300, y: 95 + (seed % 16) },
+      { x: 400, y: 85 - (seed % 14) },
+      { x: 500, y: 70 + (seed % 18) },
+      { x: 600, y: 65 - (seed % 10) },
+      { x: 700, y: 50 + (seed % 12) },
+      { x: 800, y: 35 + (seed % 10) }
+    ];
+
+    let d = `M ${basePrices[0].x} ${basePrices[0].y}`;
+    for (let i = 1; i < basePrices.length; i++) {
+      const prev = basePrices[i - 1];
+      const curr = basePrices[i];
+      const cp1x = prev.x + (curr.x - prev.x) / 2;
+      const cp1y = prev.y;
+      const cp2x = prev.x + (curr.x - prev.x) / 2;
+      const cp2y = curr.y;
+      d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${curr.x} ${curr.y}`;
+    }
+
+    chartPath.setAttribute('d', d);
+    if (chartArea) {
+      chartArea.setAttribute('d', `${d} L 800 180 L 0 180 Z`);
+    }
+  };
+
+  // Timeframe selector buttons
+  const tfBtns = document.querySelectorAll('#adv-timeframe-selector .tf-btn');
+  tfBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tfBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentActiveTimeframe = btn.getAttribute('data-tf');
+      const activeSymbol = currentActiveStock ? currentActiveStock.symbol : 'RELIANCE';
+      renderAdvChart(activeSymbol, currentActiveTimeframe);
+    });
+  });
+
+  // --- C. Social Guilds & Private ROI Battle Rooms ---
+  let selectedCash = 500000;
+  const cashBtns = document.querySelectorAll('#room-cash-selector .cash-pill-btn');
+  cashBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      cashBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedCash = parseInt(btn.getAttribute('data-cash')) || 500000;
+    });
+  });
+
+  // Toast Notification Helper
+  const showToast = (message) => {
+    let toast = document.getElementById('txp-global-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'txp-global-toast';
+      toast.style.position = 'fixed';
+      toast.style.bottom = '30px';
+      toast.style.right = '30px';
+      toast.style.background = 'rgba(15, 23, 42, 0.95)';
+      toast.style.border = '1px solid #10b981';
+      toast.style.color = '#ffffff';
+      toast.style.padding = '12px 20px';
+      toast.style.borderRadius = '12px';
+      toast.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5), 0 0 15px rgba(16,185,129,0.3)';
+      toast.style.fontFamily = 'var(--font-body)';
+      toast.style.fontSize = '0.85rem';
+      toast.style.fontWeight = '600';
+      toast.style.zIndex = '99999';
+      toast.style.display = 'flex';
+      toast.style.alignItems = 'center';
+      toast.style.gap = '8px';
+      toast.style.transition = 'all 0.3s ease';
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = message;
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateY(0)';
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(20px)';
+    }, 3500);
+  };
+
+  // Feature A: Create Room Form
+  const createRoomForm = document.getElementById('create-room-form');
+  const roomGeneratedBox = document.getElementById('room-generated-box');
+  const displayRoomCode = document.getElementById('display-room-code');
+  const activeRoomTitle = document.getElementById('active-room-title');
+  const activeRoomBase = document.getElementById('active-room-base');
+  let currentRoomCode = 'TXP-TITANS-8842';
+  let currentRoomName = 'College Titans';
+
+  if (createRoomForm) {
+    createRoomForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('room-name-input');
+      currentRoomName = (nameInput && nameInput.value.trim()) || 'Alpha Arena';
+      
+      const cleanSlug = currentRoomName.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'ROOM';
+      const randomCode = Math.floor(1000 + Math.random() * 9000);
+      currentRoomCode = `TXP-${cleanSlug}-${randomCode}`;
+
+      if (displayRoomCode) displayRoomCode.textContent = currentRoomCode;
+      if (roomGeneratedBox) roomGeneratedBox.style.display = 'block';
+      if (activeRoomTitle) activeRoomTitle.textContent = currentRoomName;
+      if (activeRoomBase) activeRoomBase.textContent = `₹${selectedCash.toLocaleString('en-IN')}`;
+
+      showToast(`🎉 Room <strong>${currentRoomName}</strong> created! Code: <strong>${currentRoomCode}</strong>`);
+    });
+  }
+
+  // Feature C: Copy Invite Action
+  const copyInviteToClipboard = (btn) => {
+    const inviteText = `🔥 You've been invited to battle in '${currentRoomName}' on TradeXP!\n💰 Base Virtual Capital: ₹${selectedCash.toLocaleString('en-IN')}\n🎟️ Join with Room Code: ${currentRoomCode}\n👉 https://trade-xp.vercel.app/research?room=${currentRoomCode}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(inviteText).then(() => {
+        showToast(`📋 Invite code <strong>${currentRoomCode}</strong> copied to clipboard!`);
+        if (btn) {
+          const originalText = btn.innerHTML;
+          btn.innerHTML = '✓ Copied to Clipboard!';
+          setTimeout(() => btn.innerHTML = originalText, 2500);
+        }
+      }).catch(() => {
+        prompt('Copy your battle invite code:', currentRoomCode);
+      });
+    } else {
+      prompt('Copy your battle invite code:', currentRoomCode);
+    }
+  };
+
+  const btnCopyInvite = document.getElementById('btn-copy-invite');
+  const btnInviteBannerCopy = document.getElementById('btn-invite-banner-copy');
+  if (btnCopyInvite) btnCopyInvite.addEventListener('click', () => copyInviteToClipboard(btnCopyInvite));
+  if (btnInviteBannerCopy) btnInviteBannerCopy.addEventListener('click', () => copyInviteToClipboard(btnInviteBannerCopy));
+
+  // Join Room button
+  const btnJoinRoom = document.getElementById('btn-join-room');
+  const joinCodeInput = document.getElementById('join-code-input');
+  if (btnJoinRoom && joinCodeInput) {
+    btnJoinRoom.addEventListener('click', () => {
+      const code = joinCodeInput.value.trim();
+      if (!code) {
+        showToast('⚠️ Please enter a valid room code!');
+        return;
+      }
+      showToast(`⚔️ Connected to Room <strong>${code}</strong>! Syncing leaderboard...`);
+      if (activeRoomTitle) activeRoomTitle.textContent = `Arena: ${code}`;
+    });
+  }
+
+  // Live Activity Feed simulated rotation
+  const battleFeedList = document.getElementById('battle-feed-list');
+  const simulatedFeedEvents = [
+    { icon: '🟢', text: '<strong>Sneha Nair</strong> opened a swing position in INFY (+₹8,500 unrealized)' },
+    { icon: '⚡', text: '<strong>Aarav Sharma</strong> triggered stop-loss discipline on SBIN (-0.8% loss cut)' },
+    { icon: '🏆', text: '<strong>Vansh Pratap</strong> hit new personal high-water mark: +18.2% ROI!' },
+    { icon: '🚀', text: '<strong>Rohan Mehta</strong> bought 50 lots of NIFTY Call Option' }
+  ];
+  let feedIndex = 0;
+  setInterval(() => {
+    if (!battleFeedList || (viewGuilds && viewGuilds.style.display === 'none')) return;
+    const evt = simulatedFeedEvents[feedIndex % simulatedFeedEvents.length];
+    feedIndex++;
+    const li = document.createElement('li');
+    li.className = 'battle-feed-item';
+    li.style.animation = 'fadeInDown 0.3s ease';
+    li.innerHTML = `<span>${evt.icon}</span><span>${evt.text}</span>`;
+    battleFeedList.insertBefore(li, battleFeedList.firstChild);
+    if (battleFeedList.children.length > 5) {
+      battleFeedList.removeChild(battleFeedList.lastChild);
+    }
+  }, 7000);
+
+
   // ================= 6. INITIALIZATION RUN =================
   loadFeaturedList();
   renderRecentPills();
+
+  // Initial chart & metrics render for default stock
+  updateMacBookMetrics(STOCKS_DB.RELIANCE, 'RELIANCE');
+  renderAdvChart('RELIANCE', '1D');
 
   // If initial search parameter in URL, parse it (e.g. ?symbol=TCS)
   const urlParams = new URLSearchParams(window.location.search);
   const startSymbol = urlParams.get('symbol');
   if (startSymbol && STOCKS_DB[startSymbol.toUpperCase()]) {
     selectStock(startSymbol.toUpperCase());
+  }
+
+  // Check if URL has ?view=guilds or ?room=
+  const initialRoom = urlParams.get('room');
+  const initialView = urlParams.get('view');
+  if (initialView === 'guilds' || initialRoom) {
+    switchView('guilds-arena-view');
+    if (initialRoom && joinCodeInput) {
+      joinCodeInput.value = initialRoom;
+    }
   }
 
 });

@@ -121,26 +121,119 @@
         </nav>
       </header>
 
-      <!-- Search bar row -->
-      <section class="search-bar-section">
-        <div class="search-input-wrapper">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="terminal-search-input" placeholder="Search by Stock symbol or Company name (e.g. RELIANCE, TCS, SBIN...)" autocomplete="off">
-          <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear Search">&times;</button>
-          <div class="search-autocomplete-box" id="search-autocomplete-box">
-            <!-- Autocomplete list items loaded here -->
+      <!-- Navigation View Tabs: Advanced Terminal vs Guild Battles -->
+      <div class="terminal-view-tabs" id="terminal-view-tabs">
+        <button type="button" class="terminal-tab-btn active" id="tab-btn-research" data-view="advanced-research-view">
+          <span class="tab-icon">🖥️</span>
+          <span>MacBook Research Terminal</span>
+        </button>
+        <button type="button" class="terminal-tab-btn" id="tab-btn-guilds" data-view="guilds-arena-view">
+          <span class="tab-icon">⚔️</span>
+          <span>Social Guild Battles &amp; Private Rooms</span>
+          <span class="tab-live-pulse">LIVE ROI</span>
+        </button>
+      </div>
+
+      <!-- ================= 1. MACBOOK-LEVEL RESEARCH TERMINAL VIEW ================= -->
+      <div id="advanced-research-view" class="terminal-view-panel">
+        
+        <!-- Search bar row -->
+        <section class="search-bar-section">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="terminal-search-input" placeholder="Search by Stock symbol or Company name (e.g. RELIANCE, TCS, SBIN...)" autocomplete="off">
+            <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear Search">&times;</button>
+            <div class="search-autocomplete-box" id="search-autocomplete-box">
+              <!-- Autocomplete list items loaded here -->
+            </div>
+          </div>
+          <div class="quick-suggest-row">
+            <span class="label">Hot Stocks:</span>
+            <button class="suggest-pill" data-symbol="RELIANCE">RELIANCE</button>
+            <button class="suggest-pill" data-symbol="TCS">TCS</button>
+            <button class="suggest-pill" data-symbol="INFY">INFY</button>
+            <button class="suggest-pill" data-symbol="HDFCBANK">HDFC BANK</button>
+            <button class="suggest-pill" data-symbol="SBIN">SBI</button>
+            <button class="suggest-pill" data-symbol="TATAMOTORS">TATA MOTORS</button>
+          </div>
+        </section>
+
+        <!-- Professional MacBook-Level Financial Metrics Grid -->
+        <div class="terminal-macbook-metrics-grid" id="macbook-metrics-grid">
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">Market Capitalization</span>
+              <span class="m-icon">🏢</span>
+            </div>
+            <div class="m-val" id="adv-market-cap">₹20.15L Cr</div>
+            <span class="m-sub text-emerald" id="adv-market-rank">#1 in Indian Equities</span>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">P/E Ratio (Trailing)</span>
+              <span class="m-icon">📈</span>
+            </div>
+            <div class="m-val" id="adv-pe-ratio">26.8x</div>
+            <span class="m-sub text-muted" id="adv-pe-sub">Sector Median: 29.4x (Fairly Valued)</span>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">52-Week Range</span>
+              <span class="m-icon">🎯</span>
+            </div>
+            <div class="m-val" id="adv-52w-range">₹2,220 - ₹3,024</div>
+            <div class="range-mini-track">
+              <div class="range-mini-thumb" id="adv-52w-thumb" style="left: 72%;"></div>
+            </div>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">Dividend Yield</span>
+              <span class="m-icon">💰</span>
+            </div>
+            <div class="m-val" id="adv-div-yield">0.38%</div>
+            <span class="m-sub text-muted" id="adv-div-sub">Payout Ratio: 12.4%</span>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">Sector Moat Rating</span>
+              <span class="m-icon">🏰</span>
+            </div>
+            <div class="m-val text-gradient-purple" id="adv-moat-rating">Wide Moat ★★★★★</div>
+            <span class="m-sub text-emerald" id="adv-moat-sub">Network Effect &amp; Scale</span>
           </div>
         </div>
-        <div class="quick-suggest-row">
-          <span class="label">Hot Stocks:</span>
-          <button class="suggest-pill" data-symbol="RELIANCE">RELIANCE</button>
-          <button class="suggest-pill" data-symbol="TCS">TCS</button>
-          <button class="suggest-pill" data-symbol="INFY">INFY</button>
-          <button class="suggest-pill" data-symbol="HDFCBANK">HDFC BANK</button>
-          <button class="suggest-pill" data-symbol="SBIN">SBI</button>
-          <button class="suggest-pill" data-symbol="TATAMOTORS">TATA MOTORS</button>
+
+        <!-- Interactive Data-Filter Bar & SVG Price Chart -->
+        <div class="timeframe-filter-bar">
+          <div class="timeframe-label-group">
+            <span class="tf-dot"></span>
+            <span class="tf-title">Price Action &amp; Trend Simulation</span>
+            <span class="tf-symbol" id="adv-chart-symbol">NSE: RELIANCE</span>
+          </div>
+          <div class="timeframe-btn-group" id="adv-timeframe-selector">
+            <button type="button" class="tf-btn active" data-tf="1D">1D</button>
+            <button type="button" class="tf-btn" data-tf="1W">1W</button>
+            <button type="button" class="tf-btn" data-tf="1M">1M</button>
+            <button type="button" class="tf-btn" data-tf="1Y">1Y</button>
+          </div>
         </div>
-      </section>
+
+        <div class="adv-chart-card">
+          <svg class="adv-chart-canvas" id="adv-price-chart-svg" viewBox="0 0 800 180" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="chart-grad-emerald" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="40" x2="800" y2="40" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
+            <line x1="0" y1="90" x2="800" y2="90" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
+            <line x1="0" y1="140" x2="800" y2="140" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
+            <path id="adv-chart-area" d="" fill="url(#chart-grad-emerald)"/>
+            <path id="adv-chart-path" d="" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
 
       <!-- Terminal content workspace -->
       <div class="terminal-screen-content" id="terminal-screen-content">
@@ -373,9 +466,261 @@
             <p><strong>Disclaimer:</strong> TradeXP is an educational platform. The profile details, financial tables, SWOT quadrants, and AI insights shown here for <span id="disclaimer-company-name">Reliance</span> are based on simulated educational data. This terminal does not provide real investment advice, buy/sell ratings, or SEBI-registered stock recommendations.</p>
           </footer>
 
-        </div>
-
       </div>
+      </div> <!-- end #advanced-research-view -->
+
+      <!-- ================= 2. SOCIAL GUILDS & PRIVATE ROI BATTLE ROOMS VIEW ================= -->
+      <div id="guilds-arena-view" class="terminal-view-panel" style="display: none;">
+        <div class="guilds-arena-container">
+          
+          <!-- Hero Banner -->
+          <div class="guilds-hero-banner">
+            <div class="guilds-hero-text">
+              <div class="arena-badge-pill" style="margin-bottom: 8px;">
+                <span class="arena-pulse-dot"></span>
+                <span>Private Arena Engine</span>
+              </div>
+              <h2>TradeXP Guild Battles &amp; <span class="text-gradient-purple">Private Rooms</span></h2>
+              <p>Challenge college batches, alumni, or trading clans to high-octane simulated ROI duels. Live verified leaderboards, custom starting cash, and zero capital risk.</p>
+            </div>
+            <div class="guilds-hero-stats">
+              <div class="g-hero-stat-box">
+                <span class="g-stat-num text-emerald">3</span>
+                <span class="g-stat-lbl">Active Arenas</span>
+              </div>
+              <div class="g-hero-stat-box">
+                <span class="g-stat-num text-gradient-purple">₹1.8 Cr</span>
+                <span class="g-stat-lbl">Simulated Volume</span>
+              </div>
+              <div class="g-hero-stat-box">
+                <span class="g-stat-num" style="color: #38bdf8;">42</span>
+                <span class="g-stat-lbl">Battle Traders</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Battle Grid -->
+          <div class="guilds-battle-grid">
+            
+            <!-- Left Column: Room Creator & Join Form -->
+            <div class="room-creator-column">
+              
+              <!-- Feature A: Create Room -->
+              <div class="room-creator-card glass-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <h3>⚔️ Create Private Room</h3>
+                  <span class="arena-tag-badge badge-purple">Host Duel</span>
+                </div>
+                <p class="card-sub">Spin up an exclusive battle room and invite your friends with a code.</p>
+
+                <form id="create-room-form" onsubmit="return false;">
+                  <div class="room-form-group">
+                    <label for="room-name-input">Room Name</label>
+                    <input type="text" id="room-name-input" class="room-input" placeholder="e.g. College Titans, Dalal Wolves" value="College Titans" required>
+                  </div>
+
+                  <div class="room-form-group">
+                    <label>Starting Virtual Capital</label>
+                    <div class="cash-selector-row" id="room-cash-selector">
+                      <button type="button" class="cash-pill-btn" data-cash="100000">₹1,00,000</button>
+                      <button type="button" class="cash-pill-btn active" data-cash="500000">₹5,00,000</button>
+                      <button type="button" class="cash-pill-btn" data-cash="1000000">₹10,00,000</button>
+                      <button type="button" class="cash-pill-btn" data-cash="2500000">₹25,00,000</button>
+                    </div>
+                  </div>
+
+                  <div class="room-form-group">
+                    <label for="room-duration-select">Battle Duration</label>
+                    <select id="room-duration-select" class="room-input" style="cursor: pointer;">
+                      <option value="24h">24 Hours (Intraday Sprint)</option>
+                      <option value="7d" selected>7 Days (Weekly League)</option>
+                      <option value="30d">30 Days (Monthly Championship)</option>
+                    </select>
+                  </div>
+
+                  <button type="submit" class="btn-launch-room" id="btn-create-room">
+                    <span>⚡ Generate Room &amp; Invite Code</span>
+                  </button>
+                </form>
+
+                <!-- Generated Room Code Box -->
+                <div class="room-generated-box" id="room-generated-box" style="display: none;">
+                  <span style="font-size: 0.75rem; font-weight: 700; color: #10b981; text-transform: uppercase;">Room Created Successfully!</span>
+                  <div>
+                    <span class="room-code-badge" id="display-room-code">TXP-TITANS-8842</span>
+                  </div>
+                  <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+                    Share this code with friends or copy the invite link to challenge them directly.
+                  </p>
+                  <button type="button" class="btn-copy-invite" id="btn-copy-invite">
+                    <span>📋 Copy Invite Link &amp; Text</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Join Existing Room Card -->
+              <div class="room-creator-card glass-panel" style="margin-top: 20px;">
+                <h3>🎟️ Join With Room Code</h3>
+                <p class="card-sub">Have a friend's battle code? Enter it below to enter their arena.</p>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="join-code-input" class="room-input" placeholder="e.g. TXP-TITANS-8842">
+                  <button type="button" class="btn btn-primary" id="btn-join-room" style="white-space: nowrap;">Join Arena</button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Column: Feature B & C Leaderboard & Live Battle Feed -->
+            <div class="room-battle-column">
+              <div class="battle-leaderboard-card glass-panel">
+                
+                <div class="battle-header-flex">
+                  <div>
+                    <h3 style="font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; margin-bottom: 4px;">
+                      Active Room: <span id="active-room-title" class="text-gradient-purple">College Titans</span>
+                    </h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">
+                      Base Capital: <strong style="color: var(--text-main);" id="active-room-base">₹5,00,000</strong> &bull; Ends in: <strong style="color: #f59e0b;">3d 14h</strong>
+                    </p>
+                  </div>
+                  <span class="battle-room-tag">
+                    <span class="arena-pulse-dot" style="width: 6px; height: 6px;"></span>
+                    <span>Live Standings</span>
+                  </span>
+                </div>
+
+                <!-- Leaderboard Table -->
+                <div class="battle-table-responsive">
+                  <table class="battle-table">
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Battle Trader</th>
+                        <th>Portfolio Value</th>
+                        <th>Live ROI %</th>
+                        <th>Tier / Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="battle-leaderboard-tbody">
+                      <tr>
+                        <td><span style="font-size: 1.1rem; font-weight: 800;">🥇 1</span></td>
+                        <td>
+                          <div class="battle-user-cell">
+                            <div class="battle-avatar" style="background: linear-gradient(135deg, #10b981, #059669);">VP</div>
+                            <div>
+                              <strong style="color: var(--text-main);">Vansh Pratap (You)</strong>
+                              <span style="display: block; font-size: 0.72rem; color: var(--text-dark);">3 Open Positions</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td><strong style="color: var(--text-main);">₹5,82,400</strong></td>
+                        <td><span class="roi-badge pos">+16.48%</span></td>
+                        <td><span class="arena-tag-badge badge-emerald">Leading</span></td>
+                      </tr>
+                      <tr>
+                        <td><span style="font-size: 1.1rem; font-weight: 800;">🥈 2</span></td>
+                        <td>
+                          <div class="battle-user-cell">
+                            <div class="battle-avatar" style="background: linear-gradient(135deg, #8b5cf6, #6366f1);">RM</div>
+                            <div>
+                              <strong style="color: var(--text-main);">Rohan Mehta</strong>
+                              <span style="display: block; font-size: 0.72rem; color: var(--text-dark);">2 Open Positions</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td><strong style="color: var(--text-main);">₹5,59,000</strong></td>
+                        <td><span class="roi-badge pos">+11.80%</span></td>
+                        <td><span class="arena-tag-badge badge-purple">Challenger</span></td>
+                      </tr>
+                      <tr>
+                        <td><span style="font-size: 1.1rem; font-weight: 800;">🥉 3</span></td>
+                        <td>
+                          <div class="battle-user-cell">
+                            <div class="battle-avatar" style="background: linear-gradient(135deg, #06b6d4, #0284c7);">PK</div>
+                            <div>
+                              <strong style="color: var(--text-main);">Priya Kapoor</strong>
+                              <span style="display: block; font-size: 0.72rem; color: var(--text-dark);">1 Open Position</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td><strong style="color: var(--text-main);">₹5,21,000</strong></td>
+                        <td><span class="roi-badge pos">+4.20%</span></td>
+                        <td><span class="arena-tag-badge badge-amber">Top 3</span></td>
+                      </tr>
+                      <tr>
+                        <td><span style="font-weight: 700; color: var(--text-dark);">#4</span></td>
+                        <td>
+                          <div class="battle-user-cell">
+                            <div class="battle-avatar" style="background: #334155;">AS</div>
+                            <div>
+                              <strong style="color: var(--text-main);">Aarav Sharma</strong>
+                              <span style="display: block; font-size: 0.72rem; color: var(--text-dark);">Cash Heavy (80%)</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td><strong style="color: var(--text-main);">₹4,92,500</strong></td>
+                        <td><span class="roi-badge neg">-1.50%</span></td>
+                        <td><span style="font-size: 0.75rem; color: var(--text-muted);">Defending</span></td>
+                      </tr>
+                      <tr>
+                        <td><span style="font-weight: 700; color: var(--text-dark);">#5</span></td>
+                        <td>
+                          <div class="battle-user-cell">
+                            <div class="battle-avatar" style="background: #475569;">SN</div>
+                            <div>
+                              <strong style="color: var(--text-main);">Sneha Nair</strong>
+                              <span style="display: block; font-size: 0.72rem; color: var(--text-dark);">Hedging</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td><strong style="color: var(--text-main);">₹4,81,000</strong></td>
+                        <td><span class="roi-badge neg">-3.80%</span></td>
+                        <td><span style="font-size: 0.75rem; color: var(--text-muted);">Drawdown</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Feature C: Mock Invite Action Bar -->
+                <div style="background: rgba(139, 92, 246, 0.1); border: 1px dashed rgba(139, 92, 246, 0.35); border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                  <div>
+                    <strong style="font-size: 0.88rem; color: #c4b5fd; display: block;">🔥 Challenge Friends to this Arena</strong>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Compete head-to-head for guild trophies and XP bonuses.</span>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary" id="btn-invite-banner-copy">
+                    <span>📋 Copy Battle Invite</span>
+                  </button>
+                </div>
+
+                <!-- Live Battle Feed Ticker -->
+                <div class="battle-feed-panel">
+                  <div class="battle-feed-title">
+                    <span class="arena-pulse-dot" style="width: 6px; height: 6px;"></span>
+                    <span>Live Battle Activity Ticker</span>
+                  </div>
+                  <ul class="battle-feed-list" id="battle-feed-list">
+                    <li class="battle-feed-item">
+                      <span>🟢</span>
+                      <span><strong>Rohan M.</strong> just closed a long in TATAMOTORS (ROI surged to <strong>+11.80%</strong>)</span>
+                    </li>
+                    <li class="battle-feed-item">
+                      <span>👑</span>
+                      <span><strong>Vansh Pratap</strong> gained <strong>+₹24,000</strong> on RELIANCE breakout to secure #1 rank</span>
+                    </li>
+                    <li class="battle-feed-item">
+                      <span>🔵</span>
+                      <span><strong>Priya K.</strong> deployed ₹50,000 in HDFCBANK 25000 Call Option</span>
+                    </li>
+                  </ul>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div> <!-- end #guilds-arena-view -->
 
       <!-- Sticky mobile bottom nav inside terminal too for unified navigation -->
       <div class="bottom-nav-bar" id="bottom-nav-bar">
