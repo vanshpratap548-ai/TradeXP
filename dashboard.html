@@ -7,6 +7,7 @@
   <meta name="description" content="Master stock market trading through gamified lessons, streaks, paper trading, and real-time XP rewards.">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="arena.css">
 </head>
 <body class="dashboard-body">
 
@@ -206,15 +207,275 @@
 
         </div>
 
-        <!-- 5. Learning Modules (Grid of 6) -->
-        <div class="modules-grid-section">
-          <div class="section-header">
-            <h2 class="section-title">Academy Curriculum</h2>
-            <p class="section-subtitle">Earn points to unlock options and real-time simulator features.</p>
+        <!-- ================= GAMIFIED TRADING ARENA & SKILL TREE ================= -->
+        <section id="gamified-learning-arena" class="gamified-arena-section">
+          <div class="arena-section-header">
+            <div class="arena-badge-pill">
+              <span class="arena-pulse-dot"></span>
+              <span>Gamified Trading Arena</span>
+            </div>
+            <h2 class="arena-main-title">Interactive Battlegrounds &amp; <span class="text-gradient-purple">Skill Tree</span></h2>
+            <p class="arena-sub-title">Test your psychological endurance in historical black swans, simulate derivatives payoff curves, and unlock your path to institutional mastery.</p>
           </div>
-          
-          <div class="modules-grid" id="modules-grid-container">
-            <!-- Dynamically generated module cards and lesson check-lists -->
+
+          <div class="arena-grid">
+
+            <!-- 1. Historical Crash Simulator (Time Machine Mode) -->
+            <div class="arena-card glass-panel crash-sim-card" id="card-crash-sim">
+              <div class="arena-card-header">
+                <div class="arena-card-title-group">
+                  <div class="arena-card-icon icon-amber">⏳</div>
+                  <div>
+                    <h3 class="arena-card-title">Time Machine: Survive 2008</h3>
+                    <p class="arena-card-sub">Global Financial Crisis: Lehman Collapse</p>
+                  </div>
+                </div>
+                <span class="arena-tag-badge badge-amber">Historical Crisis</span>
+              </div>
+
+              <!-- Metrics -->
+              <div class="crash-sim-metrics">
+                <div class="crash-metric-box">
+                  <span class="crash-metric-lbl">Your Portfolio</span>
+                  <span class="crash-metric-val" id="crash-portfolio-val">₹1,00,000</span>
+                </div>
+                <div class="crash-metric-box">
+                  <span class="crash-metric-lbl">Max Drawdown</span>
+                  <span class="crash-metric-val" id="crash-drawdown-val">0.0%</span>
+                </div>
+                <div class="crash-metric-box">
+                  <span class="crash-metric-lbl">Nifty / Benchmark</span>
+                  <span class="crash-metric-val" id="crash-index-val">6,350</span>
+                </div>
+              </div>
+
+              <!-- Mini Animated SVG Chart -->
+              <div class="crash-chart-wrapper">
+                <svg class="crash-chart-svg" viewBox="0 0 450 150" preserveAspectRatio="none" id="crash-chart-svg">
+                  <defs>
+                    <linearGradient id="crash-grad-amber" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.3"/>
+                      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="crash-grad-red" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.45"/>
+                      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="crash-grad-green" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+                      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Baseline Grid -->
+                  <line x1="0" y1="35" x2="450" y2="35" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
+                  <line x1="0" y1="80" x2="450" y2="80" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
+                  <line x1="0" y1="125" x2="450" y2="125" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
+                  
+                  <path id="crash-area-path" d="" fill="url(#crash-grad-amber)"/>
+                  <path id="crash-line-path" d="" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+
+              <!-- Simulator Action Buttons -->
+              <div class="crash-sim-actions">
+                <button type="button" class="btn-crash-invest" id="btn-crash-invest">
+                  🔥 Invest (Buy The Dip)
+                </button>
+                <button type="button" class="btn-crash-hold" id="btn-crash-hold">
+                  🛡️ Hold Cash (Risk Off)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" id="btn-crash-reset" style="display: none;">
+                  ↺ Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Visual Options Strategy Builder -->
+            <div class="arena-card glass-panel options-builder-card" id="card-options-builder">
+              <div class="arena-card-header">
+                <div class="arena-card-title-group">
+                  <div class="arena-card-icon icon-emerald">📊</div>
+                  <div>
+                    <h3 class="arena-card-title">Options Strategy Builder</h3>
+                    <p class="arena-card-sub">Real-Time Payoff &amp; Greeks Simulation</p>
+                  </div>
+                </div>
+                <span class="arena-tag-badge badge-emerald">Interactive Math</span>
+              </div>
+
+              <!-- Strategy Selector Pills -->
+              <div class="options-strategy-toggle">
+                <button type="button" class="opt-strat-btn active" data-strat="call">Long Call (CE)</button>
+                <button type="button" class="opt-strat-btn" data-strat="put">Long Put (PE)</button>
+                <button type="button" class="opt-strat-btn" data-strat="spread">Bull Spread</button>
+              </div>
+
+              <!-- Interactive Strike Slider -->
+              <div class="slider-container-group">
+                <div class="slider-label-row">
+                  <span>Strike Price (₹)</span>
+                  <span class="strike-badge-interactive" id="options-strike-val">25,000</span>
+                </div>
+                <input type="range" class="custom-range-slider" id="options-strike-slider" min="24000" max="26000" step="50" value="25000">
+              </div>
+
+              <!-- P&L Matrix -->
+              <div class="options-pnl-matrix">
+                <div class="pnl-matrix-cell">
+                  <span class="pnl-cell-lbl">Max Profit</span>
+                  <span class="pnl-gradient-green" id="options-max-profit">Unlimited 🚀</span>
+                </div>
+                <div class="pnl-matrix-cell">
+                  <span class="pnl-cell-lbl">Max Loss</span>
+                  <span class="pnl-gradient-red" id="options-max-loss">-₹9,000 (100%)</span>
+                </div>
+                <div class="pnl-matrix-cell">
+                  <span class="pnl-cell-lbl">Breakeven Point</span>
+                  <span style="font-weight: 700; color: var(--text-main);" id="options-breakeven">₹25,180.00</span>
+                </div>
+                <div class="pnl-matrix-cell">
+                  <span class="pnl-cell-lbl">Win Probability (PoP)</span>
+                  <span style="font-weight: 700; color: #38bdf8;" id="options-pop">48.5%</span>
+                </div>
+              </div>
+
+              <!-- Mini Payoff Spectrum Bar -->
+              <div class="options-mini-payoff-bar">
+                <div class="payoff-fill-loss" id="payoff-loss-fill" style="width: 35%;"></div>
+                <div class="payoff-fill-gain" id="payoff-gain-fill" style="width: 50%;"></div>
+                <span style="position: relative; z-index: 2; color: #ef4444;">Loss Zone</span>
+                <span style="position: relative; z-index: 2; color: #10b981;">Profit Zone</span>
+              </div>
+            </div>
+
+            <!-- 3. Trading Psychology & Mental Models Module -->
+            <div class="arena-card glass-panel mental-models-card" id="card-mental-models">
+              <div class="arena-card-header">
+                <div class="arena-card-title-group">
+                  <div class="arena-card-icon icon-purple">🧠</div>
+                  <div>
+                    <h3 class="arena-card-title">Trading Psychology Models</h3>
+                    <p class="arena-card-sub">Frameworks for Cognitive Edge</p>
+                  </div>
+                </div>
+                <span class="arena-tag-badge badge-purple">Mental Models</span>
+              </div>
+
+              <!-- Model Selector Tabs -->
+              <div class="mental-models-tabs">
+                <button type="button" class="model-tab-chip active" data-model="naval">⚡ Naval Ravikant</button>
+                <button type="button" class="model-tab-chip" data-model="dawkins">🧬 Richard Dawkins</button>
+                <button type="button" class="model-tab-chip" data-model="kahneman">🎯 Daniel Kahneman</button>
+              </div>
+
+              <!-- Quote Card -->
+              <div class="model-quote-card">
+                <p class="quote-text" id="model-quote-text">"Earn with your mind, not your time. In financial markets, judgment is the ultimate leverage. 99% of hyper-active trading is wasted effort if directional judgment is flawed. Infinite patience yields asymmetric payoffs."</p>
+                <p class="quote-author" id="model-author-text">— Naval Ravikant (The Almanack of Naval)</p>
+              </div>
+
+              <!-- Progress Ring & Read Action -->
+              <div class="model-footer-row">
+                <div class="model-progress-ring-box">
+                  <svg class="progress-ring-svg" viewBox="0 0 36 36">
+                    <path class="progress-ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <path class="progress-ring-bar" id="model-progress-ring" stroke-dasharray="100" stroke-dashoffset="67" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                  </svg>
+                  <span class="progress-ring-label" id="model-progress-label">1/3 Models</span>
+                </div>
+                <button type="button" class="btn-read-model" id="btn-read-model">📖 Read Deep Dive (+40 XP)</button>
+              </div>
+            </div>
+
+            <!-- 4. Skill-Gated Progression (Skill Tree & The Lock Mechanism) -->
+            <div class="arena-card glass-panel skill-tree-card" id="card-skill-tree">
+              <div class="arena-card-header">
+                <div class="arena-card-title-group">
+                  <div class="arena-card-icon icon-cyan">🌳</div>
+                  <div>
+                    <h3 class="arena-card-title">Mastery Skill Tree</h3>
+                    <p class="arena-card-sub">Prerequisite-Gated Progression</p>
+                  </div>
+                </div>
+                <span class="arena-tag-badge badge-emerald">Skill Gated</span>
+              </div>
+
+              <!-- Tree Pathways -->
+              <div class="skill-tree-path">
+                <!-- Node 1: Market Foundations -->
+                <div class="skill-tree-node node-completed">
+                  <div class="skill-node-status">✓</div>
+                  <div class="skill-node-details">
+                    <h4 class="skill-node-title">1. Market Foundations</h4>
+                    <p class="skill-node-sub">Orders, Bid-Ask Spreads &amp; Exchanges</p>
+                  </div>
+                </div>
+
+                <div class="skill-tree-connector"></div>
+
+                <!-- Node 2: Technicals & Support/Resistance -->
+                <div class="skill-tree-node node-completed">
+                  <div class="skill-node-status">✓</div>
+                  <div class="skill-node-details">
+                    <h4 class="skill-node-title">2. Support &amp; Resistance</h4>
+                    <p class="skill-node-sub">Supply/Demand Zones &amp; Key Pivot Points</p>
+                  </div>
+                </div>
+
+                <div class="skill-tree-connector"></div>
+
+                <!-- Node 3: Risk Management (In Progress / Actionable) -->
+                <div class="skill-tree-node node-active" id="node-risk-mgmt">
+                  <div class="skill-node-status" id="node-risk-status">⚡</div>
+                  <div class="skill-node-details">
+                    <h4 class="skill-node-title">3. Risk Management &amp; Sizing</h4>
+                    <p class="skill-node-sub">1% Rule &amp; Position Risk Discipline</p>
+                  </div>
+                  <button type="button" class="btn-complete-risk" id="btn-complete-risk">Complete (+150 XP)</button>
+                </div>
+
+                <div class="skill-tree-connector connector-locked" id="connector-fo"></div>
+
+                <!-- Node 4: F&O Trading Sandbox (Locked by default) -->
+                <div class="skill-tree-node node-locked node-locked-card" id="node-fo-sandbox" title="Locked: Clear 'Support/Resistance' and 'Risk Management' to unlock F&O.">
+                  <div class="skill-node-status">🔒</div>
+                  <div class="skill-node-details">
+                    <h4 class="skill-node-title">4. F&amp;O Trading Sandbox</h4>
+                    <p class="skill-node-sub">Futures &amp; Options High-Leverage Simulation</p>
+                  </div>
+                  <div class="lock-overlay-badge" id="lock-badge-fo">
+                    <span class="lock-icon-svg">🔒</span>
+                    <span>Locked</span>
+                  </div>
+                  <div id="fo-action-slot"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Hidden container to preserve compatibility with existing lesson loaders -->
+          <div id="modules-grid-container" style="display: none;"></div>
+        </section>
+
+        <!-- Modals for Arena -->
+        <div class="arena-modal-backdrop" id="modal-crash-debrief">
+          <div class="arena-modal-card">
+            <div class="modal-header-flex">
+              <span style="font-size: 1.8rem;">🚨</span>
+              <button class="modal-close-btn" id="modal-crash-close">✕</button>
+            </div>
+            <div class="modal-body-content" id="modal-crash-content"></div>
+          </div>
+        </div>
+
+        <div class="arena-modal-backdrop" id="modal-mental-model">
+          <div class="arena-modal-card">
+            <div class="modal-header-flex">
+              <span style="font-size: 1.8rem;">🧠</span>
+              <button class="modal-close-btn" id="modal-model-close">✕</button>
+            </div>
+            <div class="modal-body-content" id="modal-model-body"></div>
           </div>
         </div>
 
@@ -741,5 +1002,6 @@
   <!-- Scripts -->
   <script src="lessons-db.js"></script>
   <script src="dashboard.js"></script>
+  <script src="arena.js"></script>
 </body>
 </html>
