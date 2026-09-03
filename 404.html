@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 - Page Not Found | TradeXP</title>
+  <meta name="description" content="The page you are looking for does not exist on TradeXP.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23040712%22/><path d=%22M25,70 L40,45 L55,55 L75,25%22 fill=%22none%22 stroke=%22%2310b981%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><circle cx=%2275%22 cy=%2225%22 r=%228%22 fill=%22%238b5cf6%22/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .not-found-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: radial-gradient(circle at 50% 30%, rgba(139, 92, 246, 0.12), transparent 70%), var(--bg-dark-base);
+    }
+    .not-found-card {
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      padding: 3rem 2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    .error-code {
+      font-size: 6rem;
+      font-weight: 900;
+      font-family: var(--font-display);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .error-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.75rem;
+      font-family: var(--font-display);
+    }
+    .error-desc {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+    .error-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body class="not-found-page">
+  <div class="not-found-card">
+    <div class="error-code">404</div>
+    <h1 class="error-title">Page Not Found</h1>
+    <p class="error-desc">The market level or page you are looking for has moved, expired, or doesn't exist.</p>
+    <div class="error-actions">
+      <a href="index.html" class="btn btn-secondary">Go to Home</a>
+      <a href="dashboard.html" class="btn btn-primary btn-glow">Open Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

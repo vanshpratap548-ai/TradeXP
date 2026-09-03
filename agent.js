@@ -340,10 +340,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // ================= 8. COLLAPSIBLE MOBILE SIDEBAR =================
-  const sidebarToggle = document.getElementById('sidebar-toggle');
-  const sidebarClose = document.getElementById('sidebar-close-btn');
-  const sidebarOverlay = document.getElementById('sidebar-overlay');
-
   const openMobileSidebar = () => {
     sidebar.classList.add('open');
     sidebarOverlay.classList.add('active');
