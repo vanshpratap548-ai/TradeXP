@@ -41,85 +41,69 @@ document.addEventListener('DOMContentLoaded', () => {
     tradeLogs = [];
   }
 
-  // Stock configuration database with realistic NSE market benchmarks
+  // Comprehensive stock configuration database with Major Indices & Top 50 NSE Heavyweights
   const stocks = {
-    NIFTY: {
-      name: 'NIFTY 50 INDEX',
-      tickerYf: '^NSEI',
-      basePrice: 24850.00,
-      currentPrice: 24850.00,
-      high: 24960.00,
-      low: 24720.00,
-      history: [],
-      tickSize: 1.25,
-      decimals: 2
-    },
-    RELIANCE: {
-      name: 'RELIANCE INDUSTRIES',
-      tickerYf: 'RELIANCE.NS',
-      basePrice: 2980.50,
-      currentPrice: 2980.50,
-      high: 3020.00,
-      low: 2945.00,
-      history: [],
-      tickSize: 0.35,
-      decimals: 2
-    },
-    TCS: {
-      name: 'TATA CONSULTANCY SERVICES',
-      tickerYf: 'TCS.NS',
-      basePrice: 3940.00,
-      currentPrice: 3940.00,
-      high: 3980.00,
-      low: 3890.00,
-      history: [],
-      tickSize: 0.50,
-      decimals: 2
-    },
-    HDFCBANK: {
-      name: 'HDFC BANK',
-      tickerYf: 'HDFCBANK.NS',
-      basePrice: 1645.00,
-      currentPrice: 1645.00,
-      high: 1670.00,
-      low: 1625.00,
-      history: [],
-      tickSize: 0.25,
-      decimals: 2
-    },
-    INFY: {
-      name: 'INFOSYS LTD',
-      tickerYf: 'INFY.NS',
-      basePrice: 1860.00,
-      currentPrice: 1860.00,
-      high: 1890.00,
-      low: 1835.00,
-      history: [],
-      tickSize: 0.30,
-      decimals: 2
-    },
-    SBIN: {
-      name: 'STATE BANK OF INDIA',
-      tickerYf: 'SBIN.NS',
-      basePrice: 815.50,
-      currentPrice: 815.50,
-      high: 830.00,
-      low: 805.00,
-      history: [],
-      tickSize: 0.15,
-      decimals: 2
-    },
-    TATAMOTORS: {
-      name: 'TATA MOTORS',
-      tickerYf: 'TATAMOTORS.NS',
-      basePrice: 975.25,
-      currentPrice: 975.25,
-      high: 995.00,
-      low: 955.00,
-      history: [],
-      tickSize: 0.20,
-      decimals: 2
-    }
+    // 📊 Major Indices
+    NIFTY: { name: 'NIFTY 50 INDEX', tickerYf: '^NSEI', basePrice: 24850.00, currentPrice: 24850.00, high: 24960.00, low: 24720.00, history: [], tickSize: 1.25, decimals: 2 },
+    BANKNIFTY: { name: 'NIFTY BANK', tickerYf: '^NSEBANK', basePrice: 51320.00, currentPrice: 51320.00, high: 51650.00, low: 50980.00, history: [], tickSize: 2.50, decimals: 2 },
+    FINNIFTY: { name: 'NIFTY FINANCIAL SERVICES', tickerYf: 'NIFTY_FIN_SERVICE.NS', basePrice: 23680.00, currentPrice: 23680.00, high: 23820.00, low: 23510.00, history: [], tickSize: 1.50, decimals: 2 },
+    SENSEX: { name: 'BSE SENSEX', tickerYf: '^BSESN', basePrice: 81450.00, currentPrice: 81450.00, high: 81800.00, low: 81100.00, history: [], tickSize: 4.00, decimals: 2 },
+
+    // 🏦 Banking & Financial Services
+    HDFCBANK: { name: 'HDFC BANK', tickerYf: 'HDFCBANK.NS', basePrice: 1645.00, currentPrice: 1645.00, high: 1670.00, low: 1625.00, history: [], tickSize: 0.25, decimals: 2 },
+    ICICIBANK: { name: 'ICICI BANK', tickerYf: 'ICICIBANK.NS', basePrice: 1235.00, currentPrice: 1235.00, high: 1255.00, low: 1218.00, history: [], tickSize: 0.20, decimals: 2 },
+    SBIN: { name: 'STATE BANK OF INDIA', tickerYf: 'SBIN.NS', basePrice: 815.50, currentPrice: 815.50, high: 830.00, low: 805.00, history: [], tickSize: 0.15, decimals: 2 },
+    KOTAKBANK: { name: 'KOTAK MAHINDRA BANK', tickerYf: 'KOTAKBANK.NS', basePrice: 1780.00, currentPrice: 1780.00, high: 1810.00, low: 1760.00, history: [], tickSize: 0.30, decimals: 2 },
+    AXISBANK: { name: 'AXIS BANK', tickerYf: 'AXISBANK.NS', basePrice: 1190.00, currentPrice: 1190.00, high: 1210.00, low: 1175.00, history: [], tickSize: 0.20, decimals: 2 },
+    BAJFINANCE: { name: 'BAJAJ FINANCE', tickerYf: 'BAJFINANCE.NS', basePrice: 7120.00, currentPrice: 7120.00, high: 7240.00, low: 7010.00, history: [], tickSize: 1.00, decimals: 2 },
+    BAJAJFINSV: { name: 'BAJAJ FINSERV', tickerYf: 'BAJAJFINSV.NS', basePrice: 1840.00, currentPrice: 1840.00, high: 1870.00, low: 1815.00, history: [], tickSize: 0.30, decimals: 2 },
+    JIOFIN: { name: 'JIO FINANCIAL SERVICES', tickerYf: 'JIOFIN.NS', basePrice: 348.00, currentPrice: 348.00, high: 358.00, low: 341.00, history: [], tickSize: 0.05, decimals: 2 },
+
+    // 💻 Technology & IT Giants
+    TCS: { name: 'TATA CONSULTANCY SERVICES', tickerYf: 'TCS.NS', basePrice: 3940.00, currentPrice: 3940.00, high: 3980.00, low: 3890.00, history: [], tickSize: 0.50, decimals: 2 },
+    INFY: { name: 'INFOSYS LTD', tickerYf: 'INFY.NS', basePrice: 1860.00, currentPrice: 1860.00, high: 1890.00, low: 1835.00, history: [], tickSize: 0.30, decimals: 2 },
+    HCLTECH: { name: 'HCL TECHNOLOGIES', tickerYf: 'HCLTECH.NS', basePrice: 1740.00, currentPrice: 1740.00, high: 1770.00, low: 1715.00, history: [], tickSize: 0.25, decimals: 2 },
+    WIPRO: { name: 'WIPRO LTD', tickerYf: 'WIPRO.NS', basePrice: 530.00, currentPrice: 530.00, high: 542.00, low: 521.00, history: [], tickSize: 0.10, decimals: 2 },
+    TECHM: { name: 'TECH MAHINDRA', tickerYf: 'TECHM.NS', basePrice: 1580.00, currentPrice: 1580.00, high: 1610.00, low: 1555.00, history: [], tickSize: 0.25, decimals: 2 },
+    ZOMATO: { name: 'ZOMATO LTD', tickerYf: 'ZOMATO.NS', basePrice: 265.00, currentPrice: 265.00, high: 275.00, low: 258.00, history: [], tickSize: 0.05, decimals: 2 },
+
+    // ⚡ Energy, Oil & Utilities
+    RELIANCE: { name: 'RELIANCE INDUSTRIES', tickerYf: 'RELIANCE.NS', basePrice: 2980.50, currentPrice: 2980.50, high: 3020.00, low: 2945.00, history: [], tickSize: 0.35, decimals: 2 },
+    ONGC: { name: 'OIL & NATURAL GAS CORP', tickerYf: 'ONGC.NS', basePrice: 315.00, currentPrice: 315.00, high: 324.00, low: 308.00, history: [], tickSize: 0.05, decimals: 2 },
+    NTPC: { name: 'NTPC LIMITED', tickerYf: 'NTPC.NS', basePrice: 405.00, currentPrice: 405.00, high: 416.00, low: 396.00, history: [], tickSize: 0.05, decimals: 2 },
+    POWERGRID: { name: 'POWER GRID CORP', tickerYf: 'POWERGRID.NS', basePrice: 335.00, currentPrice: 335.00, high: 344.00, low: 328.00, history: [], tickSize: 0.05, decimals: 2 },
+    COALINDIA: { name: 'COAL INDIA', tickerYf: 'COALINDIA.NS', basePrice: 510.00, currentPrice: 510.00, high: 524.00, low: 498.00, history: [], tickSize: 0.10, decimals: 2 },
+    BPCL: { name: 'BHARAT PETROLEUM', tickerYf: 'BPCL.NS', basePrice: 355.00, currentPrice: 355.00, high: 365.00, low: 348.00, history: [], tickSize: 0.05, decimals: 2 },
+
+    // 🚗 Automobile & Mobility
+    TATAMOTORS: { name: 'TATA MOTORS', tickerYf: 'TATAMOTORS.NS', basePrice: 975.25, currentPrice: 975.25, high: 995.00, low: 955.00, history: [], tickSize: 0.20, decimals: 2 },
+    MARUTI: { name: 'MARUTI SUZUKI', tickerYf: 'MARUTI.NS', basePrice: 12350.00, currentPrice: 12350.00, high: 12550.00, low: 12150.00, history: [], tickSize: 2.00, decimals: 2 },
+    'M&M': { name: 'MAHINDRA & MAHINDRA', tickerYf: 'M&M.NS', basePrice: 2780.00, currentPrice: 2780.00, high: 2840.00, low: 2730.00, history: [], tickSize: 0.50, decimals: 2 },
+    'BAJAJ-AUTO': { name: 'BAJAJ AUTO', tickerYf: 'BAJAJ-AUTO.NS', basePrice: 9850.00, currentPrice: 9850.00, high: 10050.00, low: 9680.00, history: [], tickSize: 1.50, decimals: 2 },
+    EICHERMOT: { name: 'EICHER MOTORS', tickerYf: 'EICHERMOT.NS', basePrice: 4850.00, currentPrice: 4850.00, high: 4950.00, low: 4760.00, history: [], tickSize: 0.80, decimals: 2 },
+    HEROMOTOCO: { name: 'HERO MOTOCORP', tickerYf: 'HEROMOTOCO.NS', basePrice: 5280.00, currentPrice: 5280.00, high: 5390.00, low: 5190.00, history: [], tickSize: 0.80, decimals: 2 },
+
+    // 🏗️ Infrastructure, Metals & Defence
+    LT: { name: 'LARSEN & TOUBRO', tickerYf: 'LT.NS', basePrice: 3620.00, currentPrice: 3620.00, high: 3680.00, low: 3560.00, history: [], tickSize: 0.50, decimals: 2 },
+    TATASTEEL: { name: 'TATA STEEL', tickerYf: 'TATASTEEL.NS', basePrice: 152.00, currentPrice: 152.00, high: 157.00, low: 148.00, history: [], tickSize: 0.05, decimals: 2 },
+    JSWSTEEL: { name: 'JSW STEEL', tickerYf: 'JSWSTEEL.NS', basePrice: 945.00, currentPrice: 945.00, high: 965.00, low: 928.00, history: [], tickSize: 0.15, decimals: 2 },
+    HINDALCO: { name: 'HINDALCO INDUSTRIES', tickerYf: 'HINDALCO.NS', basePrice: 675.00, currentPrice: 675.00, high: 692.00, low: 660.00, history: [], tickSize: 0.10, decimals: 2 },
+    ADANIENT: { name: 'ADANI ENTERPRISES', tickerYf: 'ADANIENT.NS', basePrice: 3040.00, currentPrice: 3040.00, high: 3120.00, low: 2970.00, history: [], tickSize: 0.50, decimals: 2 },
+    ADANIPORTS: { name: 'ADANI PORTS', tickerYf: 'ADANIPORTS.NS', basePrice: 1460.00, currentPrice: 1460.00, high: 1495.00, low: 1425.00, history: [], tickSize: 0.25, decimals: 2 },
+    HAL: { name: 'HINDUSTAN AERONAUTICS', tickerYf: 'HAL.NS', basePrice: 4680.00, currentPrice: 4680.00, high: 4790.00, low: 4580.00, history: [], tickSize: 0.80, decimals: 2 },
+    BEL: { name: 'BHARAT ELECTRONICS', tickerYf: 'BEL.NS', basePrice: 298.00, currentPrice: 298.00, high: 308.00, low: 291.00, history: [], tickSize: 0.05, decimals: 2 },
+
+    // 🛒 FMCG, Healthcare & Consumer
+    ITC: { name: 'ITC LIMITED', tickerYf: 'ITC.NS', basePrice: 505.00, currentPrice: 505.00, high: 516.00, low: 497.00, history: [], tickSize: 0.10, decimals: 2 },
+    HINDUNILVR: { name: 'HINDUSTAN UNILEVER', tickerYf: 'HINDUNILVR.NS', basePrice: 2780.00, currentPrice: 2780.00, high: 2835.00, low: 2730.00, history: [], tickSize: 0.40, decimals: 2 },
+    TITAN: { name: 'TITAN COMPANY', tickerYf: 'TITAN.NS', basePrice: 3620.00, currentPrice: 3620.00, high: 3690.00, low: 3550.00, history: [], tickSize: 0.50, decimals: 2 },
+    TRENT: { name: 'TRENT LIMITED', tickerYf: 'TRENT.NS', basePrice: 7150.00, currentPrice: 7150.00, high: 7320.00, low: 6980.00, history: [], tickSize: 1.00, decimals: 2 },
+    ASIANPAINT: { name: 'ASIAN PAINTS', tickerYf: 'ASIANPAINT.NS', basePrice: 3180.00, currentPrice: 3180.00, high: 3240.00, low: 3120.00, history: [], tickSize: 0.50, decimals: 2 },
+    SUNPHARMA: { name: 'SUN PHARMA', tickerYf: 'SUNPHARMA.NS', basePrice: 1820.00, currentPrice: 1820.00, high: 1855.00, low: 1790.00, history: [], tickSize: 0.30, decimals: 2 },
+    CIPLA: { name: 'CIPLA LIMITED', tickerYf: 'CIPLA.NS', basePrice: 1620.00, currentPrice: 1620.00, high: 1650.00, low: 1590.00, history: [], tickSize: 0.25, decimals: 2 },
+    DRREDDY: { name: "DR. REDDY'S LABS", tickerYf: 'DRREDDY.NS', basePrice: 6650.00, currentPrice: 6650.00, high: 6780.00, low: 6520.00, history: [], tickSize: 1.00, decimals: 2 },
+    APOLLOHOSP: { name: 'APOLLO HOSPITALS', tickerYf: 'APOLLOHOSP.NS', basePrice: 6950.00, currentPrice: 6950.00, high: 7100.00, low: 6820.00, history: [], tickSize: 1.00, decimals: 2 },
+    ULTRACEMCO: { name: 'ULTRATECH CEMENT', tickerYf: 'ULTRACEMCO.NS', basePrice: 11450.00, currentPrice: 11450.00, high: 11680.00, low: 11250.00, history: [], tickSize: 2.00, decimals: 2 }
   };
 
   let activeStockId = 'NIFTY';
@@ -236,6 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let paperCandleSeries = null;
   let currentCandles = [];
   let latestCandle = null;
+  let activePriceLine = null;
 
   const getChartThemeColors = () => {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
@@ -362,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
             paperTvChart.timeScale().fitContent();
           }
           updateTicker();
+          updateChartPositionOverlay();
           return;
         }
       }
@@ -395,6 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
       paperTvChart.timeScale().fitContent();
     }
     updateTicker();
+    updateChartPositionOverlay();
   };
 
   const drawChart = () => {
@@ -405,6 +392,83 @@ document.addEventListener('DOMContentLoaded', () => {
       if (stock.currentPrice > latestCandle.high) latestCandle.high = stock.currentPrice;
       if (stock.currentPrice < latestCandle.low) latestCandle.low = stock.currentPrice;
       paperCandleSeries.update(latestCandle);
+    }
+    updateChartPositionOverlay();
+  };
+
+  // --- ON-CHART TRADE POSITION & QUICK CUT TRADE OVERLAY ---
+  const updateChartPositionOverlay = () => {
+    const overlay = document.getElementById('chart-position-overlay');
+    const badge = document.getElementById('chart-stock-badge');
+    const tag = document.getElementById('chart-pos-tag');
+    const entry = document.getElementById('chart-pos-entry');
+    const pnlEl = document.getElementById('chart-pos-pnl');
+    const cutBtn = document.getElementById('chart-cut-trade-btn');
+
+    if (badge && stocks[activeStockId]) {
+      badge.textContent = stocks[activeStockId].name;
+    }
+
+    // Remove old price line from chart series if any
+    if (activePriceLine && paperCandleSeries) {
+      try {
+        paperCandleSeries.removePriceLine(activePriceLine);
+      } catch (e) {}
+      activePriceLine = null;
+    }
+
+    // Find if there is an active position in the currently selected stock
+    const activePosIndex = positions.findIndex(p => p.assetId === activeStockId);
+    if (activePosIndex === -1 || !overlay) {
+      if (overlay) overlay.style.display = 'none';
+      return;
+    }
+
+    const pos = positions[activePosIndex];
+    overlay.style.display = 'flex';
+
+    if (tag) {
+      tag.className = `chart-pos-tag ${pos.type.toLowerCase()}`;
+      tag.textContent = `${pos.type} ${pos.quantity} Qty`;
+    }
+
+    if (entry) {
+      entry.textContent = `Avg: ₹${pos.avgPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    if (pnlEl) {
+      const pnlSign = pos.pnl >= 0 ? '+' : '';
+      const pnlPct = pos.totalCost > 0 ? ((pos.pnl / pos.totalCost) * 100).toFixed(2) : '0.00';
+      pnlEl.className = `chart-pos-pnl ${pos.pnl >= 0 ? 'green' : 'red'}`;
+      pnlEl.textContent = `P&L: ${pnlSign}₹${pos.pnl.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${pnlSign}${pnlPct}%)`;
+    }
+
+    // Draw price line on chart
+    if (paperCandleSeries && typeof paperCandleSeries.createPriceLine === 'function') {
+      try {
+        const isBuy = pos.type === 'BUY';
+        const lineStyle = (LightweightCharts && LightweightCharts.LineStyle && LightweightCharts.LineStyle.Dashed !== undefined) ? LightweightCharts.LineStyle.Dashed : 2;
+        activePriceLine = paperCandleSeries.createPriceLine({
+          price: pos.avgPrice,
+          color: isBuy ? '#10b981' : '#ef4444',
+          lineWidth: 2,
+          lineStyle: lineStyle,
+          axisLabelVisible: true,
+          title: `${pos.type} ${pos.quantity}x @ ₹${pos.avgPrice.toFixed(1)}`,
+        });
+      } catch (err) {
+        // PriceLine drawing fallback
+      }
+    }
+
+    // Bind Quick Cut Trade button directly from chart
+    if (cutBtn) {
+      cutBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closePosition(activePosIndex);
+        showToast(`Trade cut for ${pos.assetId} directly from chart!`, 'info');
+      };
     }
   };
 
@@ -485,6 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('paper_cash', cashBalance);
 
     renderTables();
+    updateChartPositionOverlay();
   };
 
   const renderTables = () => {
@@ -892,6 +957,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeStockId = e.target.value;
     updateTicker();
     loadStockCandles(activeStockId, activeInterval);
+    updateChartPositionOverlay();
   });
 
   // Order tabs (BUY vs SELL)

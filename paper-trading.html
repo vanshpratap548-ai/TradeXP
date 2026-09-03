@@ -75,23 +75,78 @@
           <div class="paper-details-card glass-panel">
             <div class="selector-row">
               <select class="stock-selector" id="paper-stock-select">
-                <option value="NIFTY">NIFTY 50 INDEX (NSE: NIFTY)</option>
-                <option value="RELIANCE">RELIANCE INDUSTRIES (NSE: RELIANCE)</option>
-                <option value="TCS">TATA CONSULTANCY SERVICES (NSE: TCS)</option>
-                <option value="HDFCBANK">HDFC BANK (NSE: HDFCBANK)</option>
-                <option value="INFY">INFOSYS LTD (NSE: INFY)</option>
-                <option value="SBIN">STATE BANK OF INDIA (NSE: SBIN)</option>
-                <option value="TATAMOTORS">TATA MOTORS (NSE: TATAMOTORS)</option>
+                <optgroup label="📊 Major Market Indices">
+                  <option value="NIFTY" selected>NIFTY 50 INDEX (^NSEI)</option>
+                  <option value="BANKNIFTY">NIFTY BANK (^NSEBANK)</option>
+                  <option value="FINNIFTY">NIFTY FINANCIAL SERVICES (FINNIFTY)</option>
+                  <option value="SENSEX">BSE SENSEX (^BSESN)</option>
+                </optgroup>
+                <optgroup label="🏦 Banking &amp; Financial Services">
+                  <option value="HDFCBANK">HDFC BANK (NSE: HDFCBANK)</option>
+                  <option value="ICICIBANK">ICICI BANK (NSE: ICICIBANK)</option>
+                  <option value="SBIN">STATE BANK OF INDIA (NSE: SBIN)</option>
+                  <option value="KOTAKBANK">KOTAK MAHINDRA BANK (NSE: KOTAKBANK)</option>
+                  <option value="AXISBANK">AXIS BANK (NSE: AXISBANK)</option>
+                  <option value="BAJFINANCE">BAJAJ FINANCE (NSE: BAJFINANCE)</option>
+                  <option value="BAJAJFINSV">BAJAJ FINSERV (NSE: BAJAJFINSV)</option>
+                  <option value="JIOFIN">JIO FINANCIAL SERVICES (NSE: JIOFIN)</option>
+                </optgroup>
+                <optgroup label="💻 Technology &amp; IT Giants">
+                  <option value="TCS">TATA CONSULTANCY SERVICES (NSE: TCS)</option>
+                  <option value="INFY">INFOSYS LTD (NSE: INFY)</option>
+                  <option value="HCLTECH">HCL TECHNOLOGIES (NSE: HCLTECH)</option>
+                  <option value="WIPRO">WIPRO LTD (NSE: WIPRO)</option>
+                  <option value="TECHM">TECH MAHINDRA (NSE: TECHM)</option>
+                  <option value="ZOMATO">ZOMATO LTD (NSE: ZOMATO)</option>
+                </optgroup>
+                <optgroup label="⚡ Energy, Oil &amp; Utilities">
+                  <option value="RELIANCE">RELIANCE INDUSTRIES (NSE: RELIANCE)</option>
+                  <option value="ONGC">OIL &amp; NATURAL GAS CORP (NSE: ONGC)</option>
+                  <option value="NTPC">NTPC LIMITED (NSE: NTPC)</option>
+                  <option value="POWERGRID">POWER GRID CORP (NSE: POWERGRID)</option>
+                  <option value="COALINDIA">COAL INDIA (NSE: COALINDIA)</option>
+                  <option value="BPCL">BHARAT PETROLEUM (NSE: BPCL)</option>
+                </optgroup>
+                <optgroup label="🚗 Automobile &amp; Mobility">
+                  <option value="TATAMOTORS">TATA MOTORS (NSE: TATAMOTORS)</option>
+                  <option value="MARUTI">MARUTI SUZUKI (NSE: MARUTI)</option>
+                  <option value="M&M">MAHINDRA &amp; MAHINDRA (NSE: M&M)</option>
+                  <option value="BAJAJ-AUTO">BAJAJ AUTO (NSE: BAJAJ-AUTO)</option>
+                  <option value="EICHERMOT">EICHER MOTORS (NSE: EICHERMOT)</option>
+                  <option value="HEROMOTOCO">HERO MOTOCORP (NSE: HEROMOTOCO)</option>
+                </optgroup>
+                <optgroup label="🏗️ Infrastructure, Metals &amp; Defence">
+                  <option value="LT">LARSEN &amp; TOUBRO (NSE: LT)</option>
+                  <option value="TATASTEEL">TATA STEEL (NSE: TATASTEEL)</option>
+                  <option value="JSWSTEEL">JSW STEEL (NSE: JSWSTEEL)</option>
+                  <option value="HINDALCO">HINDALCO INDUSTRIES (NSE: HINDALCO)</option>
+                  <option value="ADANIENT">ADANI ENTERPRISES (NSE: ADANIENT)</option>
+                  <option value="ADANIPORTS">ADANI PORTS (NSE: ADANIPORTS)</option>
+                  <option value="HAL">HINDUSTAN AERONAUTICS (NSE: HAL)</option>
+                  <option value="BEL">BHARAT ELECTRONICS (NSE: BEL)</option>
+                </optgroup>
+                <optgroup label="🛒 FMCG, Healthcare &amp; Consumer">
+                  <option value="ITC">ITC LIMITED (NSE: ITC)</option>
+                  <option value="HINDUNILVR">HINDUSTAN UNILEVER (NSE: HINDUNILVR)</option>
+                  <option value="TITAN">TITAN COMPANY (NSE: TITAN)</option>
+                  <option value="TRENT">TRENT LIMITED (NSE: TRENT)</option>
+                  <option value="ASIANPAINT">ASIAN PAINTS (NSE: ASIANPAINT)</option>
+                  <option value="SUNPHARMA">SUN PHARMA (NSE: SUNPHARMA)</option>
+                  <option value="CIPLA">CIPLA LIMITED (NSE: CIPLA)</option>
+                  <option value="DRREDDY">DR. REDDY'S LABS (NSE: DRREDDY)</option>
+                  <option value="APOLLOHOSP">APOLLO HOSPITALS (NSE: APOLLOHOSP)</option>
+                  <option value="ULTRACEMCO">ULTRATECH CEMENT (NSE: ULTRACEMCO)</option>
+                </optgroup>
               </select>
             </div>
             <div class="prices-ticker-flex">
               <div class="ticker-price-box">
-                <span class="value" id="ticker-price-val">₹23,356.20</span>
-                <span class="change green" id="ticker-change-val">+1.24%</span>
+                <span class="value" id="ticker-price-val">₹24,850.00</span>
+                <span class="change green" id="ticker-change-val">+0.65%</span>
               </div>
               <div class="high-low-box">
-                <div class="hl-item"><span class="label">Today's High:</span> <span class="val green" id="ticker-high-val">₹23,400.00</span></div>
-                <div class="hl-item"><span class="label">Today's Low:</span> <span class="val red" id="ticker-low-val">₹23,120.00</span></div>
+                <div class="hl-item"><span class="label">Today's High:</span> <span class="val green" id="ticker-high-val">₹24,960.00</span></div>
+                <div class="hl-item"><span class="label">Today's Low:</span> <span class="val red" id="ticker-low-val">₹24,720.00</span></div>
               </div>
             </div>
           </div>
@@ -99,13 +154,29 @@
           <!-- Live Trading Chart -->
           <div class="paper-chart-card glass-panel">
             <div class="chart-header-row">
-              <span class="chart-tab-title"><span>📈</span> Live Trading Chart</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="chart-tab-title"><span>📈</span> Live Trading Chart</span>
+                <span id="chart-stock-badge" style="font-size: 0.72rem; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: var(--primary); padding: 2px 8px; border-radius: 6px;">NIFTY 50</span>
+              </div>
               <div class="chart-interval-selectors">
                 <button class="interval-btn active">1m</button>
                 <button class="interval-btn">5m</button>
                 <button class="interval-btn">15m</button>
               </div>
             </div>
+
+            <!-- On-Chart Active Trade Overlay ("Trade chart se cut kar sakte hain") -->
+            <div id="chart-position-overlay" class="chart-position-overlay" style="display: none;">
+              <div class="chart-pos-info">
+                <span class="chart-pos-tag" id="chart-pos-tag">BUY 10 Qty</span>
+                <span class="chart-pos-entry" id="chart-pos-entry">Avg: ₹0.00</span>
+                <span class="chart-pos-pnl" id="chart-pos-pnl">P&L: ₹0.00 (0.00%)</span>
+              </div>
+              <button type="button" class="chart-cut-trade-btn" id="chart-cut-trade-btn" title="Exit / Cut this trade directly from the chart">
+                ✕ Cut Trade
+              </button>
+            </div>
+
             <div class="chart-canvas-container">
               <div id="paper-tvchart" style="width: 100%; height: 100%;"></div>
             </div>

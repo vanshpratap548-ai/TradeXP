@@ -73,7 +73,10 @@ def fetch_and_cache_yfinance(ticker: str, db: Session) -> List[Dict[str, Any]]:
         "NIFTY50": "^NSEI",
         "^NSEI": "^NSEI",
         "BANKNIFTY": "^NSEBANK",
-        "SENSEX": "^BSESN"
+        "^NSEBANK": "^NSEBANK",
+        "FINNIFTY": "NIFTY_FIN_SERVICE.NS",
+        "SENSEX": "^BSESN",
+        "^BSESN": "^BSESN"
     }
 
     if formatted_ticker in index_map:
