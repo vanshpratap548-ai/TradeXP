@@ -160,15 +160,20 @@
 }
 
 .chart-canvas-container {
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(10, 15, 30, 0.5);
   border: 1px solid var(--border-glass);
-  border-radius: 12px;
-  height: 250px;
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 14px;
+  height: 300px;
+  padding: 0;
+  display: block;
   position: relative;
+  overflow: hidden;
+}
+
+:root[data-theme="light"] .chart-canvas-container {
+  background: #ffffff;
+  border-color: rgba(203, 213, 225, 0.6);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
 .tradingview-mock-svg {

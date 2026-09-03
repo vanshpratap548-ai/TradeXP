@@ -41,54 +41,81 @@ document.addEventListener('DOMContentLoaded', () => {
     tradeLogs = [];
   }
 
-  // Stock configuration database
+  // Stock configuration database with realistic NSE market benchmarks
   const stocks = {
     NIFTY: {
       name: 'NIFTY 50 INDEX',
-      basePrice: 23356.20,
-      currentPrice: 23356.20,
-      high: 23480.00,
-      low: 23110.00,
+      tickerYf: '^NSEI',
+      basePrice: 24850.00,
+      currentPrice: 24850.00,
+      high: 24960.00,
+      low: 24720.00,
       history: [],
-      tickSize: 1.5,
+      tickSize: 1.25,
       decimals: 2
     },
     RELIANCE: {
       name: 'RELIANCE INDUSTRIES',
-      basePrice: 2950.50,
-      currentPrice: 2950.50,
-      high: 3015.00,
-      low: 2910.00,
+      tickerYf: 'RELIANCE.NS',
+      basePrice: 2980.50,
+      currentPrice: 2980.50,
+      high: 3020.00,
+      low: 2945.00,
       history: [],
       tickSize: 0.35,
       decimals: 2
     },
     TCS: {
       name: 'TATA CONSULTANCY SERVICES',
-      basePrice: 3850.75,
-      currentPrice: 3850.75,
-      high: 3930.00,
-      low: 3805.00,
+      tickerYf: 'TCS.NS',
+      basePrice: 3940.00,
+      currentPrice: 3940.00,
+      high: 3980.00,
+      low: 3890.00,
       history: [],
       tickSize: 0.50,
       decimals: 2
     },
+    HDFCBANK: {
+      name: 'HDFC BANK',
+      tickerYf: 'HDFCBANK.NS',
+      basePrice: 1645.00,
+      currentPrice: 1645.00,
+      high: 1670.00,
+      low: 1625.00,
+      history: [],
+      tickSize: 0.25,
+      decimals: 2
+    },
+    INFY: {
+      name: 'INFOSYS LTD',
+      tickerYf: 'INFY.NS',
+      basePrice: 1860.00,
+      currentPrice: 1860.00,
+      high: 1890.00,
+      low: 1835.00,
+      history: [],
+      tickSize: 0.30,
+      decimals: 2
+    },
     SBIN: {
       name: 'STATE BANK OF INDIA',
-      basePrice: 830.40,
-      currentPrice: 830.40,
-      high: 848.00,
-      low: 818.00,
+      tickerYf: 'SBIN.NS',
+      basePrice: 815.50,
+      currentPrice: 815.50,
+      high: 830.00,
+      low: 805.00,
       history: [],
       tickSize: 0.15,
       decimals: 2
     },
     TATAMOTORS: {
       name: 'TATA MOTORS',
-      basePrice: 960.15,
-      currentPrice: 960.15,
-      high: 985.00,
-      low: 940.00,
+      tickerYf: 'TATAMOTORS.NS',
+      basePrice: 975.25,
+      currentPrice: 975.25,
+      high: 995.00,
+      low: 955.00,
       history: [],
       tickSize: 0.20,
       decimals: 2
@@ -99,16 +126,17 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeOrderTab = 'buy'; // 'buy' or 'sell'
   let activeOrderStyle = 'market'; // 'market', 'limit', 'sl'
   let activePositionTab = 'active'; // 'active' or 'pending'
+  let activeInterval = '1m'; // '1m', '5m', '15m'
 
-  // Initialize stock histories with random walks
+  // Initialize stock histories with clean decimal rounding
   const initStockHistories = () => {
     Object.keys(stocks).forEach(key => {
       const stock = stocks[key];
       let price = stock.basePrice;
       stock.history = [];
       for (let i = 0; i < 40; i++) {
-        const change = (Math.random() - 0.5) * stock.tickSize * 4;
-        price = Math.max(stock.low, Math.min(stock.high, price + change));
+        const change = (Math.random() - 0.49) * stock.tickSize * 3;
+        price = parseFloat(Math.max(stock.low, Math.min(stock.high, price + change)).toFixed(stock.decimals));
         stock.history.push(price);
       }
       stock.currentPrice = price;
@@ -203,155 +231,180 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applyTheme(getThemePref());
 
+  // ================= TRADINGVIEW LIGHTWEIGHT CHARTS SETUP =================
+  let paperTvChart = null;
+  let paperCandleSeries = null;
+  let currentCandles = [];
+  let latestCandle = null;
+
+  const getChartThemeColors = () => {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      bg: 'transparent',
+      text: isLight ? '#475569' : '#94a3b8',
+      grid: isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)',
+      border: isLight ? 'rgba(203, 213, 225, 0.6)' : 'rgba(255, 255, 255, 0.08)',
+      crosshair: isLight ? 'rgba(99, 102, 241, 0.3)' : 'rgba(139, 92, 246, 0.4)',
+    };
+  };
+
+  const updateChartTheme = () => {
+    if (!paperTvChart) return;
+    const colors = getChartThemeColors();
+    paperTvChart.applyOptions({
+      layout: { textColor: colors.text },
+      grid: {
+        vertLines: { color: colors.grid },
+        horzLines: { color: colors.grid },
+      },
+      rightPriceScale: { borderColor: colors.border },
+      timeScale: { borderColor: colors.border },
+    });
+  };
+
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
       const currentTheme = getThemePref();
       const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
       localStorage.setItem('theme', targetTheme);
       applyTheme(targetTheme);
+      updateChartTheme();
     });
   }
 
-  // --- CHART RENDERING ---
+  const initPaperTradingViewChart = () => {
+    const container = document.getElementById('paper-tvchart');
+    if (!container || typeof LightweightCharts === 'undefined') {
+      console.warn('TradingView LightweightCharts library or container not found.');
+      return;
+    }
+
+    const colors = getChartThemeColors();
+    const lineStyle = (LightweightCharts.LineStyle && LightweightCharts.LineStyle.Dashed !== undefined) ? LightweightCharts.LineStyle.Dashed : 2;
+
+    paperTvChart = LightweightCharts.createChart(container, {
+      width: container.clientWidth || 550,
+      height: 300,
+      layout: {
+        background: { type: 'solid', color: colors.bg },
+        textColor: colors.text,
+        fontFamily: "'Inter', sans-serif",
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: colors.grid },
+        horzLines: { color: colors.grid },
+      },
+      crosshair: {
+        vertLine: { color: colors.crosshair, width: 1, style: lineStyle },
+        horzLine: { color: colors.crosshair, width: 1, style: lineStyle },
+      },
+      rightPriceScale: {
+        borderColor: colors.border,
+        scaleMargins: { top: 0.12, bottom: 0.12 },
+      },
+      timeScale: {
+        borderColor: colors.border,
+        timeVisible: true,
+        secondsVisible: false,
+      },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+    });
+
+    const seriesOpts = {
+      upColor: '#10b981',        // Emerald Green (NSE Bullish)
+      downColor: '#ef4444',      // Red (NSE Bearish)
+      borderVisible: false,
+      wickUpColor: '#10b981',
+      wickDownColor: '#ef4444',
+    };
+
+    if (typeof paperTvChart.addCandlestickSeries === 'function') {
+      paperCandleSeries = paperTvChart.addCandlestickSeries(seriesOpts);
+    } else if (typeof paperTvChart.addSeries === 'function' && LightweightCharts.CandlestickSeries) {
+      paperCandleSeries = paperTvChart.addSeries(LightweightCharts.CandlestickSeries, seriesOpts);
+    }
+
+    if (window.ResizeObserver) {
+      const resizeObs = new ResizeObserver(entries => {
+        if (!entries || entries.length === 0 || !entries[0].contentRect) return;
+        const w = entries[0].contentRect.width;
+        if (w > 0 && paperTvChart) {
+          paperTvChart.applyOptions({ width: w });
+        }
+      });
+      resizeObs.observe(container);
+    }
+  };
+
+  // Load Real or High-Fidelity Candlestick Series
+  const loadStockCandles = async (stockId, interval = activeInterval) => {
+    const stock = stocks[stockId];
+    if (!stock) return;
+
+    let intervalSecs = 60;
+    if (interval === '5m') intervalSecs = 300;
+    if (interval === '15m') intervalSecs = 900;
+
+    // 1. Try querying local FastAPI backend
+    try {
+      const ticker = stock.tickerYf || `${stockId}.NS`;
+      const res = await fetch(`http://localhost:8000/api/chart-data/${ticker}`, { signal: AbortSignal.timeout(1500) });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          currentCandles = data;
+          latestCandle = { ...data[data.length - 1] };
+          stock.currentPrice = latestCandle.close;
+          if (paperCandleSeries) {
+            paperCandleSeries.setData(currentCandles);
+            paperTvChart.timeScale().fitContent();
+          }
+          updateTicker();
+          return;
+        }
+      }
+    } catch (e) {
+      // Backend offline or timeout -> load high-fidelity realistic market history
+    }
+
+    // 2. High-precision realistic NSE candlestick generation
+    const candles = [];
+    const count = 45;
+    const now = Math.floor(Date.now() / 1000);
+    let cur = stock.basePrice;
+
+    for (let i = count; i >= 0; i--) {
+      const time = now - (i * intervalSecs);
+      const pctDrift = (Math.sin(i * 0.35) * 0.003) + ((Math.random() - 0.49) * 0.0035);
+      const o = parseFloat(cur.toFixed(stock.decimals));
+      const c = parseFloat(Math.max(stock.low, Math.min(stock.high, cur * (1 + pctDrift))).toFixed(stock.decimals));
+      const spread = Math.abs(c - o);
+      const h = parseFloat((Math.max(o, c) + Math.random() * (spread * 0.5 + stock.tickSize)).toFixed(stock.decimals));
+      const l = parseFloat((Math.min(o, c) - Math.random() * (spread * 0.5 + stock.tickSize)).toFixed(stock.decimals));
+      cur = c;
+      candles.push({ time, open: o, high: h, low: l, close: c });
+    }
+
+    currentCandles = candles;
+    latestCandle = { ...candles[candles.length - 1] };
+    stock.currentPrice = latestCandle.close;
+    if (paperCandleSeries) {
+      paperCandleSeries.setData(currentCandles);
+      paperTvChart.timeScale().fitContent();
+    }
+    updateTicker();
+  };
+
   const drawChart = () => {
+    // If candles already loaded, update latest point
     const stock = stocks[activeStockId];
-    const history = stock.history;
-    if (history.length === 0) return;
-
-    const width = 550;
-    const height = 250;
-    const padding = 20;
-
-    const minPrice = Math.min(...history);
-    const maxPrice = Math.max(...history);
-    const priceRange = maxPrice - minPrice || 1;
-    
-    // Padding prices slightly
-    const yMin = minPrice - priceRange * 0.05;
-    const yMax = maxPrice + priceRange * 0.05;
-    const yRange = yMax - yMin;
-
-    chartSvg.innerHTML = '';
-
-    // Create defs for gradients
-    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    
-    const linearGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
-    linearGrad.setAttribute('id', 'chart-fill-gradient');
-    linearGrad.setAttribute('x1', '0');
-    linearGrad.setAttribute('y1', '0');
-    linearGrad.setAttribute('x2', '0');
-    linearGrad.setAttribute('y2', '1');
-    
-    const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-    stop1.setAttribute('offset', '0%');
-    stop1.setAttribute('stop-color', '#10b981');
-    stop1.setAttribute('stop-opacity', '0.25');
-    
-    const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-    stop2.setAttribute('offset', '100%');
-    stop2.setAttribute('stop-color', '#10b981');
-    stop2.setAttribute('stop-opacity', '0.0');
-    
-    linearGrad.appendChild(stop1);
-    linearGrad.appendChild(stop2);
-    defs.appendChild(linearGrad);
-    chartSvg.appendChild(defs);
-
-    // Draw Grid Lines (Horizontal and Vertical)
-    const gridCount = 4;
-    for (let i = 0; i <= gridCount; i++) {
-      const y = padding + (height - 2 * padding) * (i / gridCount);
-      const gridPrice = yMax - yRange * (i / gridCount);
-      
-      // Line
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', padding.toString());
-      line.setAttribute('y1', y.toString());
-      line.setAttribute('x2', (width - padding).toString());
-      line.setAttribute('y2', y.toString());
-      line.setAttribute('stroke', 'rgba(255, 255, 255, 0.06)');
-      line.setAttribute('stroke-width', '1');
-      chartSvg.appendChild(line);
-
-      // Price labels
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', (width - padding - 65).toString());
-      text.setAttribute('y', (y - 4).toString());
-      text.setAttribute('fill', 'var(--text-dark)');
-      text.setAttribute('font-size', '9');
-      text.setAttribute('font-weight', '600');
-      text.textContent = `₹${gridPrice.toFixed(stock.decimals)}`;
-      chartSvg.appendChild(text);
-    }
-
-    // Map history points to coordinates
-    const points = [];
-    const stepX = (width - 2 * padding) / (history.length - 1);
-    history.forEach((val, index) => {
-      const x = padding + index * stepX;
-      const y = height - padding - ((val - yMin) / yRange) * (height - 2 * padding);
-      points.push({ x, y });
-    });
-
-    // Generate Path descriptions
-    let pathD = '';
-    points.forEach((pt, idx) => {
-      if (idx === 0) {
-        pathD += `M ${pt.x} ${pt.y}`;
-      } else {
-        pathD += ` L ${pt.x} ${pt.y}`;
-      }
-    });
-
-    // Render line path
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', pathD);
-    path.setAttribute('fill', 'none');
-    
-    // Check trend to color line (compare first and last visible prices)
-    const isUp = history[history.length - 1] >= history[0];
-    const strokeColor = isUp ? 'var(--primary)' : 'var(--danger)';
-    path.setAttribute('stroke', strokeColor);
-    path.setAttribute('stroke-width', '2.5');
-    path.setAttribute('stroke-linecap', 'round');
-    chartSvg.appendChild(path);
-
-    // Gradient fill below path
-    if (points.length > 0) {
-      const first = points[0];
-      const last = points[points.length - 1];
-      let areaD = pathD;
-      areaD += ` L ${last.x} ${height - padding}`;
-      areaD += ` L ${first.x} ${height - padding} Z`;
-
-      const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      area.setAttribute('d', areaD);
-      // dynamically update stop colors to fit red/green
-      const gradientStop1 = chartSvg.querySelector('#chart-fill-gradient stop');
-      if (gradientStop1) {
-        gradientStop1.setAttribute('stop-color', isUp ? '#10b981' : '#ef4444');
-      }
-      area.setAttribute('fill', 'url(#chart-fill-gradient)');
-      chartSvg.appendChild(area);
-    }
-
-    // Glow dot on the last price point
-    if (points.length > 0) {
-      const last = points[points.length - 1];
-      const circleOuter = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      circleOuter.setAttribute('cx', last.x.toString());
-      circleOuter.setAttribute('cy', last.y.toString());
-      circleOuter.setAttribute('r', '7');
-      circleOuter.setAttribute('fill', isUp ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)');
-      chartSvg.appendChild(circleOuter);
-
-      const circleInner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      circleInner.setAttribute('cx', last.x.toString());
-      circleInner.setAttribute('cy', last.y.toString());
-      circleInner.setAttribute('r', '3');
-      circleInner.setAttribute('fill', isUp ? 'var(--primary)' : 'var(--danger)');
-      chartSvg.appendChild(circleInner);
+    if (paperCandleSeries && latestCandle && stock) {
+      latestCandle.close = stock.currentPrice;
+      if (stock.currentPrice > latestCandle.high) latestCandle.high = stock.currentPrice;
+      if (stock.currentPrice < latestCandle.low) latestCandle.low = stock.currentPrice;
+      paperCandleSeries.update(latestCandle);
     }
   };
 
@@ -451,19 +504,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const tr = document.createElement('tr');
         const pnlSign = pos.pnl >= 0 ? '+' : '';
         const pnlClass = pos.pnl >= 0 ? 'green' : 'red';
+        const pnlPct = pos.totalCost > 0 ? ((pos.pnl / pos.totalCost) * 100).toFixed(2) : '0.00';
         const costBasisVal = pos.type === 'BUY' ? pos.totalCost : pos.totalCost;
         const currentBasisVal = pos.type === 'BUY' ? pos.currentValue : (pos.totalCost + pos.pnl);
 
         tr.innerHTML = `
-          <td><strong>${pos.assetId}</strong></td>
+          <td><strong>${pos.assetId}</strong> <span style="font-size:0.65rem; color:var(--text-muted); background:rgba(255,255,255,0.08); padding:2px 5px; border-radius:4px; margin-left:4px;">NSE</span></td>
           <td><span class="type-badge ${pos.type.toLowerCase()}">${pos.type}</span></td>
           <td>${pos.quantity}</td>
-          <td>₹${pos.avgPrice.toFixed(2)}</td>
-          <td>₹${pos.marketPrice.toFixed(2)}</td>
-          <td>₹${costBasisVal.toFixed(2)}</td>
-          <td>₹${currentBasisVal.toFixed(2)}</td>
-          <td class="${pnlClass}">${pnlSign}₹${pos.pnl.toFixed(2)}</td>
-          <td><button class="pos-close-btn" data-idx="${index}">Close</button></td>
+          <td>₹${pos.avgPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td>₹${pos.marketPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td>₹${costBasisVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td>₹${currentBasisVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td class="${pnlClass}" style="font-weight:700;">${pnlSign}₹${pos.pnl.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span style="font-size:0.75rem; opacity:0.85;">(${pnlSign}${pnlPct}%)</span></td>
+          <td><button class="pos-close-btn" data-idx="${index}">Square Off</button></td>
         `;
         positionsTbody.appendChild(tr);
       });
@@ -548,15 +602,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const updateOrderEstimate = () => {
     const stock = stocks[activeStockId];
     const qty = parseInt(orderQtyInput.value) || 0;
-    let price = stock.currentPrice;
+    let price = stock ? stock.currentPrice : 0;
 
     if ((activeOrderStyle === 'limit' || activeOrderStyle === 'sl') && orderPriceInput.value) {
-      price = parseFloat(orderPriceInput.value) || 0;
+      price = parseFloat(orderPriceInput.value) || price;
     }
 
-    const marginRequired = price * qty;
-    estMarginVal.textContent = `₹${marginRequired.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-    estBalanceVal.textContent = `₹${cashBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+    price = parseFloat(price.toFixed(2));
+    const marginRequired = parseFloat((price * qty).toFixed(2));
+
+    if (estLtpVal) {
+      estLtpVal.textContent = `₹${price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    estMarginVal.textContent = `₹${marginRequired.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    estBalanceVal.textContent = `₹${cashBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
     if (marginRequired > cashBalance && activeOrderTab === 'buy') {
       estMarginVal.style.color = 'var(--danger)';
@@ -832,7 +891,7 @@ document.addEventListener('DOMContentLoaded', () => {
   stockSelect.addEventListener('change', (e) => {
     activeStockId = e.target.value;
     updateTicker();
-    drawChart();
+    loadStockCandles(activeStockId, activeInterval);
   });
 
   // Order tabs (BUY vs SELL)
@@ -894,31 +953,14 @@ document.addEventListener('DOMContentLoaded', () => {
     tablePendingOrders.style.display = 'table';
   });
 
-  // Chart intervals toggles
+  // Chart intervals toggles (1m, 5m, 15m)
   chartIntervalBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       chartIntervalBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      // Simulated interval change: recreate history path with different variance
-      const interval = btn.textContent;
-      showToast(`Switched chart view to ${interval} interval`, 'info');
-      
-      const stock = stocks[activeStockId];
-      let multiplier = 1;
-      if (interval === '5m') multiplier = 2;
-      if (interval === '15m') multiplier = 4;
-      
-      // Update history with new scale variance
-      let price = stock.currentPrice;
-      stock.history = [];
-      for (let i = 0; i < 40; i++) {
-        const change = (Math.random() - 0.5) * stock.tickSize * multiplier * 3;
-        price = Math.max(stock.low, Math.min(stock.high, price + change));
-        stock.history.push(price);
-      }
-      stock.currentPrice = price;
-      updateTicker();
-      drawChart();
+      activeInterval = btn.textContent.trim();
+      showToast(`Switched chart timeframe to ${activeInterval}`, 'info');
+      loadStockCandles(activeStockId, activeInterval);
     });
   });
 
@@ -926,38 +968,39 @@ document.addEventListener('DOMContentLoaded', () => {
   const tickPriceSimulator = () => {
     Object.keys(stocks).forEach(key => {
       const stock = stocks[key];
-      // Slightly bias Nifty upwards (bullish sentiment)
-      const bias = key === 'NIFTY' ? 0.05 : 0;
-      const change = ((Math.random() - 0.48) + bias) * stock.tickSize;
+      // Micro price movement
+      const bias = key === 'NIFTY' ? 0.04 : 0;
+      const change = ((Math.random() - 0.49) + bias) * stock.tickSize;
       
-      // Keep price within low/high bands
-      const newPrice = Math.max(stock.low, Math.min(stock.high, stock.currentPrice + change));
+      const newPrice = parseFloat(Math.max(stock.low, Math.min(stock.high, stock.currentPrice + change)).toFixed(stock.decimals));
       stock.currentPrice = newPrice;
       
-      // Update historical timeline (keep array capped at 45 items)
-      stock.history.push(newPrice);
-      if (stock.history.length > 45) {
-        stock.history.shift();
-      }
+      if (newPrice > stock.high) stock.high = newPrice;
+      if (newPrice < stock.low) stock.low = newPrice;
     });
+
+    // Update live candle on TradingView chart
+    const activeStock = stocks[activeStockId];
+    if (paperCandleSeries && latestCandle && activeStock) {
+      latestCandle.close = activeStock.currentPrice;
+      if (activeStock.currentPrice > latestCandle.high) latestCandle.high = activeStock.currentPrice;
+      if (activeStock.currentPrice < latestCandle.low) latestCandle.low = activeStock.currentPrice;
+      paperCandleSeries.update(latestCandle);
+    }
 
     // Update active UI elements
     updateTicker();
-    drawChart();
-    
-    // Check pending trigger conditions
     checkPendingOrderTriggers();
-    
-    // Recalculate portfolio worth & open positions values
     updatePortfolioSummary();
   };
 
-  // Run price updates every 2 seconds
-  setInterval(tickPriceSimulator, 2000);
+  // Run price updates every 1.8 seconds
+  setInterval(tickPriceSimulator, 1800);
 
-  // Initialize display
+  // Initialize display and TradingView chart
+  initPaperTradingViewChart();
   updateTicker();
-  drawChart();
+  loadStockCandles(activeStockId, activeInterval);
   updatePortfolioSummary();
 
   // ================================================================

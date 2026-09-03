@@ -68,8 +68,17 @@ def fetch_and_cache_yfinance(ticker: str, db: Session) -> List[Dict[str, Any]]:
     caches the candles in SQLite, and returns in TradingView format.
     """
     formatted_ticker = ticker.strip().upper()
-    # Default to .NS for Indian stocks if not specified and not an index
-    if not formatted_ticker.endswith(".NS") and not formatted_ticker.endswith(".BO") and "^" not in formatted_ticker:
+    index_map = {
+        "NIFTY": "^NSEI",
+        "NIFTY50": "^NSEI",
+        "^NSEI": "^NSEI",
+        "BANKNIFTY": "^NSEBANK",
+        "SENSEX": "^BSESN"
+    }
+
+    if formatted_ticker in index_map:
+        search_ticker = index_map[formatted_ticker]
+    elif not formatted_ticker.endswith((".NS", ".BO")) and "^" not in formatted_ticker:
         search_ticker = f"{formatted_ticker}.NS"
     else:
         search_ticker = formatted_ticker
