@@ -160,86 +160,169 @@ document.addEventListener('DOMContentLoaded', () => {
   const simChangeVal = document.getElementById('sim-change-val');
   const btnBuy = document.getElementById('btn-sim-buy');
   const btnSell = document.getElementById('btn-sim-sell');
-  const chartLinePath = document.getElementById('chart-line-path');
-  const chartFillPath = document.getElementById('chart-fill-path');
-  const chartPriceDot = document.getElementById('chart-price-dot');
   const simCard = document.getElementById('trading-simulator');
+  const tvChartContainer = document.getElementById('tvchart');
 
-  // Draw simulated SVG chart
-  const drawChart = () => {
-    const width = 300;
-    const height = 130;
-    const pointsCount = prices.length;
-    
-    // Scale prices to fit chart height bounds [20px to 110px]
-    const minPrice = Math.min(...prices);
-    const maxPrice = Math.max(...prices);
-    const range = maxPrice - minPrice || 1;
+  // ================= TRADINGVIEW LIGHTWEIGHT CHARTS SETUP =================
+  let tvChart = null;
+  let candlestickSeries = null;
+  let latestCandle = null;
+  let initialFirstClose = 2450.0;
 
-    const coords = prices.map((price, i) => {
-      const x = i * (width / (pointsCount - 1));
-      // Invert Y because SVG coordinates start from top left
-      const y = 110 - ((price - minPrice) / range) * 85;
-      return { x, y };
-    });
+  // Generate realistic fallback candlestick data (used if backend is offline or loading)
+  const generateFallbackCandles = (ticker = 'RELIANCE.NS') => {
+    const candles = [];
+    let base = ticker.includes('TCS') ? 3850 : 2450;
+    const now = Math.floor(Date.now() / 1000);
+    const count = 40;
+    for (let i = count; i >= 0; i--) {
+      const time = now - (i * 900); // 15-minute intervals
+      const drift = (Math.random() - 0.49) * 8;
+      const open = parseFloat(base.toFixed(2));
+      const close = parseFloat((base + drift).toFixed(2));
+      const high = parseFloat((Math.max(open, close) + Math.random() * 4).toFixed(2));
+      const low = parseFloat((Math.min(open, close) - Math.random() * 4).toFixed(2));
+      base = close;
+      candles.push({ time, open, high, low, close });
+    }
+    return candles;
+  };
 
-    // Generate path lines
-    let lineD = `M ${coords[0].x} ${coords[0].y}`;
-    for (let i = 1; i < coords.length; i++) {
-      lineD += ` L ${coords[i].x} ${coords[i].y}`;
+  // Initialize TradingView Chart with sleek Dark Theme matching Glassmorphism UI
+  const initTradingViewChart = () => {
+    if (!tvChartContainer || typeof LightweightCharts === 'undefined') {
+      console.warn('TradingView LightweightCharts library or container not found.');
+      return;
     }
 
-    // Generate filled polygon path
-    const fillD = `${lineD} L ${width} ${height} L 0 ${height} Z`;
+    tvChart = LightweightCharts.createChart(tvChartContainer, {
+      width: tvChartContainer.clientWidth || 320,
+      height: 250,
+      layout: {
+        background: { type: 'solid', color: 'transparent' },
+        textColor: '#94a3b8',
+        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: 'rgba(255, 255, 255, 0.05)' },
+        horzLines: { color: 'rgba(255, 255, 255, 0.05)' },
+      },
+      crosshair: {
+        vertLine: {
+          color: 'rgba(139, 92, 246, 0.4)',
+          width: 1,
+          style: LightweightCharts.LineStyle.Dashed,
+        },
+        horzLine: {
+          color: 'rgba(139, 92, 246, 0.4)',
+          width: 1,
+          style: LightweightCharts.LineStyle.Dashed,
+        },
+      },
+      rightPriceScale: {
+        borderColor: 'rgba(255, 255, 255, 0.08)',
+        scaleMargins: {
+          top: 0.15,
+          bottom: 0.15,
+        },
+      },
+      timeScale: {
+        borderColor: 'rgba(255, 255, 255, 0.08)',
+        timeVisible: true,
+        secondsVisible: false,
+      },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+    });
 
-    // Apply paths
-    chartLinePath.setAttribute('d', lineD);
-    chartFillPath.setAttribute('d', fillD);
+    // Add Candlestick Series with TradeXP Brand Palette
+    candlestickSeries = tvChart.addCandlestickSeries({
+      upColor: '#10b981',        // Emerald Green (Buy / Profit)
+      downColor: '#ef4444',      // Red (Sell / Loss)
+      borderVisible: false,
+      wickUpColor: '#10b981',
+      wickDownColor: '#ef4444',
+    });
 
-    // Position indicator dot on last point
-    const lastCoord = coords[coords.length - 1];
-    chartPriceDot.setAttribute('cx', lastCoord.x);
-    chartPriceDot.setAttribute('cy', lastCoord.y);
+    // Responsive Auto-Resize via ResizeObserver
+    const resizeObserver = new ResizeObserver((entries) => {
+      if (!entries || entries.length === 0 || !entries[0].contentRect) return;
+      const newWidth = entries[0].contentRect.width;
+      if (newWidth > 0 && tvChart) {
+        tvChart.applyOptions({ width: newWidth });
+      }
+    });
+    resizeObserver.observe(tvChartContainer);
+  };
 
-    // Update line colors based on upward/downward direction
-    const color = currentPrice >= prevPrice ? 'var(--primary)' : 'var(--danger)';
-    chartLinePath.style.stroke = color;
-    chartPriceDot.style.fill = color;
-    
-    // Gradient stop color adjustment
-    const stopGrad = document.querySelector('#chart-gradient stop');
-    if (stopGrad) {
-      stopGrad.setAttribute('stop-color', currentPrice >= prevPrice ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)');
+  // Fetch Live Chart Data from Python FastAPI backend
+  const loadLiveChart = async (ticker = 'RELIANCE.NS') => {
+    try {
+      // Query FastAPI backend running locally
+      const response = await fetch(`http://localhost:8000/api/chart-data/${ticker}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (!response.ok) {
+        throw new Error(`API responded with status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (Array.isArray(data) && data.length > 0) {
+        candlestickSeries.setData(data);
+        latestCandle = { ...data[data.length - 1] };
+        initialFirstClose = data[0].close;
+        currentPrice = latestCandle.close;
+        simPriceVal.textContent = `₹${currentPrice.toFixed(2)}`;
+        tvChart.timeScale().fitContent();
+        return;
+      }
+      throw new Error('No candle data returned');
+    } catch (err) {
+      console.warn('FastAPI backend at http://localhost:8000 not reachable, using realistic offline data:', err.message);
+      // Fallback: render realistic sample candles so UI never breaks
+      const fallbackData = generateFallbackCandles(ticker);
+      if (candlestickSeries) {
+        candlestickSeries.setData(fallbackData);
+        latestCandle = { ...fallbackData[fallbackData.length - 1] };
+        initialFirstClose = fallbackData[0].close;
+        currentPrice = latestCandle.close;
+        simPriceVal.textContent = `₹${currentPrice.toFixed(2)}`;
+        tvChart.timeScale().fitContent();
+      }
     }
   };
 
-  // Price Tick generator
+  // Price Tick generator: simulates micro-ticks on the live candle
   const priceTick = () => {
     prevPrice = currentPrice;
     
-    // Random fluctuation percentage between -0.6% and +0.8%
-    const changePct = (Math.random() * 0.014 - 0.006);
+    // Random fluctuation percentage between -0.4% and +0.45%
+    const changePct = (Math.random() * 0.0085 - 0.004);
     currentPrice = parseFloat((currentPrice * (1 + changePct)).toFixed(2));
-    
-    prices.shift();
-    prices.push(currentPrice);
     
     // Update tickers
     simPriceVal.textContent = `₹${currentPrice.toFixed(2)}`;
     
-    // Calculate total net change from first element in array
-    const startPrice = prices[0];
-    const totalChangePct = ((currentPrice - startPrice) / startPrice) * 100;
+    // Calculate total net change from first candle
+    const totalChangePct = ((currentPrice - initialFirstClose) / initialFirstClose) * 100;
     const sign = totalChangePct >= 0 ? '+' : '';
     
     simChangeVal.textContent = `${sign}${totalChangePct.toFixed(2)}%`;
     simChangeVal.style.color = totalChangePct >= 0 ? 'var(--primary)' : 'var(--danger)';
     
-    drawChart();
+    // Update live candle on TradingView chart
+    if (candlestickSeries && latestCandle) {
+      latestCandle.close = currentPrice;
+      if (currentPrice > latestCandle.high) latestCandle.high = currentPrice;
+      if (currentPrice < latestCandle.low) latestCandle.low = currentPrice;
+      candlestickSeries.update(latestCandle);
+    }
   };
 
   // Start pricing intervals
-  let tickInterval = setInterval(priceTick, 1800);
+  let tickInterval = setInterval(priceTick, 2000);
 
   // Add XP function
   const addXP = (amount, clickEvent) => {
@@ -328,8 +411,9 @@ document.addEventListener('DOMContentLoaded', () => {
     addXP(10, e);
   });
 
-  // Initial draw
-  drawChart();
+  // Initialize TradingView Interactive Chart
+  initTradingViewChart();
+  loadLiveChart('RELIANCE.NS');
 
 
   // ================= 6. HERO TABS: SIMULATOR VS STUDENT DASHBOARD =================
@@ -343,6 +427,12 @@ document.addEventListener('DOMContentLoaded', () => {
     tabBtnHub.classList.remove('active');
     simView.style.display = 'block';
     hubView.style.display = 'none';
+    if (tvChart && tvChartContainer) {
+      setTimeout(() => {
+        tvChart.applyOptions({ width: tvChartContainer.clientWidth });
+        tvChart.timeScale().fitContent();
+      }, 60);
+    }
   });
 
   tabBtnHub.addEventListener('click', () => {

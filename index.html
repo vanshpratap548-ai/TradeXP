@@ -13,6 +13,9 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- TradingView Lightweight Charts Official CDN -->
+  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 
@@ -196,23 +199,8 @@
               </div>
             </div>
 
-            <!-- Dynamic SVG Chart -->
-            <div class="sim-chart-container">
-              <svg class="sim-chart-svg" viewBox="0 0 300 130" id="sim-chart">
-                <defs>
-                  <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="rgba(16, 185, 129, 0.2)" />
-                    <stop offset="100%" stop-color="rgba(16, 185, 129, 0)" />
-                  </linearGradient>
-                </defs>
-                <!-- Filled area path -->
-                <path class="chart-area" d="M 0 130 L 0 90 L 40 100 L 80 70 L 120 85 L 160 50 L 200 65 L 240 40 L 280 45 L 280 130 Z" id="chart-fill-path"></path>
-                <!-- Stroke line -->
-                <path class="chart-line" d="M 0 90 L 40 100 L 80 70 L 120 85 L 160 50 L 200 65 L 240 40 L 280 45" id="chart-line-path"></path>
-                <!-- Moving marker dot -->
-                <circle class="sim-chart-dot" cx="280" cy="45" r="6" id="chart-price-dot"></circle>
-              </svg>
-            </div>
+            <!-- TradingView Interactive Lightweight Chart Container -->
+            <div id="tvchart" style="width: 100%; height: 250px; border-radius: 12px; overflow: hidden; margin-bottom: 1.25rem;"></div>
 
             <!-- Interactive Actions -->
             <div class="sim-actions">
