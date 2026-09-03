@@ -14,8 +14,8 @@
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
 
-  <!-- TradingView Lightweight Charts Official CDN -->
-  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+  <!-- TradingView Lightweight Charts Official CDN (v4.2.1 LTS) -->
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 
@@ -39,6 +39,23 @@
       <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
     </div>
   </div>
+
+  <script>
+    // Safeguard: Guarantees the loader hides smoothly so the app always opens
+    (function() {
+      function hideLoader() {
+        var loader = document.getElementById('app-loader');
+        if (loader && !loader.classList.contains('hide')) {
+          loader.classList.add('hide');
+          document.body.style.overflow = '';
+        }
+      }
+      setTimeout(hideLoader, 1600);
+      window.addEventListener('load', function() {
+        setTimeout(hideLoader, 800);
+      });
+    })();
+  </script>
 
   <!-- ================= DISCLAIMER MODAL (First Visit Only) ================= -->
   <div class="disclaimer-overlay" id="disclaimer-overlay" style="display:none;">

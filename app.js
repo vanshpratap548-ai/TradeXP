@@ -190,70 +190,86 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize TradingView Chart with sleek Dark Theme matching Glassmorphism UI
   const initTradingViewChart = () => {
-    if (!tvChartContainer || typeof LightweightCharts === 'undefined') {
-      console.warn('TradingView LightweightCharts library or container not found.');
-      return;
-    }
-
-    tvChart = LightweightCharts.createChart(tvChartContainer, {
-      width: tvChartContainer.clientWidth || 320,
-      height: 250,
-      layout: {
-        background: { type: 'solid', color: 'transparent' },
-        textColor: '#94a3b8',
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-        fontSize: 11,
-      },
-      grid: {
-        vertLines: { color: 'rgba(255, 255, 255, 0.05)' },
-        horzLines: { color: 'rgba(255, 255, 255, 0.05)' },
-      },
-      crosshair: {
-        vertLine: {
-          color: 'rgba(139, 92, 246, 0.4)',
-          width: 1,
-          style: LightweightCharts.LineStyle.Dashed,
-        },
-        horzLine: {
-          color: 'rgba(139, 92, 246, 0.4)',
-          width: 1,
-          style: LightweightCharts.LineStyle.Dashed,
-        },
-      },
-      rightPriceScale: {
-        borderColor: 'rgba(255, 255, 255, 0.08)',
-        scaleMargins: {
-          top: 0.15,
-          bottom: 0.15,
-        },
-      },
-      timeScale: {
-        borderColor: 'rgba(255, 255, 255, 0.08)',
-        timeVisible: true,
-        secondsVisible: false,
-      },
-      handleScroll: { mouseWheel: true, pressedMouseMove: true },
-      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
-    });
-
-    // Add Candlestick Series with TradeXP Brand Palette
-    candlestickSeries = tvChart.addCandlestickSeries({
-      upColor: '#10b981',        // Emerald Green (Buy / Profit)
-      downColor: '#ef4444',      // Red (Sell / Loss)
-      borderVisible: false,
-      wickUpColor: '#10b981',
-      wickDownColor: '#ef4444',
-    });
-
-    // Responsive Auto-Resize via ResizeObserver
-    const resizeObserver = new ResizeObserver((entries) => {
-      if (!entries || entries.length === 0 || !entries[0].contentRect) return;
-      const newWidth = entries[0].contentRect.width;
-      if (newWidth > 0 && tvChart) {
-        tvChart.applyOptions({ width: newWidth });
+    try {
+      if (!tvChartContainer || typeof LightweightCharts === 'undefined') {
+        console.warn('TradingView LightweightCharts library or container not found.');
+        return;
       }
-    });
-    resizeObserver.observe(tvChartContainer);
+
+      const lineStyle = (LightweightCharts.LineStyle && LightweightCharts.LineStyle.Dashed !== undefined)
+        ? LightweightCharts.LineStyle.Dashed
+        : 2;
+
+      tvChart = LightweightCharts.createChart(tvChartContainer, {
+        width: tvChartContainer.clientWidth || 320,
+        height: 250,
+        layout: {
+          background: { type: 'solid', color: 'transparent' },
+          textColor: '#94a3b8',
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+          fontSize: 11,
+        },
+        grid: {
+          vertLines: { color: 'rgba(255, 255, 255, 0.05)' },
+          horzLines: { color: 'rgba(255, 255, 255, 0.05)' },
+        },
+        crosshair: {
+          vertLine: {
+            color: 'rgba(139, 92, 246, 0.4)',
+            width: 1,
+            style: lineStyle,
+          },
+          horzLine: {
+            color: 'rgba(139, 92, 246, 0.4)',
+            width: 1,
+            style: lineStyle,
+          },
+        },
+        rightPriceScale: {
+          borderColor: 'rgba(255, 255, 255, 0.08)',
+          scaleMargins: {
+            top: 0.15,
+            bottom: 0.15,
+          },
+        },
+        timeScale: {
+          borderColor: 'rgba(255, 255, 255, 0.08)',
+          timeVisible: true,
+          secondsVisible: false,
+        },
+        handleScroll: { mouseWheel: true, pressedMouseMove: true },
+        handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+      });
+
+      const seriesOpts = {
+        upColor: '#10b981',        // Emerald Green (Buy / Profit)
+        downColor: '#ef4444',      // Red (Sell / Loss)
+        borderVisible: false,
+        wickUpColor: '#10b981',
+        wickDownColor: '#ef4444',
+      };
+
+      // Support both LightweightCharts v4 (addCandlestickSeries) and v5 (addSeries)
+      if (typeof tvChart.addCandlestickSeries === 'function') {
+        candlestickSeries = tvChart.addCandlestickSeries(seriesOpts);
+      } else if (typeof tvChart.addSeries === 'function' && LightweightCharts.CandlestickSeries) {
+        candlestickSeries = tvChart.addSeries(LightweightCharts.CandlestickSeries, seriesOpts);
+      }
+
+      // Responsive Auto-Resize via ResizeObserver
+      if (window.ResizeObserver) {
+        const resizeObserver = new ResizeObserver((entries) => {
+          if (!entries || entries.length === 0 || !entries[0].contentRect) return;
+          const newWidth = entries[0].contentRect.width;
+          if (newWidth > 0 && tvChart) {
+            tvChart.applyOptions({ width: newWidth });
+          }
+        });
+        resizeObserver.observe(tvChartContainer);
+      }
+    } catch (err) {
+      console.error('Error initializing TradingView chart:', err);
+    }
   };
 
   // Fetch Live Chart Data from Python FastAPI backend
