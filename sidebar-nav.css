@@ -1,0 +1,268 @@
+/* 
+================================================================
+   TRADEXP UNIFIED SLIDING SIDEBAR NAVIGATION & MODALS
+================================================================
+*/
+
+/* Hamburger Button */
+.tradexp-hamburger-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s ease;
+  z-index: 100;
+}
+
+[data-theme="light"] .tradexp-hamburger-btn {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.tradexp-hamburger-btn:hover {
+  background: rgba(105, 86, 245, 0.15);
+  border-color: #6956F5;
+  transform: translateY(-1px);
+}
+
+.tradexp-hamburger-btn span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: var(--text-main, #FFFFFF);
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+/* Sidebar Backdrop */
+.tradexp-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 18, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  z-index: 1999;
+}
+
+.tradexp-sidebar-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Sliding Drawer */
+.tradexp-sidebar-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 310px;
+  max-width: 85vw;
+  height: 100vh;
+  background: #111C44;
+  background-image: 
+    radial-gradient(circle at 10% 10%, rgba(105, 86, 245, 0.18) 0%, transparent 60%),
+    radial-gradient(circle at 90% 90%, rgba(18, 191, 165, 0.12) 0%, transparent 60%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  transform: translateX(-100%);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 10px 0 40px rgba(0, 0, 0, 0.5);
+  overflow-y: auto;
+}
+
+[data-theme="light"] .tradexp-sidebar-drawer {
+  background: #FFFFFF;
+  border-right-color: rgba(15, 23, 42, 0.1);
+}
+
+.tradexp-sidebar-drawer.open {
+  transform: translateX(0);
+}
+
+/* Sidebar Header */
+.tradexp-drawer-header {
+  padding: 22px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tradexp-drawer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-main, #FFFFFF);
+  text-decoration: none;
+}
+.tradexp-drawer-logo svg {
+  width: 28px;
+  height: 28px;
+}
+
+.tradexp-drawer-close {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted, #94A3B8);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tradexp-drawer-close:hover {
+  background: rgba(255, 107, 135, 0.15);
+  color: #FF6B87;
+  border-color: rgba(255, 107, 135, 0.3);
+}
+
+/* User Card Snippet */
+.tradexp-drawer-user {
+  margin: 16px 16px 8px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+[data-theme="light"] .tradexp-drawer-user {
+  background: rgba(15, 23, 42, 0.02);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.tradexp-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6956F5, #12BFA5);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.tradexp-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tradexp-user-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main, #FFFFFF);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tradexp-user-role {
+  font-size: 0.72rem;
+  color: #12BFA5;
+  font-weight: 600;
+  display: block;
+}
+
+/* Nav Menu List */
+.tradexp-drawer-menu {
+  list-style: none;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.tradexp-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--text-muted, #94A3B8);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.tradexp-menu-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main, #FFFFFF);
+  transform: translateX(3px);
+}
+
+[data-theme="light"] .tradexp-menu-link:hover {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.tradexp-menu-link.active {
+  background: linear-gradient(135deg, rgba(105, 86, 245, 0.16), rgba(76, 141, 234, 0.12));
+  border: 1px solid rgba(105, 86, 245, 0.3);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+[data-theme="light"] .tradexp-menu-link.active {
+  color: #6956F5;
+  border-color: rgba(105, 86, 245, 0.25);
+}
+
+.tradexp-menu-icon {
+  font-size: 1.15rem;
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.tradexp-menu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 10px 0;
+}
+
+/* Logout Item */
+.tradexp-menu-link.logout-link {
+  color: #FF6B87;
+  cursor: pointer;
+}
+.tradexp-menu-link.logout-link:hover {
+  background: rgba(255, 107, 135, 0.12);
+  color: #FF6B87;
+}
+
+/* Drawer Footer */
+.tradexp-drawer-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-muted, #94A3B8);
+}

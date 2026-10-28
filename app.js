@@ -14,13 +14,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedTheme = localStorage.getItem('theme') || 'dark';
   document.documentElement.setAttribute('data-theme', savedTheme);
 
-  themeToggle.addEventListener('click', () => {
-    const currentTheme = document.documentElement.getAttribute('data-theme');
-    const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
-    
-    document.documentElement.setAttribute('data-theme', targetTheme);
-    localStorage.setItem('theme', targetTheme);
-  });
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
+      
+      document.documentElement.setAttribute('data-theme', targetTheme);
+      localStorage.setItem('theme', targetTheme);
+    });
+  }
 
 
   // ================= 2. NAVBAR SCROLL EFFECT & MOBILE MENU =================
@@ -56,18 +58,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Mobile menu toggle
-  hamburgerToggle.addEventListener('click', () => {
-    hamburgerToggle.classList.toggle('active');
-    navMenu.classList.toggle('mobile-open');
-  });
-
-  // Close mobile menu when links are clicked
-  navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      hamburgerToggle.classList.remove('active');
-      navMenu.classList.remove('mobile-open');
+  if (hamburgerToggle && navMenu) {
+    hamburgerToggle.addEventListener('click', () => {
+      hamburgerToggle.classList.toggle('active');
+      navMenu.classList.toggle('mobile-open');
     });
-  });
+
+    // Close mobile menu when links are clicked
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        hamburgerToggle.classList.remove('active');
+        navMenu.classList.remove('mobile-open');
+      });
+    });
+  }
 
 
   // ================= 3. SCROLL REVEAL (INTERSECTION OBSERVER) =================
@@ -360,17 +364,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // Update text and progress bar
-    xpVal.textContent = xp;
-    xpProgressBar.style.width = `${(xp / xpNeeded) * 100}%`;
+    if (xpVal) xpVal.textContent = xp;
+    if (xpProgressBar) xpProgressBar.style.width = `${(xp / xpNeeded) * 100}%`;
 
     // Create floating XP element at action point
-    createXpPopup(amount, clickEvent);
+    if (simCard) createXpPopup(amount, clickEvent);
 
     // Bump streak animation
     bumpStreak();
 
     // If Student Dashboard is currently visible, sync it instantly
-    if (document.getElementById('hub-view').style.display === 'block') {
+    const hubViewEl = document.getElementById('hub-view');
+    if (hubViewEl && hubViewEl.style.display === 'block') {
       syncHubData();
     }
   };
@@ -381,6 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
     popup.textContent = `+${amount} XP`;
     
     // Calculate relative click inside simulator card
+    if (!simCard) return;
     const rect = simCard.getBoundingClientRect();
     let x, y;
     
@@ -403,65 +409,73 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const bumpStreak = () => {
-    streakVal.textContent = streak;
-    streakBadge.classList.add('streak-bump');
-    setTimeout(() => {
-      streakBadge.classList.remove('streak-bump');
-    }, 300);
+    if (streakVal) streakVal.textContent = streak;
+    if (streakBadge) {
+      streakBadge.classList.add('streak-bump');
+      setTimeout(() => {
+        streakBadge.classList.remove('streak-bump');
+      }, 300);
+    }
   };
 
   // Simulation transactions
-  btnBuy.addEventListener('click', (e) => {
-    if (wallet >= currentPrice) {
-      wallet = parseFloat((wallet - currentPrice).toFixed(2));
-      walletVal.textContent = `₹${wallet.toLocaleString('en-IN')}`;
+  if (btnBuy) {
+    btnBuy.addEventListener('click', (e) => {
+      if (wallet >= currentPrice) {
+        wallet = parseFloat((wallet - currentPrice).toFixed(2));
+        if (walletVal) walletVal.textContent = `₹${wallet.toLocaleString('en-IN')}`;
+        
+        streak += 1;
+        simulatorTradesCount++;
+        addXP(10, e);
+      }
+    });
+  }
+
+  if (btnSell) {
+    btnSell.addEventListener('click', (e) => {
+      wallet = parseFloat((wallet + currentPrice).toFixed(2));
+      if (walletVal) walletVal.textContent = `₹${wallet.toLocaleString('en-IN')}`;
       
       streak += 1;
       simulatorTradesCount++;
       addXP(10, e);
-    }
-  });
-
-  btnSell.addEventListener('click', (e) => {
-    wallet = parseFloat((wallet + currentPrice).toFixed(2));
-    walletVal.textContent = `₹${wallet.toLocaleString('en-IN')}`;
-    
-    streak += 1;
-    simulatorTradesCount++;
-    addXP(10, e);
-  });
+    });
+  }
 
   // Initialize TradingView Interactive Chart
   initTradingViewChart();
   loadLiveChart('RELIANCE.NS');
 
 
-  // ================= 6. HERO TABS: SIMULATOR VS STUDENT DASHBOARD =================
+  // ================= 6. HERO TABS: SIMULATOR VS STUDENT DASHBOARD (if present) =================
   const tabBtnSim = document.getElementById('tab-btn-sim');
   const tabBtnHub = document.getElementById('tab-btn-hub');
   const simView = document.getElementById('sim-view');
   const hubView = document.getElementById('hub-view');
 
-  tabBtnSim.addEventListener('click', () => {
-    tabBtnSim.classList.add('active');
-    tabBtnHub.classList.remove('active');
-    simView.style.display = 'block';
-    hubView.style.display = 'none';
-    if (tvChart && tvChartContainer) {
-      setTimeout(() => {
-        tvChart.applyOptions({ width: tvChartContainer.clientWidth });
-        tvChart.timeScale().fitContent();
-      }, 60);
-    }
-  });
+  if (tabBtnSim && tabBtnHub && simView && hubView) {
+    tabBtnSim.addEventListener('click', () => {
+      tabBtnSim.classList.add('active');
+      tabBtnHub.classList.remove('active');
+      simView.style.display = 'block';
+      hubView.style.display = 'none';
+      if (tvChart && tvChartContainer) {
+        setTimeout(() => {
+          tvChart.applyOptions({ width: tvChartContainer.clientWidth });
+          tvChart.timeScale().fitContent();
+        }, 60);
+      }
+    });
 
-  tabBtnHub.addEventListener('click', () => {
-    tabBtnHub.classList.add('active');
-    tabBtnSim.classList.remove('active');
-    hubView.style.display = 'block';
-    simView.style.display = 'none';
-    syncHubData();
-  });
+    tabBtnHub.addEventListener('click', () => {
+      tabBtnHub.classList.add('active');
+      tabBtnSim.classList.remove('active');
+      hubView.style.display = 'block';
+      simView.style.display = 'none';
+      syncHubData();
+    });
+  }
 
   // Sync Simulator variables with Dashboard Widgets
   const syncHubData = () => {
@@ -624,22 +638,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let billingCycleYearly = false;
 
-  billingToggle.addEventListener('click', () => {
-    billingCycleYearly = !billingCycleYearly;
-    billingToggle.classList.toggle('toggle-active');
+  if (billingToggle) {
+    billingToggle.addEventListener('click', () => {
+      billingCycleYearly = !billingCycleYearly;
+      billingToggle.classList.toggle('toggle-active');
 
-    if (billingCycleYearly) {
-      labelMonthly.classList.remove('active');
-      labelYearly.classList.add('active');
-      proPriceVal.textContent = '15';
-      proPricePeriod.textContent = '/ month, billed yearly';
-    } else {
-      labelMonthly.classList.add('active');
-      labelYearly.classList.remove('active');
-      proPriceVal.textContent = '19';
-      proPricePeriod.textContent = '/ month';
-    }
-  });
+      if (billingCycleYearly) {
+        if (labelMonthly) labelMonthly.classList.remove('active');
+        if (labelYearly) labelYearly.classList.add('active');
+        if (proPriceVal) proPriceVal.textContent = '15';
+        if (proPricePeriod) proPricePeriod.textContent = '/ month, billed yearly';
+      } else {
+        if (labelMonthly) labelMonthly.classList.add('active');
+        if (labelYearly) labelYearly.classList.remove('active');
+        if (proPriceVal) proPriceVal.textContent = '19';
+        if (proPricePeriod) proPricePeriod.textContent = '/ month';
+      }
+    });
+  }
 
 
   // ================= 9. FAQ ACCORDION =================
