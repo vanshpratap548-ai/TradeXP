@@ -165,18 +165,18 @@
         <div class="hero-glow-2"></div>
         
         <!-- Clean Glassmorphic Visualization Card -->
-        <div class="sim-card glass-panel" id="trading-simulator" style="box-shadow: 0 20px 50px rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.14);">
-          <div class="sim-header" style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px;">
-            <div class="sim-title" style="display: flex; align-items: center; gap: 8px;">
-              <span class="sim-badge" style="background: rgba(18, 191, 165, 0.15); color: #12BFA5; border: 1px solid rgba(18, 191, 165, 0.3);">RELIANCE &bull; NSE</span>
-              <span style="font-size: 0.72rem; color: #12BFA5; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
-                <span style="width: 6px; height: 6px; border-radius: 50%; background: #12BFA5; display: inline-block;"></span>
+        <div class="sim-card" id="trading-simulator">
+          <div class="sim-header">
+            <div class="sim-title">
+              <span class="sim-badge">RELIANCE &bull; NSE</span>
+              <span class="sim-live-indicator">
+                <span class="live-pulse-dot"></span>
                 Live Market Ticker
               </span>
             </div>
             <div class="sim-wallet">
-              <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">SANDBOX CAPITAL:</span>
-              <strong id="wallet-val" style="color: #FFC24A;">₹10,00,000</strong>
+              <span class="wallet-label">SANDBOX CAPITAL:</span>
+              <strong id="wallet-val" class="wallet-amount">₹10,00,000</strong>
             </div>
           </div>
           
@@ -184,26 +184,26 @@
             <div class="sim-stat-label">Spot Price</div>
             <div class="sim-ticker-info">
               <span class="sim-price" id="sim-price-val">₹2,740.00</span>
-              <span class="sim-change" id="sim-change-val" style="color: #12BFA5; font-weight: 700;">+1.20% ▲</span>
+              <span class="sim-change" id="sim-change-val">+1.20% ▲</span>
             </div>
           </div>
 
           <!-- TradingView Interactive Lightweight Chart Container -->
-          <div id="tvchart" style="width: 100%; height: 260px; border-radius: 12px; overflow: hidden; margin-bottom: 1.25rem;"></div>
+          <div id="tvchart" class="tv-chart-box"></div>
 
           <!-- Interactive Actions -->
-          <div class="sim-actions" style="margin-bottom: 12px;">
-            <button class="btn-buy" id="btn-sim-buy" style="border-radius: 10px;">
+          <div class="sim-actions">
+            <button class="btn-buy" id="btn-sim-buy">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               BUY (Practice)
             </button>
-            <button class="btn-sell" id="btn-sim-sell" style="border-radius: 10px;">
+            <button class="btn-sell" id="btn-sim-sell">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               SELL (Practice)
             </button>
           </div>
 
-          <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center;">
+          <div class="sim-disclaimer">
             🛡️ Zero-Risk Educational Simulation &bull; Real-Time Indian Market Data
           </div>
         </div>
@@ -214,24 +214,24 @@
   </section>
 
   <!-- ================= BRIEF PLATFORM INTRODUCTION ================= -->
-  <section class="platform-overview-section" id="overview" style="padding: 70px 0; border-top: 1px solid rgba(255,255,255,0.06);">
+  <section class="platform-overview-section" id="overview">
     <div class="container text-center">
       <div class="section-tag-pill">About TradeXP</div>
-      <h2 style="font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; margin-bottom: 14px;">
+      <h2 class="section-heading-lg">
         Fintech Education Built for Beginners
       </h2>
-      <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 720px; margin: 0 auto 36px; line-height: 1.6;">
+      <p class="section-desc-lg">
         TradeXP transforms intimidating stock market jargon into an engaging, visual, and zero-risk experience designed specifically for Indian college students and first-time investors.
       </p>
 
-      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 16px;">
-        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 12px 20px; border-radius: 50px; font-size: 0.88rem; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px;">
+      <div class="overview-pills-row">
+        <div class="overview-feature-pill">
           <span>💡</span> Plain English &amp; Intuitive Analogies
         </div>
-        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 12px 20px; border-radius: 50px; font-size: 0.88rem; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px;">
+        <div class="overview-feature-pill">
           <span>📊</span> Professional Financial Visualization
         </div>
-        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 12px 20px; border-radius: 50px; font-size: 0.88rem; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px;">
+        <div class="overview-feature-pill">
           <span>🛡️</span> 100% Risk-Free Virtual Capital
         </div>
       </div>
@@ -239,13 +239,13 @@
   </section>
 
   <!-- ================= THREE SIMPLE STEPS (LEARN, EXPLORE, PRACTICE) ================= -->
-  <section class="minimal-steps-section" id="how-works" style="background: rgba(17, 28, 68, 0.4); border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06);">
+  <section class="minimal-steps-section" id="how-works">
     <div class="container text-center">
       <div class="section-tag-pill">Simple 3-Step Journey</div>
-      <h2 style="font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; margin-bottom: 12px;">
+      <h2 class="section-heading-lg">
         How TradeXP Works
       </h2>
-      <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 600px; margin: 0 auto;">
+      <p class="section-desc-lg">
         From zero knowledge to confident execution in three simple steps.
       </p>
 
@@ -286,21 +286,21 @@
   </section>
 
   <!-- ================= FINAL CALL TO ACTION ================= -->
-  <section class="cta" id="cta" style="padding: 90px 0; text-align: center;">
+  <section class="cta" id="cta">
     <div class="container">
-      <div class="cta-card glass-panel" style="max-width: 800px; margin: 0 auto; padding: 50px 32px; border-radius: 24px; border-color: rgba(105, 86, 245, 0.3); background: linear-gradient(135deg, rgba(105, 86, 245, 0.12), rgba(18, 191, 165, 0.08));">
-        <h2 style="font-family: 'Outfit', sans-serif; font-size: 2.3rem; font-weight: 800; color: #FFFFFF; margin-bottom: 14px;">
+      <div class="cta-card">
+        <h2 class="cta-title">
           Your Trading Journey Starts Today
         </h2>
-        <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 540px; margin: 0 auto 32px; line-height: 1.6;">
+        <p class="cta-subtitle">
           Join thousands of Indian students and beginners mastering the stock market with TradeXP.
         </p>
-        <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 16px;">
-          <a href="signup.html" class="btn btn-primary" style="padding: 16px 36px; font-size: 1.05rem;">
+        <div class="cta-actions">
+          <a href="signup.html" class="btn btn-primary btn-cta-main">
             <span>Get Started Free</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
-          <a href="login.html" class="btn btn-secondary" style="padding: 16px 28px;">
+          <a href="login.html" class="btn btn-secondary btn-cta-sub">
             <span>Sign In to Account</span>
           </a>
         </div>
@@ -309,21 +309,21 @@
   </section>
 
   <!-- ================= CLEAN FOOTER ================= -->
-  <footer class="footer" style="padding: 40px 0 30px; border-top: 1px solid rgba(255,255,255,0.08);">
+  <footer class="footer">
     <div class="container text-center">
-      <div style="display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 20px;">
-        <a href="#home" style="color: var(--text-muted); text-decoration: none; font-size: 0.88rem;">Home</a>
-        <a href="dashboard.html" style="color: var(--text-muted); text-decoration: none; font-size: 0.88rem;">Academy Courses</a>
-        <a href="research.html" style="color: var(--text-muted); text-decoration: none; font-size: 0.88rem;">Research Terminal</a>
-        <a href="paper-trading.html" style="color: var(--text-muted); text-decoration: none; font-size: 0.88rem;">Paper Trading</a>
-        <a href="ai.html" style="color: var(--text-muted); text-decoration: none; font-size: 0.88rem;">AI Mentor</a>
-        <a href="login.html" style="color: var(--text-muted); text-decoration: none; font-size: 0.88rem;">Login</a>
-        <a href="signup.html" style="color: var(--text-muted); text-decoration: none; font-size: 0.88rem;">Sign Up</a>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="dashboard.html">Academy Courses</a>
+        <a href="research.html">Research Terminal</a>
+        <a href="paper-trading.html">Paper Trading</a>
+        <a href="ai.html">AI Mentor</a>
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
       </div>
-      <p style="color: var(--text-muted); font-size: 0.8rem; line-height: 1.6; max-width: 680px; margin: 0 auto 16px;">
+      <p class="footer-disclaimer">
         TradeXP is an educational platform and market simulation environment. No real capital is ever traded or at risk. Content provided is strictly for financial literacy purposes and does not constitute investment advice.
       </p>
-      <p style="color: rgba(255,255,255,0.3); font-size: 0.75rem;">
+      <p class="footer-copyright">
         &copy; 2026 TradeXP &bull; All Rights Reserved.
       </p>
     </div>

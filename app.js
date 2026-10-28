@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ================= 1. THEME SWITCHER (DARK MODE DEFAULT) =================
   const themeToggle = document.getElementById('theme-toggle');
+  let updateChartTheme = null;
   
   // Fetch initial theme preference
   const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -21,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
       
       document.documentElement.setAttribute('data-theme', targetTheme);
       localStorage.setItem('theme', targetTheme);
+      if (typeof updateChartTheme === 'function') {
+        updateChartTheme(targetTheme);
+      }
     });
   }
 
@@ -204,40 +208,74 @@ document.addEventListener('DOMContentLoaded', () => {
         ? LightweightCharts.LineStyle.Dashed
         : 2;
 
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+      updateChartTheme = (theme) => {
+        if (!tvChart) return;
+        const isL = theme === 'light';
+        tvChart.applyOptions({
+          layout: {
+            textColor: isL ? '#475569' : '#94a3b8',
+          },
+          grid: {
+            vertLines: { color: isL ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)' },
+            horzLines: { color: isL ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)' },
+          },
+          rightPriceScale: {
+            borderColor: isL ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)',
+          },
+          timeScale: {
+            borderColor: isL ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)',
+          },
+          crosshair: {
+            vertLine: {
+              color: isL ? 'rgba(105, 86, 245, 0.35)' : 'rgba(139, 92, 246, 0.4)',
+              width: 1,
+              style: lineStyle,
+            },
+            horzLine: {
+              color: isL ? 'rgba(105, 86, 245, 0.35)' : 'rgba(139, 92, 246, 0.4)',
+              width: 1,
+              style: lineStyle,
+            },
+          },
+        });
+      };
+
       tvChart = LightweightCharts.createChart(tvChartContainer, {
         width: tvChartContainer.clientWidth || 320,
         height: 250,
         layout: {
           background: { type: 'solid', color: 'transparent' },
-          textColor: '#94a3b8',
+          textColor: isLight ? '#475569' : '#94a3b8',
           fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
           fontSize: 11,
         },
         grid: {
-          vertLines: { color: 'rgba(255, 255, 255, 0.05)' },
-          horzLines: { color: 'rgba(255, 255, 255, 0.05)' },
+          vertLines: { color: isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)' },
+          horzLines: { color: isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)' },
         },
         crosshair: {
           vertLine: {
-            color: 'rgba(139, 92, 246, 0.4)',
+            color: isLight ? 'rgba(105, 86, 245, 0.35)' : 'rgba(139, 92, 246, 0.4)',
             width: 1,
             style: lineStyle,
           },
           horzLine: {
-            color: 'rgba(139, 92, 246, 0.4)',
+            color: isLight ? 'rgba(105, 86, 245, 0.35)' : 'rgba(139, 92, 246, 0.4)',
             width: 1,
             style: lineStyle,
           },
         },
         rightPriceScale: {
-          borderColor: 'rgba(255, 255, 255, 0.08)',
+          borderColor: isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)',
           scaleMargins: {
             top: 0.15,
             bottom: 0.15,
           },
         },
         timeScale: {
-          borderColor: 'rgba(255, 255, 255, 0.08)',
+          borderColor: isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)',
           timeVisible: true,
           secondsVisible: false,
         },
