@@ -144,6 +144,22 @@
                 <span class="pill-value">Level 1: Rookie Trader</span>
               </div>
               <div class="welcome-stat-pill">
+                <span class="pill-label">Total XP</span>
+                <span class="pill-value" id="welcome-total-xp" style="color: var(--accent);">350 XP</span>
+              </div>
+              <div class="welcome-stat-pill">
+                <span class="pill-label">Completed Lessons</span>
+                <span class="pill-value" id="welcome-completed-lessons">3 / 24</span>
+              </div>
+              <div class="welcome-stat-pill">
+                <span class="pill-label">Curriculum Progress</span>
+                <span class="pill-value" id="welcome-course-percent" style="color: var(--primary);">12%</span>
+              </div>
+              <div class="welcome-stat-pill">
+                <span class="pill-label">Assessment Accuracy</span>
+                <span class="pill-value" style="color: #12BFA5;">88%</span>
+              </div>
+              <div class="welcome-stat-pill">
                 <span class="pill-label">Rank Status</span>
                 <span class="pill-value rank-highlight" id="vansh-rank-pill">#15</span>
               </div>
@@ -508,6 +524,154 @@
             <div class="modal-body-content" id="modal-model-body"></div>
           </div>
         </div>
+
+        <!-- ================= TRADEXP SKILL LAB ================= -->
+        <section id="tradexp-skill-lab" class="skill-lab-section glass-panel" style="margin-bottom: 28px;">
+          <div class="skill-lab-header">
+            <div>
+              <div class="arena-badge-pill" style="margin-bottom: 6px;">
+                <span class="arena-pulse-dot" style="background: var(--primary);"></span>
+                <span>Evaluation Matrix</span>
+              </div>
+              <h2 class="section-title-compact" style="font-size: 1.35rem; display: flex; align-items: center; gap: 8px;">
+                🔬 TradeXP <span class="text-gradient-primary">Skill Lab</span>
+              </h2>
+              <p class="skill-lab-subtitle" style="color: var(--text-muted); font-size: 0.86rem; margin-top: 4px;">
+                Real-time evaluation of your financial literacy, chart analysis, company research, and risk execution discipline.
+              </p>
+            </div>
+            <div class="skill-lab-overall-badge">
+              <span class="overall-score-num" id="overall-skill-score">81%</span>
+              <span class="overall-score-lbl">Composite Mastery</span>
+            </div>
+          </div>
+
+          <div class="skill-cards-grid">
+            <!-- 1. Market Fundamentals -->
+            <div class="skill-eval-card" data-skill="fundamentals">
+              <div class="skill-card-top">
+                <div class="skill-icon-avatar" style="background: rgba(105, 86, 245, 0.15); color: #6956F5;">🏛️</div>
+                <div class="skill-info">
+                  <div class="skill-title-row">
+                    <h4 class="skill-name">Market Fundamentals</h4>
+                    <span class="skill-mastery-tag mastery-advanced">Advanced</span>
+                  </div>
+                  <span class="skill-track-name">Exchanges &bull; Order Books &bull; Equities</span>
+                </div>
+              </div>
+              <div class="skill-meter-block">
+                <div class="skill-meter-label-row">
+                  <span>Proficiency Score</span>
+                  <span class="skill-percentage-val" id="skill-val-fundamentals" style="color: #6956F5;">88%</span>
+                </div>
+                <div class="skill-progress-track">
+                  <div class="skill-progress-fill fill-purple" id="skill-fill-fundamentals" style="width: 88%;"></div>
+                </div>
+              </div>
+              <div class="skill-tags-row">
+                <span class="skill-subtag">IPO Cycles</span>
+                <span class="skill-subtag">NSE/BSE</span>
+                <span class="skill-subtag">Bid-Ask Spread</span>
+              </div>
+              <div class="skill-card-footer">
+                <a href="lesson.html?course=fundamentals&lesson=1" class="skill-practice-link">Practice Fundamentals ➔</a>
+              </div>
+            </div>
+
+            <!-- 2. Technical Analysis -->
+            <div class="skill-eval-card" data-skill="technical">
+              <div class="skill-card-top">
+                <div class="skill-icon-avatar" style="background: rgba(18, 191, 165, 0.15); color: #12BFA5;">📊</div>
+                <div class="skill-info">
+                  <div class="skill-title-row">
+                    <h4 class="skill-name">Technical Analysis</h4>
+                    <span class="skill-mastery-tag mastery-proficient">Proficient</span>
+                  </div>
+                  <span class="skill-track-name">Candlesticks &bull; Trends &bull; Indicators</span>
+                </div>
+              </div>
+              <div class="skill-meter-block">
+                <div class="skill-meter-label-row">
+                  <span>Proficiency Score</span>
+                  <span class="skill-percentage-val" id="skill-val-technical" style="color: #12BFA5;">74%</span>
+                </div>
+                <div class="skill-progress-track">
+                  <div class="skill-progress-fill fill-emerald" id="skill-fill-technical" style="width: 74%;"></div>
+                </div>
+              </div>
+              <div class="skill-tags-row">
+                <span class="skill-subtag">Support/Resistance</span>
+                <span class="skill-subtag">Hammer/Doji</span>
+                <span class="skill-subtag">20 EMA</span>
+              </div>
+              <div class="skill-card-footer">
+                <a href="lesson.html?course=technical-analysis&lesson=1" class="skill-practice-link">Practice Technicals ➔</a>
+              </div>
+            </div>
+
+            <!-- 3. Company Research -->
+            <div class="skill-eval-card" data-skill="research">
+              <div class="skill-card-top">
+                <div class="skill-icon-avatar" style="background: rgba(255, 194, 74, 0.15); color: #FFC24A;">🔍</div>
+                <div class="skill-info">
+                  <div class="skill-title-row">
+                    <h4 class="skill-name">Company Research</h4>
+                    <span class="skill-mastery-tag mastery-advanced">Advanced</span>
+                  </div>
+                  <span class="skill-track-name">Financial Ratios &bull; Moats &bull; Cash Flow</span>
+                </div>
+              </div>
+              <div class="skill-meter-block">
+                <div class="skill-meter-label-row">
+                  <span>Proficiency Score</span>
+                  <span class="skill-percentage-val" id="skill-val-research" style="color: #FFC24A;">82%</span>
+                </div>
+                <div class="skill-progress-track">
+                  <div class="skill-progress-fill fill-gold" id="skill-fill-research" style="width: 82%;"></div>
+                </div>
+              </div>
+              <div class="skill-tags-row">
+                <span class="skill-subtag">P/E &amp; P/B</span>
+                <span class="skill-subtag">Debt-to-Equity</span>
+                <span class="skill-subtag">ROE Efficiency</span>
+              </div>
+              <div class="skill-card-footer">
+                <a href="research.html" class="skill-practice-link">Explore Terminal ➔</a>
+              </div>
+            </div>
+
+            <!-- 4. Risk Management -->
+            <div class="skill-eval-card" data-skill="risk">
+              <div class="skill-card-top">
+                <div class="skill-icon-avatar" style="background: rgba(255, 107, 135, 0.15); color: #FF6B87;">🛡️</div>
+                <div class="skill-info">
+                  <div class="skill-title-row">
+                    <h4 class="skill-name">Risk Management</h4>
+                    <span class="skill-mastery-tag mastery-developing">Developing</span>
+                  </div>
+                  <span class="skill-track-name">Capital Sizing &bull; Stop Loss &bull; Psychology</span>
+                </div>
+              </div>
+              <div class="skill-meter-block">
+                <div class="skill-meter-label-row">
+                  <span>Proficiency Score</span>
+                  <span class="skill-percentage-val" id="skill-val-risk" style="color: #FF6B87;">70%</span>
+                </div>
+                <div class="skill-progress-track">
+                  <div class="skill-progress-fill fill-coral" id="skill-fill-risk" style="width: 70%;"></div>
+                </div>
+              </div>
+              <div class="skill-tags-row">
+                <span class="skill-subtag">2% Risk Rule</span>
+                <span class="skill-subtag">1:2 R:R Ratio</span>
+                <span class="skill-subtag">Drawdown Cap</span>
+              </div>
+              <div class="skill-card-footer">
+                <a href="lesson.html?course=risk-management&lesson=1" class="skill-practice-link">Practice Risk Control ➔</a>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <!-- 7. Achievement Badges -->
         <div class="achievements-section glass-panel">

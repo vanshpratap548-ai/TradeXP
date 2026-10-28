@@ -1797,6 +1797,11 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="revision-chip">📈 Candlestick Reversals at Support</span>
               <span class="revision-chip">📊 Balance Sheet Debt &amp; ROE Efficiency</span>
             </div>
+            <div style="margin-top: 12px; text-align: left;">
+              <a href="ai.html?topic=assessment_mistake" class="btn-ask-mentor-card" style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; color: #6956F5; text-decoration: none; padding: 8px 14px; background: rgba(105, 86, 245, 0.12); border: 1px solid rgba(105, 86, 245, 0.3); border-radius: 8px; transition: all 0.2s ease;">
+                🤖 Ask AI Mentor to Explain These Concepts
+              </a>
+            </div>
           </div>
         ` : ''}
 

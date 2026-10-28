@@ -85,6 +85,13 @@ document.addEventListener('DOMContentLoaded', () => {
       { text: "How do I set a stop loss? 🛑", q: "How do I set a stop loss?" },
       { text: "What is risk-to-reward ratio? ⚖️", q: "What is risk-to-reward ratio and how do I calculate it?" },
       { text: "How to handle FOMO in trading? 🧠", q: "How do I control my emotions and handle FOMO in trading?" }
+    ],
+    remediation: [
+      { text: "Why did I fail 2% Risk Rule? 🛡️", q: "Why did I fail the 2% Risk Rule question in the assessment? Please explain position sizing." },
+      { text: "Why high P/E is not always bad? 📊", q: "Why does a high P/E ratio not always mean a company is a bad investment?" },
+      { text: "How to spot Bullish Hammer? 🕯️", q: "How do I identify a Bullish Hammer candlestick versus a Shooting Star?" },
+      { text: "Operating Margin vs Net Margin 💰", q: "What is the difference between Operating Profit Margin and Net Profit Margin?" },
+      { text: "What lesson should I study next? 🎓", q: "Based on my learning, what lesson or course should I study next on TradeXP?" }
     ]
   };
 
@@ -310,6 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const getCategoryFriendlyName = (cat) => {
     const mapping = {
       general: "General Market Help",
+      remediation: "Assessment & Quiz Remediation",
       technical: "Technical Analysis",
       options: "Options Trading",
       futures: "Futures Trading",
@@ -477,6 +485,33 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================= 9. AI RESPONSE ALIGNMENT ENGINE =================
   const getMentorResponse = (query, cat) => {
     const q = query.toLowerCase();
+
+    // 0. ASSESSMENT & QUIZ REMEDIATION RESPONSES
+    if (cat === 'remediation' || q.includes('2%') || (q.includes('risk') && q.includes('fail')) || q.includes('position size') || q.includes('high p/e') || (q.includes('p/e') && q.includes('bad')) || q.includes('hammer') || (q.includes('candlestick') && q.includes('spot')) || q.includes('operating margin') || (q.includes('margin') && q.includes('net')) || q.includes('next lesson') || q.includes('what should i study')) {
+      
+      if (q.includes('2%') || (q.includes('risk') && q.includes('fail')) || q.includes('position size')) {
+        if (currentComplexity === 'child') {
+          return `🛡️ **The 2% Rule in Simple Words**\n\nIf you have 100 candies, you never bet more than 2 candies on one game! That way, even if you lose the game, you still have 98 candies left. The common mistake is confusing how much money you spend vs how much you can lose if your stop-loss hits!`;
+        }
+        return `🛡️ **Assessment Remediation: The 2% Capital Risk Rule**\n\nA very common trap in trading assessments is confusing **Capital Allocation (Position Size)** with **Maximum Capital at Risk**:\n\n* **The 2% Rule:** You must never risk more than 2% of your total account equity on any single trade.\n* **The Formula:** \n  \`Risk Amount = Total Capital × 0.02\`\n  \`Shares to Buy = Risk Amount / (Entry Price - Stop Loss Price)\`\n\n* **Concrete Example:**\n  Suppose your account has **₹1,00,000**. Your 2% risk limit is **₹2,000**.\n  If you buy Reliance at ₹2,500 with a Stop Loss at ₹2,450 (Risk per share = ₹50):\n  \`Quantity = ₹2,000 / ₹50 = 40 shares\`.\n  Your total trade value is ₹1,00,000 (40 × ₹2,500), but your **downside risk is exactly ₹2,000 (2%)**!\n\n*(TradeXP Educational Guidance &bull; Strictly for financial literacy; not personalized investment advice.)*`;
+      }
+
+      if (q.includes('high p/e') || (q.includes('p/e') && (q.includes('bad') || q.includes('always') || q.includes('investment')))) {
+        return `📊 **Assessment Remediation: Why High P/E Isn't Always Bad**\n\nThe Price-to-Earnings (P/E) ratio measures how much market participants are paying for each ₹1 of net profit:\n\n* **Growth Premium:** High-growth leaders (like Trent, Titan, or specialized tech firms) often trade at 60x–90x P/E because their profits are expanding at 25–40% annually. The market is pricing in future explosive earnings.\n* **Cyclical Value Traps:** Stagnant companies or commodities (steel, oil) may trade at low 6x P/E at the top of the economic cycle when earnings peak, only to collapse later.\n* **Best Practice:** Never look at P/E alone. Always compare against:\n  1. **5-Year Historical Average P/E**\n  2. **Sector Peer Median**\n  3. **PEG Ratio** (P/E divided by Earnings Growth Rate). A PEG under 1.0 often indicates fair value despite high P/E.\n\n*(TradeXP Educational Guidance &bull; Strictly for financial literacy; not personalized investment advice.)*`;
+      }
+
+      if (q.includes('hammer') || (q.includes('candlestick') && (q.includes('spot') || q.includes('identify')))) {
+        return `🕯️ **Assessment Remediation: Bullish Hammer vs Shooting Star**\n\nRecognizing reversal wicks at key chart pivot levels is a core technical skill:\n\n* **Bullish Hammer (Demand Surge):**\n  - **Location:** Occurs at the bottom of a downtrend or key **Support Floor**.\n  - **Anatomy:** Small real body at the upper end with a **lower shadow at least 2x the body height**.\n  - **Psychology:** Bears aggressively pushed prices to new lows, but buyers absorbed all supply and drove price back up before market close. Bullish reversal signal!\n\n* **Bearish Shooting Star (Supply Surge):**\n  - **Location:** Occurs at the top of an uptrend or key **Resistance Ceiling**.\n  - **Anatomy:** Small body at the bottom with a **long upper wick**.\n  - **Psychology:** Buyers tried to break out, but aggressive institutional sellers rejected higher prices.\n\n*(TradeXP Educational Guidance &bull; Strictly for financial literacy; not personalized investment advice.)*`;
+      }
+
+      if (q.includes('operating margin') || (q.includes('margin') && q.includes('net'))) {
+        return `💰 **Assessment Remediation: Operating Margin vs Net Profit Margin**\n\nUnderstanding where profit leaks between revenue and net earnings is key to balance sheet analysis:\n\n* **Operating Profit Margin (OPM):**\n  - \`OPM = (Operating Profit / Total Revenue) × 100\`\n  - Measures core business operational efficiency before paying interest on loans and government taxes.\n\n* **Net Profit Margin (PAT Margin):**\n  - \`Net Margin = (Profit After Tax / Total Revenue) × 100\`\n  - The actual 'bottom line' cash left over for equity shareholders.\n\n* **Key Takeaway:** If a company has a 28% Operating Margin but only a 3% Net Margin, it means heavy debt interest or non-operating tax expenses are consuming shareholder value.\n\n*(TradeXP Educational Guidance &bull; Strictly for financial literacy; not personalized investment advice.)*`;
+      }
+
+      if (q.includes('next lesson') || q.includes('what should i study')) {
+        return `🎓 **TradeXP Recommended Curriculum Roadmap**\n\nBased on your current learning progression on TradeXP:\n\n1. **Core Priority:** Complete **Module 1: Stock Market Fundamentals** (Lesson 1: *What is a Share?*).\n2. **Financial Literacy:** Move to **Module 2: Understanding Financial Statements** to practice reading Balance Sheets, P/E ratios, and ROE of Reliance, TCS, and HDFC Bank.\n3. **Practical Application:** Open the **TradeXP Paper Trading Simulator** to execute simulated trades with ₹10,00,000 virtual capital with zero financial risk!\n\n*(TradeXP Educational Guidance &bull; Strictly for financial literacy; not personalized investment advice.)*`;
+      }
+    }
 
     // 1. OPTIONS CATEGORY RESPONSES
     if (cat === 'options' || q.includes('option') || q.includes('call') || q.includes('put') || q.includes('ce') || q.includes('pe')) {
@@ -781,5 +816,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ================= 11. INITIALIZATION RUN =================
   loadChat(activeChatId);
+
+  // Handle Incoming URL Query Parameters (e.g. from Lesson Mistakes / Dashboard)
+  const urlParams = new URLSearchParams(window.location.search);
+  const topicParam = urlParams.get('topic') || urlParams.get('q');
+  if (topicParam) {
+    if (topicParam === 'assessment_mistake' || topicParam === 'remediation') {
+      activeCategory = 'remediation';
+      tabButtons.forEach(b => {
+        if (b.getAttribute('data-category') === 'remediation') b.classList.add('active');
+        else b.classList.remove('active');
+      });
+      renderSuggestedPrompts('remediation');
+      handleUserMessage("Why did I fail the 2% Risk Rule question in the assessment? Please explain position sizing.");
+    } else {
+      handleUserMessage(decodeURIComponent(topicParam));
+    }
+  }
 
 });

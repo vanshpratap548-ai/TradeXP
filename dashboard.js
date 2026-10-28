@@ -59,6 +59,47 @@ document.addEventListener('DOMContentLoaded', () => {
     if (profileLevelLabel) profileLevelLabel.textContent = levelLabel;
     if (welcomeLevelLabel) welcomeLevelLabel.textContent = levelLabel;
 
+    // Welcome Section Extended Stats
+    const welcomeTotalXp = document.getElementById('welcome-total-xp');
+    const welcomeCompletedLessons = document.getElementById('welcome-completed-lessons');
+    const welcomeCoursePercent = document.getElementById('welcome-course-percent');
+
+    if (welcomeTotalXp) welcomeTotalXp.textContent = `${userXp} XP`;
+    const doneCount = completedLessons.length || 3;
+    if (welcomeCompletedLessons) welcomeCompletedLessons.textContent = `${doneCount} / 24`;
+    const overallPct = Math.min(100, Math.round((doneCount / 24) * 100));
+    if (welcomeCoursePercent) welcomeCoursePercent.textContent = `${overallPct}%`;
+
+    // TradeXP Skill Lab Dynamic Evaluations
+    const fundScore = Math.min(100, 80 + Math.min(15, doneCount * 3));
+    const techScore = Math.min(100, 70 + Math.min(20, doneCount * 2));
+    const resScore = Math.min(100, 78 + Math.min(16, doneCount * 2));
+    const riskScore = Math.min(100, 68 + Math.min(25, doneCount * 2));
+    const compositeScore = Math.round((fundScore + techScore + resScore + riskScore) / 4);
+
+    const overallSkillScore = document.getElementById('overall-skill-score');
+    if (overallSkillScore) overallSkillScore.textContent = `${compositeScore}%`;
+
+    const skillValFund = document.getElementById('skill-val-fundamentals');
+    const skillFillFund = document.getElementById('skill-fill-fundamentals');
+    if (skillValFund) skillValFund.textContent = `${fundScore}%`;
+    if (skillFillFund) skillFillFund.style.width = `${fundScore}%`;
+
+    const skillValTech = document.getElementById('skill-val-technical');
+    const skillFillTech = document.getElementById('skill-fill-technical');
+    if (skillValTech) skillValTech.textContent = `${techScore}%`;
+    if (skillFillTech) skillFillTech.style.width = `${techScore}%`;
+
+    const skillValRes = document.getElementById('skill-val-research');
+    const skillFillRes = document.getElementById('skill-fill-research');
+    if (skillValRes) skillValRes.textContent = `${resScore}%`;
+    if (skillFillRes) skillFillRes.style.width = `${resScore}%`;
+
+    const skillValRisk = document.getElementById('skill-val-risk');
+    const skillFillRisk = document.getElementById('skill-fill-risk');
+    if (skillValRisk) skillValRisk.textContent = `${riskScore}%`;
+    if (skillFillRisk) skillFillRisk.style.width = `${riskScore}%`;
+
     // Update achievements count
     const achievementsCount = document.querySelector('.achievements-count');
     if (achievementsCount) {
