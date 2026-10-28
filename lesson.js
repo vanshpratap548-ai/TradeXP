@@ -53,6 +53,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const calculateLevel = (xp) => Math.floor(xp / 1000) + 1;
   let userLvl = calculateLevel(userXp);
 
+  // Assessment tracking state across all interactive questions
+  window.assessmentAnswers = {
+    mcq: null,
+    calc: null,
+    candlestick: null,
+    company: null,
+    trading: null
+  };
+
   const initStatsUI = () => {
     const navXp = document.getElementById('nav-xp-val');
     const navLvl = document.getElementById('nav-lvl-val');
@@ -471,7 +480,180 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // 9. SUMMARY TAKEAWAYS SLIDE
+    // 8. ASSESSMENT: NUMERICAL FINANCIAL CALCULATION SLIDE
+    const calcProgress = getProgressPercent(slideIdx);
+    slideIdx++;
+    slidesHtml += `
+      <div class="stepper-slide" data-progress="${calcProgress}" data-type="numerical_calc" data-slide-index="${slideIdx - 1}">
+        <div class="slide-content-layout">
+          <div class="slide-header">
+            <span class="slide-step-badge">Assessment &bull; Numerical Problem</span>
+            <h2>Financial Calculation Challenge</h2>
+          </div>
+          <div class="slide-body">
+            <div class="calc-card-container">
+              <span class="calc-formula-badge">📐 Formula: Investment = Shares × Share Price | Ownership = (Shares / Total Shares) × 100</span>
+              <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px;">Valuation &amp; Fractional Sizing</h4>
+              <p class="story-paragraph" style="margin-bottom: 16px;">
+                Rahul's enterprise issued 10,000 equity shares priced at ₹100 each. You invest ₹25,000 into the business. What is your total fractional ownership slice?
+              </p>
+              <div class="calc-quick-chips">
+                <button type="button" class="calc-chip-btn" data-correct="false" data-val="1.0%">1.0% (100 shares)</button>
+                <button type="button" class="calc-chip-btn" data-correct="true" data-val="2.5%">2.5% (250 shares)</button>
+                <button type="button" class="calc-chip-btn" data-correct="false" data-val="5.0%">5.0% (500 shares)</button>
+                <button type="button" class="calc-chip-btn" data-correct="false" data-val="10.0%">10.0% (1,000 shares)</button>
+              </div>
+              <div class="quiz-feedback-box hidden" style="margin-top: 16px;">
+                <p class="feedback-verdict"></p>
+                <p class="feedback-explanation">Shares bought = ₹25,000 / ₹100 = 250 shares. Ownership percentage = (250 / 10,000) × 100 = 2.5% fractional equity.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // 9. ASSESSMENT: CANDLESTICK PATTERN IDENTIFICATION SLIDE
+    const candleProgress = getProgressPercent(slideIdx);
+    slideIdx++;
+    slidesHtml += `
+      <div class="stepper-slide" data-progress="${candleProgress}" data-type="candlestick_id" data-slide-index="${slideIdx - 1}">
+        <div class="slide-content-layout">
+          <div class="slide-header">
+            <span class="slide-step-badge">Assessment &bull; Pattern Recognition</span>
+            <h2>Candlestick Identification</h2>
+          </div>
+          <div class="slide-body">
+            <div class="candlestick-challenge-box">
+              <span class="candle-meta-pill">Daily Chart Formation</span>
+              <p class="story-paragraph" style="margin-bottom: 10px;">
+                Observe this single candlestick formed right at the support floor following a multi-day selloff. Identify the pattern:
+              </p>
+              
+              <div class="candlestick-preview-card">
+                <svg width="220" height="150" viewBox="0 0 220 150">
+                  <line x1="20" y1="130" x2="200" y2="130" stroke="rgba(18, 191, 165, 0.4)" stroke-dasharray="4,4" stroke-width="1.5" />
+                  <text x="25" y="142" fill="#12BFA5" font-size="9" font-weight="700">Support Floor ₹2,400</text>
+                  
+                  <line x1="50" y1="40" x2="50" y2="75" stroke="#FF6B87" stroke-width="1.5" />
+                  <rect x="44" y="48" width="12" height="20" fill="#FF6B87" rx="2" />
+                  
+                  <line x1="80" y1="55" x2="80" y2="95" stroke="#FF6B87" stroke-width="1.5" />
+                  <rect x="74" y="65" width="12" height="22" fill="#FF6B87" rx="2" />
+
+                  <!-- Bullish Hammer -->
+                  <line x1="125" y1="65" x2="125" y2="128" stroke="#12BFA5" stroke-width="2.5" />
+                  <line x1="125" y1="58" x2="125" y2="65" stroke="#12BFA5" stroke-width="1.5" />
+                  <rect x="116" y="65" width="18" height="18" fill="#12BFA5" rx="3" stroke="#fff" stroke-width="1" />
+                  <text x="142" y="78" fill="#12BFA5" font-size="10" font-weight="700">Reversal Candle</text>
+                </svg>
+              </div>
+
+              <div class="candle-options-grid">
+                <button type="button" class="candle-opt-btn" data-correct="true" data-name="Bullish Hammer">
+                  <strong>Bullish Hammer</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Long lower shadow rejects lower prices</span>
+                </button>
+                <button type="button" class="candle-opt-btn" data-correct="false" data-name="Bearish Shooting Star">
+                  <strong>Bearish Shooting Star</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Long upper wick at resistance</span>
+                </button>
+                <button type="button" class="candle-opt-btn" data-correct="false" data-name="Neutral Doji">
+                  <strong>Neutral Doji</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Open equals Close, no body</span>
+                </button>
+                <button type="button" class="candle-opt-btn" data-correct="false" data-name="Bearish Marubozu">
+                  <strong>Bearish Marubozu</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Solid red candle with zero wicks</span>
+                </button>
+              </div>
+              <div class="quiz-feedback-box hidden" style="margin-top: 14px;">
+                <p class="feedback-verdict"></p>
+                <p class="feedback-explanation">A Hammer features a lower shadow at least twice the length of the body, indicating buyers aggressively rejected lower prices at the support zone.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // 10. ASSESSMENT: COMPANY COMPARISON EXERCISE
+    const compProgress = getProgressPercent(slideIdx);
+    slideIdx++;
+    slidesHtml += `
+      <div class="stepper-slide" data-progress="${compProgress}" data-type="company_comparison" data-slide-index="${slideIdx - 1}">
+        <div class="slide-content-layout">
+          <div class="slide-header">
+            <span class="slide-step-badge">Assessment &bull; Company Analysis</span>
+            <h2>Financial Moat Comparison</h2>
+          </div>
+          <div class="slide-body">
+            <div class="company-compare-box">
+              <p class="story-paragraph" style="margin-bottom: 12px;">
+                An institutional investor is seeking a business with durable profitability, high return on equity, and low balance sheet leverage. Select the fundamentally superior company:
+              </p>
+
+              <div class="companies-duo-grid">
+                <div class="company-compare-card" data-winner="true" data-name="Tata Consultancy Services">
+                  <div class="company-card-top">
+                    <div class="company-logo-avatar" style="background: linear-gradient(135deg, #6956F5, #12BFA5);">TCS</div>
+                    <div>
+                      <h4 style="margin: 0; font-size: 0.95rem;">Tata Consultancy Services</h4>
+                      <span style="font-size: 0.72rem; color: var(--text-muted);">IT Services &bull; Mega Cap</span>
+                    </div>
+                  </div>
+                  <div class="company-metric-row">
+                    <span class="company-metric-lbl">Operating Margin</span>
+                    <span class="company-metric-val" style="color: var(--primary); font-weight: 700;">24.5%</span>
+                  </div>
+                  <div class="company-metric-row">
+                    <span class="company-metric-lbl">Return on Equity (ROE)</span>
+                    <span class="company-metric-val" style="color: var(--primary); font-weight: 700;">48.2%</span>
+                  </div>
+                  <div class="company-metric-row">
+                    <span class="company-metric-lbl">Debt-to-Equity</span>
+                    <span class="company-metric-val" style="color: var(--accent); font-weight: 700;">0.00 (Zero Debt)</span>
+                  </div>
+                  <div class="company-metric-row">
+                    <span class="company-metric-lbl">Free Cash Flow</span>
+                    <span class="company-metric-val" style="font-weight: 700;">₹42,000 Cr</span>
+                  </div>
+                </div>
+
+                <div class="company-compare-card" data-winner="false" data-name="Tech Infra Global">
+                  <div class="company-card-top">
+                    <div class="company-logo-avatar" style="background: linear-gradient(135deg, #FF6B87, #FFC24A);">TIG</div>
+                    <div>
+                      <h4 style="margin: 0; font-size: 0.95rem;">Tech Infra Global</h4>
+                      <span style="font-size: 0.72rem; color: var(--text-muted);">IT Infra &bull; Mid Cap</span>
+                    </div>
+                  </div>
+                  <div class="company-metric-row">
+                    <span class="company-metric-lbl">Operating Margin</span>
+                    <span class="company-metric-val" style="color: var(--coral); font-weight: 700;">7.8%</span>
+                  </div>
+                  <div class="company-metric-row">
+                    <span class="company-metric-lbl">Return on Equity (ROE)</span>
+                    <span class="company-metric-val" style="color: var(--coral); font-weight: 700;">11.2%</span>
+                  </div>
+                  <div class="company-metric-row">
+                    <span class="company-metric-lbl">Debt-to-Equity</span>
+                    <span class="company-metric-val" style="color: var(--coral); font-weight: 700;">2.40 (High Debt)</span>
+                  </div>
+                  <div class="company-metric-row">
+                    <span class="company-metric-lbl">Free Cash Flow</span>
+                    <span class="company-metric-val" style="font-weight: 700;">-₹450 Cr</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="quiz-feedback-box hidden" style="margin-top: 14px;">
+                <p class="feedback-verdict"></p>
+                <p class="feedback-explanation">TCS maintains an industry-leading 48.2% ROE and zero debt, generating pristine free cash flows that protect it during rate hikes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // 11. SUMMARY TAKEAWAYS SLIDE
     const summaryProgress = getProgressPercent(slideIdx);
     slideIdx++;
     
@@ -502,81 +684,13 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
 
-    // 10. SUCCESS COMPLETION SLIDE
+    // 12. SUCCESS ASSESSMENT RESULTS DASHBOARD SLIDE
     const successProgress = getProgressPercent(slideIdx);
     
-    // Dynamic next lesson teaser
-    let teaserMarkup = '';
-    if (nextLesson) {
-      teaserMarkup = `
-        <div class="next-lesson-teaser-card glass-panel locked" id="next-lesson-teaser">
-          <div class="teaser-header">
-            <span class="teaser-locked-badge" id="teaser-badge">🔒 Locked</span>
-            <span class="teaser-meta">Next Lesson &bull; +${nextLesson.xp} XP</span>
-          </div>
-          <h3 class="teaser-title">${nextLesson.title}</h3>
-          <p class="teaser-desc">Build on your foundations in the next section of the ${nextLesson.module} module.</p>
-          <button class="btn btn-glow-purple" id="complete-action-btn" disabled>Complete Lesson &amp; Unlock</button>
-        </div>
-      `;
-    } else {
-      teaserMarkup = `
-        <div class="next-lesson-teaser-card glass-panel unlocked-anim" id="next-lesson-teaser" style="border-color: var(--primary);">
-          <div class="teaser-header">
-            <span class="teaser-locked-badge" style="background: rgba(16, 185, 129, 0.1); color: var(--primary); border-color: rgba(16, 185, 129, 0.2);">✓ Completed</span>
-            <span class="teaser-meta">Full Course Mastered</span>
-          </div>
-          <h3 class="teaser-title">All Lessons Completed! 🎉</h3>
-          <p class="teaser-desc">Outstanding work! You've unlocked the entire curriculum and can execute trades in the sandbox simulator.</p>
-          <button class="btn btn-primary" id="complete-action-btn" style="width: 100%; margin-top: 10px;">Return to Dashboard</button>
-        </div>
-      `;
-    }
-
     slidesHtml += `
       <div class="stepper-slide" data-progress="${successProgress}" data-type="success" data-slide-index="${slideIdx - 1}">
-        <div class="slide-content-layout text-center">
-          <div class="success-trophy-box">
-            <div class="glowing-halo"></div>
-            <span class="trophy-emoji">🎓</span>
-          </div>
-          
-          <h1 class="success-title">Lesson Completed!</h1>
-          <p class="success-sub">You have mastered <strong>${activeLesson.title}</strong></p>
-          
-          <div class="success-scores-row">
-            <div class="score-card glass-panel">
-              <span class="score-label">Base Payout</span>
-              <span class="score-val">+${activeLesson.xp} XP</span>
-            </div>
-            <div class="score-card glass-panel">
-              <span class="score-label">Interaction Bonus</span>
-              <span class="score-val" id="quiz-correct-count">+15 XP</span>
-            </div>
-            <div class="score-card glass-panel">
-              <span class="score-label">Total Earned Today</span>
-              <span class="score-val" id="quiz-total-xp">+65 XP</span>
-            </div>
-          </div>
-
-          <!-- Unlocked Badges Section -->
-          <div class="unlocked-badges-block">
-            <h4 class="block-title">Achievements Unlocked</h4>
-            <div class="badges-row-flex" id="success-badges-list">
-              <div class="badge-item earned hide-initially" id="badge-success-lesson">
-                <div class="badge-icon-circle f-emerald">🎓</div>
-                <span class="badge-title">Lesson Master</span>
-              </div>
-              <div class="badge-item earned hide-initially" id="badge-success-custom">
-                <div class="badge-icon-circle f-violet">${activeLesson.badgeIcon || '🧭'}</div>
-                <span class="badge-title">${activeLesson.badgeName || 'Stock Explorer'}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Teaser Card -->
-          ${teaserMarkup}
-
+        <div class="slide-content-layout text-center" id="assessment-dashboard-container">
+          <!-- Populated dynamically by handleLessonCompletion -->
         </div>
       </div>
     `;
@@ -749,6 +863,56 @@ document.addEventListener('DOMContentLoaded', () => {
     // Save current card index in localStorage
     localStorage.setItem(`lesson_${activeLesson.id}_card_idx`, currentSlideIndex);
     updateNavigationState();
+    updateLessonStagesTracker(currentSlideIndex);
+  };
+
+  const updateLessonStagesTracker = (slideIdx) => {
+    const slide = slides[slideIdx];
+    if (!slide) return;
+    const type = slide.getAttribute('data-type');
+    
+    let currentStage = 1;
+    if (type === 'story') {
+      currentStage = 1; // 1. Learn
+    } else if (['scenario', 'drag_drop', 'click_reveal', 'match_following'].includes(type)) {
+      currentStage = 2; // 2. Understand
+    } else if (type === 'simulation') {
+      currentStage = 3; // 3. Practice
+    } else if (['mcq', 'numerical_calc', 'candlestick_id', 'company_comparison', 'trading_challenge'].includes(type)) {
+      currentStage = 4; // 4. Assessment
+    } else if (['summary', 'success'].includes(type)) {
+      currentStage = 5; // 5. Feedback
+    }
+
+    const stages = [
+      { id: 'stage-pill-learn', line: 'stage-line-1' },
+      { id: 'stage-pill-understand', line: 'stage-line-2' },
+      { id: 'stage-pill-practice', line: 'stage-line-3' },
+      { id: 'stage-pill-assessment', line: 'stage-line-4' },
+      { id: 'stage-pill-feedback', line: null }
+    ];
+
+    stages.forEach((st, sIdx) => {
+      const pill = document.getElementById(st.id);
+      const line = st.line ? document.getElementById(st.line) : null;
+      const stageNum = sIdx + 1;
+
+      if (pill) {
+        pill.classList.remove('active', 'completed');
+        if (stageNum === currentStage) {
+          pill.classList.add('active');
+        } else if (stageNum < currentStage) {
+          pill.classList.add('completed');
+        }
+      }
+
+      if (line) {
+        line.classList.remove('passed');
+        if (stageNum < currentStage) {
+          line.classList.add('passed');
+        }
+      }
+    });
   };
 
   nextBtn.addEventListener('click', () => {
@@ -1216,76 +1380,222 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // 7. MCQ
+    // 7. ASSESSMENT: MCQ
     else if (type === 'mcq') {
       const slideDomIndex = currentSlideIndex;
       const options = slideContainer.querySelectorAll('.mcq-opt');
       const feedbackBox = slideContainer.querySelector('.quiz-feedback-box');
-      const feedbackVerdict = feedbackBox.querySelector('.feedback-verdict');
+      const feedbackVerdict = feedbackBox ? feedbackBox.querySelector('.feedback-verdict') : null;
       
       options.forEach(opt => {
         opt.onclick = () => {
+          options.forEach(o => o.disabled = true);
           const isCorrect = opt.getAttribute('data-correct') === 'true';
+          const text = opt.querySelector('.opt-text') ? opt.querySelector('.opt-text').textContent.trim() : opt.textContent.trim();
           
+          window.assessmentAnswers.mcq = {
+            title: "Concept Knowledge Check",
+            userAnswer: text,
+            correctAnswer: (slideContainer.querySelector('.mcq-opt[data-correct="true"]') || {}).textContent || text,
+            isCorrect: isCorrect,
+            explanation: feedbackBox ? feedbackBox.querySelector('.feedback-explanation').textContent : "Public equity listings allow companies to raise expansion capital from millions of investors."
+          };
+
           if (isCorrect) {
             opt.classList.add('correct');
-            options.forEach(o => o.disabled = true);
-            
-            feedbackVerdict.textContent = '✓ Correct Answer';
-            feedbackVerdict.style.color = 'var(--primary)';
-            feedbackBox.classList.remove('hidden');
-            
-            completedSlides.add(slideDomIndex);
-            updateNavigationState();
+            if (feedbackVerdict) {
+              feedbackVerdict.textContent = '✓ Correct Answer';
+              feedbackVerdict.style.color = 'var(--primary)';
+            }
           } else {
             opt.classList.add('incorrect');
-            opt.disabled = true;
+            if (feedbackVerdict) {
+              feedbackVerdict.textContent = '✗ Incorrect Choice';
+              feedbackVerdict.style.color = 'var(--coral)';
+            }
           }
+          if (feedbackBox) feedbackBox.classList.remove('hidden');
+          completedSlides.add(slideDomIndex);
+          updateNavigationState();
         };
       });
     }
 
-    // 8. TRADING CHALLENGE
+    // 8. ASSESSMENT: NUMERICAL FINANCIAL CALCULATION
+    else if (type === 'numerical_calc') {
+      const slideDomIndex = currentSlideIndex;
+      const chips = slideContainer.querySelectorAll('.calc-chip-btn');
+      const feedbackBox = slideContainer.querySelector('.quiz-feedback-box');
+      const feedbackVerdict = feedbackBox ? feedbackBox.querySelector('.feedback-verdict') : null;
+
+      chips.forEach(chip => {
+        chip.onclick = () => {
+          chips.forEach(c => c.disabled = true);
+          const isCorrect = chip.getAttribute('data-correct') === 'true';
+          const val = chip.getAttribute('data-val');
+          
+          window.assessmentAnswers.calc = {
+            title: "Valuation & Fractional Ownership Sizing",
+            userAnswer: val,
+            correctAnswer: "2.5% (250 shares)",
+            isCorrect: isCorrect,
+            explanation: "Shares = ₹25,000 / ₹100 = 250 shares. Equity slice = (250 / 10,000) × 100 = 2.5% ownership."
+          };
+
+          if (isCorrect) {
+            chip.style.background = 'rgba(18, 191, 165, 0.2)';
+            chip.style.borderColor = 'var(--primary)';
+            chip.style.color = 'var(--primary)';
+            if (feedbackVerdict) {
+              feedbackVerdict.textContent = '✓ Correct Calculation!';
+              feedbackVerdict.style.color = 'var(--primary)';
+            }
+          } else {
+            chip.style.background = 'rgba(255, 107, 135, 0.2)';
+            chip.style.borderColor = 'var(--coral)';
+            chip.style.color = 'var(--coral)';
+            if (feedbackVerdict) {
+              feedbackVerdict.textContent = '✗ Sub-optimal Calculation';
+              feedbackVerdict.style.color = 'var(--coral)';
+            }
+          }
+          if (feedbackBox) feedbackBox.classList.remove('hidden');
+          completedSlides.add(slideDomIndex);
+          updateNavigationState();
+        };
+      });
+    }
+
+    // 9. ASSESSMENT: CANDLESTICK PATTERN IDENTIFICATION
+    else if (type === 'candlestick_id') {
+      const slideDomIndex = currentSlideIndex;
+      const buttons = slideContainer.querySelectorAll('.candle-opt-btn');
+      const feedbackBox = slideContainer.querySelector('.quiz-feedback-box');
+      const feedbackVerdict = feedbackBox ? feedbackBox.querySelector('.feedback-verdict') : null;
+
+      buttons.forEach(btn => {
+        btn.onclick = () => {
+          buttons.forEach(b => b.disabled = true);
+          const isCorrect = btn.getAttribute('data-correct') === 'true';
+          const name = btn.getAttribute('data-name');
+
+          window.assessmentAnswers.candlestick = {
+            title: "Candlestick Pattern Recognition",
+            userAnswer: name,
+            correctAnswer: "Bullish Hammer",
+            isCorrect: isCorrect,
+            explanation: "A Hammer features a long lower shadow at support, indicating aggressive buyer absorption of the selloff."
+          };
+
+          if (isCorrect) {
+            btn.classList.add('correct');
+            if (feedbackVerdict) {
+              feedbackVerdict.textContent = '✓ Bullseye! Pattern Identified.';
+              feedbackVerdict.style.color = 'var(--primary)';
+            }
+          } else {
+            btn.classList.add('incorrect');
+            if (feedbackVerdict) {
+              feedbackVerdict.textContent = '✗ Incorrect Pattern Identification';
+              feedbackVerdict.style.color = 'var(--coral)';
+            }
+          }
+          if (feedbackBox) feedbackBox.classList.remove('hidden');
+          completedSlides.add(slideDomIndex);
+          updateNavigationState();
+        };
+      });
+    }
+
+    // 10. ASSESSMENT: COMPANY COMPARISON EXERCISE
+    else if (type === 'company_comparison') {
+      const slideDomIndex = currentSlideIndex;
+      const cards = slideContainer.querySelectorAll('.company-compare-card');
+      const feedbackBox = slideContainer.querySelector('.quiz-feedback-box');
+      const feedbackVerdict = feedbackBox ? feedbackBox.querySelector('.feedback-verdict') : null;
+
+      cards.forEach(card => {
+        card.onclick = () => {
+          cards.forEach(c => c.classList.add('locked-choice'));
+          const isWinner = card.getAttribute('data-winner') === 'true';
+          const name = card.getAttribute('data-name');
+
+          window.assessmentAnswers.company = {
+            title: "Balance Sheet & Moat Comparison",
+            userAnswer: name,
+            correctAnswer: "Tata Consultancy Services",
+            isCorrect: isWinner,
+            explanation: "TCS has an industry-leading 48.2% ROE and zero debt, generating high free cash flow."
+          };
+
+          if (isWinner) {
+            card.classList.add('selected-winner');
+            if (feedbackVerdict) {
+              feedbackVerdict.textContent = '✓ Institutional Choice! Superior Moat.';
+              feedbackVerdict.style.color = 'var(--primary)';
+            }
+          } else {
+            card.classList.add('selected-wrong');
+            if (feedbackVerdict) {
+              feedbackVerdict.textContent = '✗ Higher Financial Risk';
+              feedbackVerdict.style.color = 'var(--coral)';
+            }
+          }
+          if (feedbackBox) feedbackBox.classList.remove('hidden');
+          completedSlides.add(slideDomIndex);
+          updateNavigationState();
+        };
+      });
+    }
+
+    // 11. ASSESSMENT: TRADING CHALLENGE
     else if (type === 'trading_challenge') {
       const slideDomIndex = currentSlideIndex;
       const choices = slideContainer.querySelectorAll('.challenge-choice-btn');
       const outcomeBox = slideContainer.querySelector('.challenge-outcome-box');
-      const outcomeTitle = outcomeBox.querySelector('.outcome-title');
-      const outcomeDesc = outcomeBox.querySelector('.outcome-desc');
+      const outcomeTitle = outcomeBox ? outcomeBox.querySelector('.outcome-title') : null;
+      const outcomeDesc = outcomeBox ? outcomeBox.querySelector('.outcome-desc') : null;
 
       choices.forEach(btn => {
         btn.onclick = () => {
           choices.forEach(b => b.disabled = true);
-          
           const isCorrect = btn.getAttribute('data-correct') === 'true';
           const outcome = btn.getAttribute('data-outcome');
-          
+
+          window.assessmentAnswers.trading = {
+            title: "Live Market Execution Challenge",
+            userAnswer: btn.textContent.trim(),
+            correctAnswer: "Optimal Risk-Adjusted Decision",
+            isCorrect: isCorrect,
+            explanation: outcome
+          };
+
           if (isCorrect) {
             btn.classList.add('selected-correct');
-            outcomeTitle.textContent = 'Trade Success! 🚀';
-            outcomeBox.className = 'challenge-outcome-box success';
+            if (outcomeTitle) outcomeTitle.textContent = 'Trade Success! 🚀';
+            if (outcomeBox) outcomeBox.className = 'challenge-outcome-box success';
           } else {
             btn.classList.add('selected-incorrect');
-            outcomeTitle.textContent = 'Trade Loss / Sub-optimal Decision ⚠️';
-            outcomeBox.className = 'challenge-outcome-box failed';
+            if (outcomeTitle) outcomeTitle.textContent = 'Trade Loss / Sub-optimal Decision ⚠️';
+            if (outcomeBox) outcomeBox.className = 'challenge-outcome-box failed';
           }
 
-          outcomeDesc.innerHTML = outcome;
-          outcomeBox.classList.remove('hidden');
+          if (outcomeDesc) outcomeDesc.innerHTML = outcome;
+          if (outcomeBox) outcomeBox.classList.remove('hidden');
 
-          // Add to completed
           completedSlides.add(slideDomIndex);
           updateNavigationState();
         };
       });
     }
   };
+
   // Resume last viewed card from localStorage on page refresh
   let initialSlideIdx = 0;
   const savedCardIdx = parseInt(localStorage.getItem(`lesson_${activeLesson.id}_card_idx`)) || 0;
   if (savedCardIdx >= 0 && savedCardIdx < totalSlides) {
     initialSlideIdx = savedCardIdx;
-    // Pre-complete all slides leading up to the saved index so the user doesn't get blocked
+    // Pre-complete all slides leading up to the saved index so user doesn't get blocked
     for (let i = 0; i < initialSlideIdx; i++) {
       completedSlides.add(i);
     }
@@ -1304,104 +1614,252 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ================= 9. COMPLETE LESSON SUCCESS ENGINE =================
-  const quizCorrectCountText = document.getElementById('quiz-correct-count');
-  const quizTotalXpText = document.getElementById('quiz-total-xp');
-  const completeActionBtn = document.getElementById('complete-action-btn');
-
-  // Success Badges nodes
-  const badgeLesson = document.getElementById('badge-success-lesson');
-  const badgeCustom = document.getElementById('badge-success-custom');
-
+  // ================= 9. COMPLETE LESSON ASSESSMENT ENGINE =================
   const handleLessonCompletion = () => {
-    // 1. Calculate XP payouts
-    const baseReward = activeLesson.xp;
-    const bonusXp = 15; // Complete all interactive slides bonus
-    const totalEarnedToday = baseReward + bonusXp;
+    const dashboardContainer = document.getElementById('assessment-dashboard-container');
+    if (!dashboardContainer) return;
 
-    // Render stats on success slide
-    if (quizCorrectCountText) {
-      quizCorrectCountText.textContent = `+${bonusXp} XP (Interactive Bonus)`;
-    }
-    if (quizTotalXpText) {
-      quizTotalXpText.textContent = `+${totalEarnedToday} XP`;
-    }
+    // 1. Gather all answered assessment questions
+    const answersList = Object.values(window.assessmentAnswers).filter(Boolean);
+    const totalQ = 5; // Standard 5 assessment questions
+    const correctQ = answersList.filter(a => a.isCorrect).length;
+    const scorePercent = Math.round((correctQ / totalQ) * 100);
+    const isPassed = scorePercent >= 80;
 
-    // 2. Confetti Explosion
-    setTimeout(() => {
-      triggerConfetti();
-    }, 400);
-
-    // 3. Save new values to state
-    userXp += totalEarnedToday;
-    userLvl = calculateLevel(userXp);
-
-    if (!completedLessons.includes(activeLesson.id)) {
-      completedLessons.push(activeLesson.id);
+    // 2. Anti-grind XP Protection
+    let completedAssessments = [];
+    try {
+      completedAssessments = JSON.parse(localStorage.getItem('completed_assessments')) || [];
+    } catch(e) {
+      completedAssessments = [];
     }
 
-    // Update badges array
-    if (!userBadges.includes("lesson_master")) {
-      userBadges.push("lesson_master");
-    }
-    
-    // Add specific badge defined in lesson
-    if (activeLesson.badgeName) {
-      const slug = activeLesson.badgeName.toLowerCase().replace(/ /g, "_");
-      if (!userBadges.includes(slug)) {
-        userBadges.push(slug);
+    const alreadyPassed = completedAssessments.includes(activeLesson.id);
+    let earnedXp = 0;
+
+    if (isPassed) {
+      if (!alreadyPassed) {
+        earnedXp = activeLesson.xp + 15;
+        completedAssessments.push(activeLesson.id);
+        localStorage.setItem('completed_assessments', JSON.stringify(completedAssessments));
+      } else {
+        earnedXp = 10; // Practice Mode repeat bonus
       }
+
+      userXp += earnedXp;
+      userLvl = calculateLevel(userXp);
+
+      if (!completedLessons.includes(activeLesson.id)) {
+        completedLessons.push(activeLesson.id);
+      }
+
+      if (!userBadges.includes("lesson_master")) {
+        userBadges.push("lesson_master");
+      }
+      if (activeLesson.badgeName) {
+        const slug = activeLesson.badgeName.toLowerCase().replace(/ /g, "_");
+        if (!userBadges.includes(slug)) userBadges.push(slug);
+      }
+
+      localStorage.setItem('xp', userXp);
+      localStorage.setItem('completed_lessons', JSON.stringify(completedLessons));
+      localStorage.setItem('badges', JSON.stringify(userBadges));
+      localStorage.setItem('daily_mission_progress', 100);
+
+      initStatsUI();
+
+      // Trigger Confetti Celebration
+      setTimeout(() => { triggerConfetti(); }, 400);
     }
 
-    // Save states
-    localStorage.setItem('xp', userXp);
-    localStorage.setItem('completed_lessons', JSON.stringify(completedLessons));
-    localStorage.setItem('badges', JSON.stringify(userBadges));
-    localStorage.setItem('daily_mission_progress', 100);
-
-    // Update Header and Sidebar counters with new values
-    initStatsUI();
-
-    // 5. Trigger Badge Unlocked Animations on success slide
-    setTimeout(() => {
-      if (badgeLesson) {
-        badgeLesson.classList.add('unlocked-anim');
+    // 3. Build Teaser Markup
+    let teaserMarkup = '';
+    if (isPassed) {
+      if (nextLesson) {
+        teaserMarkup = `
+          <div class="next-lesson-teaser-card glass-panel unlocked-anim" style="margin-top: 24px; border-color: var(--primary);">
+            <div class="teaser-header">
+              <span class="teaser-locked-badge" style="background: rgba(18, 191, 165, 0.15); color: var(--primary); border-color: rgba(18, 191, 165, 0.3);">✓ Next Lesson Unlocked</span>
+              <span class="teaser-meta">+${nextLesson.xp} XP</span>
+            </div>
+            <h3 class="teaser-title">${nextLesson.title}</h3>
+            <p class="teaser-desc">Advance your financial mastery in the ${nextLesson.module} module.</p>
+            <button class="btn btn-primary" id="btn-proceed-next" style="width: 100%; margin-top: 10px;">Proceed to Next Lesson ➔</button>
+          </div>
+        `;
+      } else {
+        teaserMarkup = `
+          <div class="next-lesson-teaser-card glass-panel unlocked-anim" style="margin-top: 24px; border-color: var(--primary);">
+            <div class="teaser-header">
+              <span class="teaser-locked-badge" style="background: rgba(18, 191, 165, 0.15); color: var(--primary);">🏆 Full Course Mastered</span>
+            </div>
+            <h3 class="teaser-title">Congratulations! All Lessons Complete 🎉</h3>
+            <p class="teaser-desc">You've unlocked the entire curriculum and can execute trades in the sandbox simulator.</p>
+            <button class="btn btn-primary" id="btn-return-dash" style="width: 100%; margin-top: 10px;">Return to Student Dashboard</button>
+          </div>
+        `;
       }
-    }, 800);
+    } else {
+      teaserMarkup = `
+        <div class="results-actions-bar">
+          <button type="button" class="btn-retry-assessment" id="retry-assessment-btn">
+            🔄 Retry Assessment (Need 80% to Pass)
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-return-dash" style="flex: 1;">
+            Return to Dashboard
+          </button>
+        </div>
+      `;
+    }
 
-    setTimeout(() => {
-      if (badgeCustom) {
-        badgeCustom.classList.add('unlocked-anim');
-      }
-    }, 1400);
+    // 4. Render Dynamic Assessment Results Dashboard HTML
+    dashboardContainer.innerHTML = `
+      <div class="assessment-dashboard">
+        <!-- Hero Score Card -->
+        <div class="score-hero-card ${isPassed ? 'passed' : 'failed'}">
+          <div class="status-callout-pill ${isPassed ? 'passed' : 'failed'}">
+            ${isPassed ? '🎉 Assessment Passed &bull; Mastery Certified' : '⚠️ Assessment Incomplete &bull; 80% Required to Pass'}
+          </div>
 
-    // 6. Unlock Next Lesson Card Teaser
-    setTimeout(() => {
-      const teaserCard = document.getElementById('next-lesson-teaser');
-      const teaserBadge = document.getElementById('teaser-badge');
-      
-      if (teaserCard && teaserBadge && completeActionBtn) {
-        teaserCard.classList.remove('locked');
-        
-        if (nextLesson) {
-          teaserBadge.textContent = '✓ Unlocked';
-          teaserBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
-          teaserBadge.style.color = 'var(--primary)';
-          teaserBadge.style.borderColor = 'rgba(16, 185, 129, 0.2)';
-        }
-        completeActionBtn.disabled = false;
-      }
-    }, 2200);
+          <!-- Circular Score Dial -->
+          <div class="score-dial-outer">
+            <svg class="score-dial-svg" viewBox="0 0 120 120">
+              <circle class="score-dial-track" cx="60" cy="60" r="50"></circle>
+              <circle class="score-dial-bar ${isPassed ? 'passed' : 'failed'}" cx="60" cy="60" r="50" 
+                      style="stroke-dasharray: 314; stroke-dashoffset: ${314 - (314 * scorePercent / 100)};"></circle>
+            </svg>
+            <div class="score-dial-center">
+              <span class="score-dial-percent" style="color: ${isPassed ? 'var(--primary)' : 'var(--coral)'};">${scorePercent}%</span>
+              <span class="score-dial-label">${isPassed ? 'Mastery' : 'Need 80%'}</span>
+            </div>
+          </div>
+
+          <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">
+            ${isPassed ? 'Outstanding Financial Literacy!' : 'Review &amp; Retry Needed'}
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 520px; margin: 0 auto;">
+            ${isPassed 
+              ? `You answered ${correctQ} of ${totalQ} questions correctly, unlocking the certification threshold for <strong>${activeLesson.title}</strong>.` 
+              : `TradeXP requires at least 80% accuracy to certify lesson completion. You scored ${scorePercent}% (${correctQ}/${totalQ} correct). Review your mistakes below and retry.`
+            }
+          </p>
+
+          <!-- 3 Stats Pills -->
+          <div class="results-stats-row">
+            <div class="stat-metric-card">
+              <span class="stat-lbl">Questions Passed</span>
+              <span class="stat-val" style="color: ${isPassed ? 'var(--primary)' : 'var(--coral)'};">${correctQ} / ${totalQ}</span>
+            </div>
+            <div class="stat-metric-card">
+              <span class="stat-lbl">XP Payout</span>
+              <span class="stat-val" style="color: var(--accent);">${isPassed ? (alreadyPassed ? '+10 XP (Practice)' : `+${earnedXp} XP`) : '0 XP (Need 80%)'}</span>
+            </div>
+            <div class="stat-metric-card">
+              <span class="stat-lbl">Pass Threshold</span>
+              <span class="stat-val">${isPassed ? '✓ Passed (≥80%)' : 'Retries Left: ∞'}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question-by-Question Review Section -->
+        <div class="results-review-section">
+          <div class="review-section-title">
+            <span>Assessment Breakdown &amp; Financial Explanations</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">${answersList.length} Items Evaluated</span>
+          </div>
+          <div class="review-items-list">
+            ${answersList.map((item, idx) => `
+              <div class="review-item-card ${item.isCorrect ? 'correct' : 'incorrect'}">
+                <div class="review-q-header">
+                  <span class="review-q-title">${idx + 1}. ${item.title}</span>
+                  <span class="review-q-verdict ${item.isCorrect ? 'correct' : 'incorrect'}">
+                    ${item.isCorrect ? '✓ Correct' : '✗ Incorrect'}
+                  </span>
+                </div>
+                <div style="font-size: 0.8rem; margin: 4px 0;">
+                  <span style="color: var(--text-muted);">Your choice:</span> <strong>${item.userAnswer}</strong>
+                  ${!item.isCorrect ? `<br><span style="color: var(--primary);">Correct answer:</span> <strong>${item.correctAnswer}</strong>` : ''}
+                </div>
+                <p class="review-explanation">${item.explanation}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Recommended Revision Topics -->
+        ${(!isPassed || answersList.some(a => !a.isCorrect)) ? `
+          <div class="revision-topics-wrapper">
+            <div class="revision-header">
+              <span>🔍 Recommended Revision Topics:</span>
+            </div>
+            <div class="revision-chips-row">
+              <span class="revision-chip">💡 Market Cap &amp; Fractional Sizing</span>
+              <span class="revision-chip">📈 Candlestick Reversals at Support</span>
+              <span class="revision-chip">📊 Balance Sheet Debt &amp; ROE Efficiency</span>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Next Lesson / Retry Action Buttons -->
+        ${teaserMarkup}
+      </div>
+    `;
+
+    // 5. Attach Action Listeners
+    const retryBtn = document.getElementById('retry-assessment-btn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        // Find index of the first assessment slide (mcq)
+        let firstAssessmentIdx = 6;
+        slides.forEach((sl, idx) => {
+          const type = sl.getAttribute('data-type');
+          if (type === 'mcq') {
+            firstAssessmentIdx = idx;
+          }
+        });
+
+        // Reset answers
+        window.assessmentAnswers = { mcq: null, calc: null, candlestick: null, company: null, trading: null };
+
+        // Clear completed state for assessment slides
+        slides.forEach((sl, idx) => {
+          const type = sl.getAttribute('data-type');
+          if (['mcq', 'numerical_calc', 'candlestick_id', 'company_comparison', 'trading_challenge'].includes(type)) {
+            completedSlides.delete(idx);
+            sl.querySelectorAll('button, .calc-chip-btn, .candle-opt-btn, .company-compare-card').forEach(el => {
+              el.disabled = false;
+              el.classList.remove('correct', 'incorrect', 'selected-winner', 'selected-wrong', 'selected-correct', 'selected-incorrect');
+              if (el.style) {
+                el.style.background = '';
+                el.style.borderColor = '';
+                el.style.color = '';
+              }
+            });
+            sl.querySelectorAll('.quiz-feedback-box, .challenge-outcome-box').forEach(fb => fb.classList.add('hidden'));
+          }
+        });
+
+        // Jump back to first assessment slide
+        showSlide(firstAssessmentIdx, 'left');
+      });
+    }
+
+    const proceedBtn = document.getElementById('btn-proceed-next');
+    if (proceedBtn && nextLesson) {
+      proceedBtn.addEventListener('click', () => {
+        window.location.href = `lesson.html?id=${nextLesson.id}`;
+      });
+    }
+
+    const returnBtn = document.getElementById('btn-return-dash');
+    if (returnBtn) {
+      returnBtn.addEventListener('click', () => {
+        window.location.href = 'dashboard.html';
+      });
+    }
 
     generateSidebarRoadmap();
   };
-
-  // Teaser Button redirects back to Student Dashboard
-  if (completeActionBtn) {
-    completeActionBtn.addEventListener('click', () => {
-      window.location.href = 'dashboard.html';
-    });
-  }
 
   // Note: The floating AI Mentor launcher redirects directly to ai.html, so drawer popup logic has been removed.
 

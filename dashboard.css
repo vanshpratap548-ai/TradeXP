@@ -719,6 +719,42 @@
   padding: 10px;
 }
 
+/* --- Course Filter Tabs --- */
+.courses-filter-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.course-filter-btn {
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.course-filter-btn:hover {
+  background: rgba(105, 86, 245, 0.12);
+  border-color: rgba(105, 86, 245, 0.3);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.course-filter-btn.active {
+  background: linear-gradient(135deg, rgba(105, 86, 245, 0.25) 0%, rgba(18, 191, 165, 0.2) 100%);
+  border-color: var(--secondary);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(105, 86, 245, 0.3);
+}
+
 /* --- 5. Learning Modules Grid --- */
 .modules-grid {
   display: flex;

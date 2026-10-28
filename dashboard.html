@@ -43,6 +43,16 @@
         <input type="text" placeholder="Search lessons, quizzes, or symbols..." id="search-input">
       </div>
 
+      <!-- Navigation Links -->
+      <div class="nav-links-desktop" style="display: flex; align-items: center; gap: 18px; margin: 0 16px;">
+        <a href="#courses-catalog-section" class="nav-link active">Courses</a>
+        <a href="#gamified-learning-arena" class="nav-link">Arena</a>
+        <a href="paper-trading.html" class="nav-link">Paper Trading</a>
+        <a href="research.html" class="nav-link">Research Terminal</a>
+        <a href="games.html" class="nav-link">Games</a>
+        <a href="ai.html" class="nav-link">AI Mentor</a>
+      </div>
+
       <!-- Navigation Actions -->
       <div class="nav-actions-wrapper">
         <!-- Theme Toggle -->
@@ -206,6 +216,29 @@
           </div>
 
         </div>
+
+        <!-- ================= INTERACTIVE COURSES & ACADEMY ================= -->
+        <section id="courses-catalog-section" class="courses-catalog-section" style="margin-bottom: 40px;">
+          <div class="arena-section-header">
+            <div class="arena-badge-pill">
+              <span class="arena-pulse-dot" style="background: var(--primary);"></span>
+              <span>Duolingo-Inspired Learning Paths</span>
+            </div>
+            <h2 class="arena-main-title">TradeXP <span class="text-gradient-primary">Academy Courses</span></h2>
+            <p class="arena-sub-title">Master the stock market through colorful gamified chapters, financial statements analysis, candlestick patterns, and virtual risk-free assessments.</p>
+          </div>
+
+          <!-- Filter tabs -->
+          <div class="courses-filter-tabs" style="display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px;">
+            <button type="button" class="course-filter-btn active" data-filter="all">All Courses (6)</button>
+            <button type="button" class="course-filter-btn" data-filter="beginner">Beginner</button>
+            <button type="button" class="course-filter-btn" data-filter="intermediate">Intermediate</button>
+            <button type="button" class="course-filter-btn" data-filter="advanced">Advanced</button>
+          </div>
+
+          <!-- Modules Grid Container (Populated dynamically by dashboard.js) -->
+          <div id="modules-grid-container" class="modules-grid"></div>
+        </section>
 
         <!-- ================= GAMIFIED TRADING ARENA & SKILL TREE ================= -->
         <section id="gamified-learning-arena" class="gamified-arena-section">
@@ -453,9 +486,6 @@
             </div>
 
           </div>
-
-          <!-- Hidden container to preserve compatibility with existing lesson loaders -->
-          <div id="modules-grid-container" style="display: none;"></div>
         </section>
 
         <!-- Modals for Arena -->

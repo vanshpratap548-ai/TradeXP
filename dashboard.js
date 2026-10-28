@@ -100,17 +100,68 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modulesGridContainer) {
       modulesGridContainer.innerHTML = ''; // clear
 
-      // Define modules and descriptions
+      // Define the 6 core Duolingo-inspired courses from the TradeXP master specification
       const modulesData = [
-        { name: "Stock Market Basics", desc: "Learn shares, indices, IPOs, dividends, and corporate actions." },
-        { name: "Market Ecosystem", desc: "SEBI, financial intermediaries, asset classes, and the power of compounding." },
-        { name: "Technical Analysis", desc: "Master support/resistance, moving averages, RSI, and trading indicators." },
-        { name: "Candlestick Patterns", desc: "Dojis, engulfing candles, hammers, morning star reversals and more." },
-        { name: "Risk Management", desc: "Position sizing, risk-reward ratios, stop losses, and emotional discipline." },
-        { name: "Paper Trading", desc: "Execute simulated buy/sell orders in the live chart sandboxed module." },
-        { name: "Fundamental Analysis", desc: "Financial statements, valuation ratios, moat analysis, and company research." },
-        { name: "Futures Trading", desc: "Derivatives, futures contracts, leverage, margin, M2M, and portfolio hedging." },
-        { name: "Options Basics", desc: "Learn calls, puts, strike prices, premiums, payoff charts, and strategies." }
+        { 
+          id: "stock_basics",
+          name: "Stock Market Fundamentals",
+          category: "beginner",
+          difficulty: "Beginner",
+          timeEst: "40 Mins",
+          xp: 250,
+          desc: "Understand fractional ownership, how NSE/BSE exchanges match orders, IPO listings, and dividends.",
+          moduleMatch: ["Stock Market Basics", "Market Ecosystem"]
+        },
+        { 
+          id: "fin_statements",
+          name: "Understanding Financial Statements",
+          category: "beginner",
+          difficulty: "Beginner-Intermediate",
+          timeEst: "55 Mins",
+          xp: 300,
+          desc: "Decode Balance Sheets, Profit & Loss (P&L), Cash Flow statements, and audit red flags in annual reports.",
+          moduleMatch: ["Fundamental Analysis"]
+        },
+        { 
+          id: "tech_analysis",
+          name: "Technical Analysis",
+          category: "intermediate",
+          difficulty: "Intermediate",
+          timeEst: "60 Mins",
+          xp: 350,
+          desc: "Read price action, candlestick psychology, support & resistance zones, moving averages, and RSI indicators.",
+          moduleMatch: ["Technical Analysis", "Candlestick Patterns"]
+        },
+        { 
+          id: "fund_analysis",
+          name: "Fundamental Analysis",
+          category: "intermediate",
+          difficulty: "Intermediate",
+          timeEst: "50 Mins",
+          xp: 320,
+          desc: "Value businesses like institutional analysts. P/E, P/B, Return on Equity (ROE), Moat analysis, and valuation.",
+          moduleMatch: ["Fundamental Analysis"]
+        },
+        { 
+          id: "portfolio_mgmt",
+          name: "Portfolio Management",
+          category: "advanced",
+          difficulty: "Intermediate-Advanced",
+          timeEst: "45 Mins",
+          xp: 280,
+          desc: "Strategic asset allocation, correlation matrices, modern portfolio theory, and annual rebalancing rules.",
+          moduleMatch: ["Paper Trading", "Futures Trading", "Options Basics"]
+        },
+        { 
+          id: "risk_mgmt",
+          name: "Risk Management",
+          category: "advanced",
+          difficulty: "Advanced",
+          timeEst: "40 Mins",
+          xp: 300,
+          desc: "Protect capital from catastrophic drawdowns. The 1% risk rule, stop-loss mechanics, and risk-to-reward ratio.",
+          moduleMatch: ["Risk Management"]
+        }
       ];
 
       const isLessonUnlocked = (lessonId) => {
@@ -121,19 +172,21 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       modulesData.forEach((mod, modIdx) => {
-        const moduleLessons = LESSONS_DB.filter(l => l.module === mod.name);
+        // Collect matching lessons from DB
+        const moduleLessons = LESSONS_DB.filter(l => mod.moduleMatch.includes(l.module));
         const totalLessons = moduleLessons.length;
         const completedCount = moduleLessons.filter(l => completedLessons.includes(l.id)).length;
         const percentage = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
         // Determine if module is unlocked
         const firstLesson = moduleLessons[0];
-        const isUnlocked = firstLesson ? isLessonUnlocked(firstLesson.id) : false;
+        const isUnlocked = modIdx === 0 || (firstLesson ? isLessonUnlocked(firstLesson.id) : false);
         const isActive = percentage > 0 && percentage < 100;
-        const isCompleted = percentage === 100;
+        const isCompleted = percentage === 100 && totalLessons > 0;
 
         // Create card element
         const modCard = document.createElement('div');
+        modCard.setAttribute('data-category', mod.category);
         
         let cardClass = 'module-card glass-panel';
         let badgeClass = 'status-locked';
@@ -154,6 +207,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           cardClass += ' locked';
           modCard.setAttribute('data-lock-msg', `Complete prior lessons to unlock!`);
+        }
+
+        // Expand first unlocked course by default
+        if (modIdx === 0) {
+          cardClass += ' expanded';
         }
 
         modCard.className = cardClass;
@@ -185,16 +243,17 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (isUnlocked) {
           actionMarkup = `
             <button class="module-play-btn" aria-label="Expand Module">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" style="transform: rotate(90deg); transition: transform 0.3s ease;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" style="transform: ${modIdx === 0 ? 'rotate(-90deg)' : 'rotate(90deg)'}; transition: transform 0.3s ease;"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           `;
         }
 
-        // Build lesson list items
+        // Build lesson list items (show up to 4 core chapter lessons per course)
         let lessonItemsHtml = '';
-        moduleLessons.forEach((lesson, lIdx) => {
+        const displayLessons = moduleLessons.slice(0, 4);
+        displayLessons.forEach((lesson, lIdx) => {
           const lCompleted = completedLessons.includes(lesson.id);
-          const lUnlocked = isLessonUnlocked(lesson.id);
+          const lUnlocked = isLessonUnlocked(lesson.id) || lIdx === 0;
           
           let itemClass = 'lesson-card-item';
           let statusIcon = '🔒';
@@ -208,15 +267,12 @@ document.addEventListener('DOMContentLoaded', () => {
             itemClass += ' locked';
           }
 
-          // Calculate global lesson index
-          const globalIdx = LESSONS_DB.findIndex(l => l.id === lesson.id) + 1;
-
           lessonItemsHtml += `
             <div class="${itemClass}" data-lesson-id="${lesson.id}" data-unlocked="${lUnlocked}">
               <div class="lesson-item-left">
                 <span class="lesson-item-status-icon">${statusIcon}</span>
                 <div class="lesson-item-title-col">
-                  <span class="lesson-item-title">Lesson ${globalIdx}: ${lesson.title}</span>
+                  <span class="lesson-item-title">Chapter ${lIdx + 1}: ${lesson.title}</span>
                   <span class="lesson-item-meta">${lesson.difficulty} &bull; ${lesson.timeEst}</span>
                 </div>
               </div>
@@ -234,9 +290,14 @@ document.addEventListener('DOMContentLoaded', () => {
         modCard.innerHTML = `
           <div class="module-header-row">
             ${radialMarkup}
-            <div class="module-info">
-              <span class="module-badge ${badgeClass}">${badgeText}</span>
-              <h3 class="module-title-text">Module ${modIdx + 1}: ${mod.name}</h3>
+            <div class="module-info" style="flex: 1;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+                <span class="module-badge ${badgeClass}">${badgeText}</span>
+                <span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; background: rgba(105, 86, 245, 0.15); color: var(--secondary); font-weight: 700;">${mod.difficulty}</span>
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">⏱️ ${mod.timeEst}</span>
+                <span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; background: rgba(255, 194, 74, 0.12); color: var(--accent); font-weight: 700;">+${mod.xp} XP</span>
+              </div>
+              <h3 class="module-title-text" style="margin-bottom: 4px;">Course ${modIdx + 1}: ${mod.name}</h3>
               <p class="module-desc-text">${mod.desc}</p>
             </div>
             <div class="module-action">
@@ -253,17 +314,6 @@ document.addEventListener('DOMContentLoaded', () => {
           // If locked, show toast and exit
           if (!isUnlocked) {
             showToast(`Complete previous modules to unlock ${mod.name}!`, 'warning');
-            
-            // Pulse lock animation
-            const radial = modCard.querySelector('.locked-radial');
-            if (radial) {
-              radial.style.transform = 'scale(1.15)';
-              radial.style.borderColor = 'var(--danger)';
-              setTimeout(() => {
-                radial.style.transform = 'scale(1)';
-                radial.style.borderColor = 'var(--border-glass)';
-              }, 300);
-            }
             return;
           }
 
@@ -295,6 +345,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         modulesGridContainer.appendChild(modCard);
+      });
+
+      // Filter tabs event listener
+      const filterBtns = document.querySelectorAll('.course-filter-btn');
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const filter = btn.getAttribute('data-filter');
+
+          const allCards = modulesGridContainer.querySelectorAll('.module-card');
+          allCards.forEach(card => {
+            const cardCat = card.getAttribute('data-category');
+            if (filter === 'all' || cardCat === filter) {
+              card.style.display = 'flex';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
       });
     }
 

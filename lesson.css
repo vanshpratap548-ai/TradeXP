@@ -1941,3 +1941,639 @@
     font-size: 0.78rem !important;
   }
 }
+
+/* ================================================================
+   TRADEXP PHASE 3: 5-STAGE LESSON FLOW & RICH ASSESSMENT SYSTEM
+   ================================================================ */
+
+/* --- 5-Stage Stepper Navigation Bar --- */
+.lesson-stages-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  background: rgba(17, 28, 68, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(105, 86, 245, 0.2);
+  border-radius: 16px;
+  overflow-x: auto;
+}
+
+.stage-step-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.stage-step-pill.completed {
+  background: rgba(18, 191, 165, 0.12);
+  border-color: rgba(18, 191, 165, 0.3);
+  color: var(--primary);
+}
+
+.stage-step-pill.active {
+  background: linear-gradient(135deg, rgba(105, 86, 245, 0.25) 0%, rgba(18, 191, 165, 0.15) 100%);
+  border-color: var(--secondary);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(105, 86, 245, 0.35);
+}
+
+.stage-step-icon {
+  font-size: 0.95rem;
+}
+
+.stage-divider-line {
+  flex: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  min-width: 12px;
+}
+
+.stage-divider-line.passed {
+  background: var(--primary);
+}
+
+/* --- Numerical Financial Calculation Challenge --- */
+.calc-card-container {
+  background: rgba(17, 28, 68, 0.5);
+  border: 1px solid rgba(105, 86, 245, 0.25);
+  border-radius: 20px;
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.calc-formula-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 194, 74, 0.12);
+  border: 1px solid rgba(255, 194, 74, 0.3);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.calc-input-wrapper {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0;
+  align-items: center;
+}
+
+.calc-input-field {
+  flex: 1;
+  padding: 12px 16px;
+  background: rgba(11, 17, 40, 0.8);
+  border: 1.5px solid rgba(105, 86, 245, 0.3);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 1.05rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.calc-input-field:focus {
+  outline: none;
+  border-color: var(--secondary);
+  box-shadow: 0 0 12px rgba(105, 86, 245, 0.4);
+}
+
+.calc-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.calc-chip-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.calc-chip-btn:hover {
+  background: rgba(105, 86, 245, 0.15);
+  border-color: var(--secondary);
+  transform: translateY(-1px);
+}
+
+/* --- Candlestick Visual Identification Challenge --- */
+.candlestick-challenge-box {
+  background: rgba(17, 28, 68, 0.5);
+  border: 1px solid rgba(18, 191, 165, 0.25);
+  border-radius: 20px;
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.candlestick-preview-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  background: rgba(11, 17, 40, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  margin: 16px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.candle-meta-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: rgba(18, 191, 165, 0.12);
+  border: 1px solid rgba(18, 191, 165, 0.3);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.candle-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.candle-opt-btn {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.candle-opt-btn:hover:not(:disabled) {
+  background: rgba(105, 86, 245, 0.12);
+  border-color: var(--secondary);
+  transform: translateY(-2px);
+}
+
+.candle-opt-btn.correct {
+  background: rgba(18, 191, 165, 0.18) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+  box-shadow: 0 0 16px rgba(18, 191, 165, 0.3);
+}
+
+.candle-opt-btn.incorrect {
+  background: rgba(255, 107, 135, 0.18) !important;
+  border-color: var(--coral) !important;
+  color: var(--coral) !important;
+  opacity: 0.7;
+}
+
+/* --- Company Comparison Exercise --- */
+.company-compare-box {
+  background: rgba(17, 28, 68, 0.5);
+  border: 1px solid rgba(105, 86, 245, 0.25);
+  border-radius: 20px;
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.companies-duo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 18px 0;
+}
+
+@media (max-width: 640px) {
+  .companies-duo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.company-compare-card {
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(11, 17, 40, 0.7);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.company-compare-card:hover:not(.locked-choice) {
+  border-color: var(--secondary);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(105, 86, 245, 0.2);
+}
+
+.company-compare-card.selected-winner {
+  border-color: var(--primary) !important;
+  background: rgba(18, 191, 165, 0.12) !important;
+  box-shadow: 0 0 20px rgba(18, 191, 165, 0.3) !important;
+}
+
+.company-compare-card.selected-wrong {
+  border-color: var(--coral) !important;
+  background: rgba(255, 107, 135, 0.12) !important;
+}
+
+.company-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.company-logo-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--secondary) 0%, #12BFA5 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.company-metric-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.8rem;
+}
+
+.company-metric-row:last-child {
+  border-bottom: none;
+}
+
+/* --- Portfolio Allocation Exercise --- */
+.portfolio-alloc-container {
+  background: rgba(17, 28, 68, 0.5);
+  border: 1px solid rgba(255, 194, 74, 0.25);
+  border-radius: 20px;
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.alloc-bar-spectrum {
+  height: 18px;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255, 255, 255, 0.05);
+  margin: 16px 0 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.alloc-segment-equity {
+  background: #12BFA5;
+  transition: width 0.3s ease;
+}
+
+.alloc-segment-debt {
+  background: #6956F5;
+  transition: width 0.3s ease;
+}
+
+.alloc-segment-gold {
+  background: #FFC24A;
+  transition: width 0.3s ease;
+}
+
+.alloc-slider-control {
+  margin-bottom: 14px;
+}
+
+.alloc-slider-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* --- ASSESSMENT RESULTS DASHBOARD (PHASE 5) --- */
+.assessment-dashboard {
+  padding: 10px 0;
+}
+
+.score-hero-card {
+  text-align: center;
+  padding: 32px 24px;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.score-hero-card.passed {
+  background: linear-gradient(135deg, rgba(18, 191, 165, 0.15) 0%, rgba(17, 28, 68, 0.8) 100%);
+  border: 1.5px solid rgba(18, 191, 165, 0.4);
+  box-shadow: 0 16px 36px rgba(18, 191, 165, 0.15);
+}
+
+.score-hero-card.failed {
+  background: linear-gradient(135deg, rgba(255, 107, 135, 0.15) 0%, rgba(17, 28, 68, 0.8) 100%);
+  border: 1.5px solid rgba(255, 107, 135, 0.4);
+  box-shadow: 0 16px 36px rgba(255, 107, 135, 0.15);
+}
+
+.score-dial-outer {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 16px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-dial-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.score-dial-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 8;
+}
+
+.score-dial-bar {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s ease-out;
+}
+
+.score-dial-bar.passed {
+  stroke: var(--primary);
+}
+
+.score-dial-bar.failed {
+  stroke: var(--coral);
+}
+
+.score-dial-center {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.score-dial-percent {
+  font-size: 1.8rem;
+  font-weight: 800;
+  font-family: var(--font-display);
+  line-height: 1;
+}
+
+.score-dial-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.status-callout-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.status-callout-pill.passed {
+  background: rgba(18, 191, 165, 0.2);
+  color: var(--primary);
+  border: 1px solid rgba(18, 191, 165, 0.4);
+}
+
+.status-callout-pill.failed {
+  background: rgba(255, 107, 135, 0.2);
+  color: var(--coral);
+  border: 1px solid rgba(255, 107, 135, 0.4);
+}
+
+.results-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .results-stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-metric-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(11, 17, 40, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+
+.stat-metric-card .stat-lbl {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.stat-metric-card .stat-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  font-family: var(--font-display);
+}
+
+/* --- Review Mistakes & Explanations --- */
+.results-review-section {
+  margin-top: 28px;
+  background: rgba(17, 28, 68, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.review-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.review-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-item-card {
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(11, 17, 40, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.review-item-card.correct {
+  border-left: 4px solid var(--primary);
+}
+
+.review-item-card.incorrect {
+  border-left: 4px solid var(--coral);
+}
+
+.review-q-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.review-q-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.review-q-verdict {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+
+.review-q-verdict.correct {
+  background: rgba(18, 191, 165, 0.15);
+  color: var(--primary);
+}
+
+.review-q-verdict.incorrect {
+  background: rgba(255, 107, 135, 0.15);
+  color: var(--coral);
+}
+
+.review-explanation {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* --- Recommended Revision Topics --- */
+.revision-topics-wrapper {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(105, 86, 245, 0.08);
+  border: 1px solid rgba(105, 86, 245, 0.2);
+}
+
+.revision-header {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.revision-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.revision-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Action Buttons in Results --- */
+.results-actions-bar {
+  display: flex;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+  .results-actions-bar {
+    flex-direction: column;
+  }
+}
+
+.btn-retry-assessment {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: rgba(255, 107, 135, 0.15);
+  border: 1.5px solid var(--coral);
+  color: var(--coral);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-retry-assessment:hover {
+  background: var(--coral);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 107, 135, 0.35);
+}
+
