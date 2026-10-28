@@ -3,6 +3,8 @@ from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 import yfinance as yf
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Index
@@ -152,6 +154,18 @@ def fetch_and_cache_yfinance(ticker: str, db: Session) -> List[Dict[str, Any]]:
 # ====================================================================
 @app.get("/")
 def root():
+    index_path = os.path.join(FRONTEND_DIR, "index.html")
+    if os.path.exists(index_path):
+        return FileResponse(index_path)
+    return {
+        "status": "online",
+        "platform": "TradeXP Stock API",
+        "docs": "/docs"
+    }
+
+
+@app.get("/api/status")
+def api_status():
     return {
         "status": "online",
         "platform": "TradeXP Stock API",
@@ -244,3 +258,11 @@ def get_chart_data(ticker: str):
 
     finally:
         db.close()
+
+
+# ====================================================================
+# 6. SERVE FRONTEND APPLICATION FILES (HTML, JS, CSS, IMAGES)
+# ====================================================================
+FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if os.path.isdir(FRONTEND_DIR):
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
