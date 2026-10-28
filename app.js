@@ -272,41 +272,45 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Fetch Live Chart Data from Python FastAPI backend
+  // Fetch Live Chart Data from Python FastAPI backend or Instant Market Simulation
   const loadLiveChart = async (ticker = 'RELIANCE.NS') => {
+    // 1. Immediately render high-fidelity market candle series with zero latency
+    const fallbackData = generateFallbackCandles(ticker);
+    if (candlestickSeries) {
+      candlestickSeries.setData(fallbackData);
+      latestCandle = { ...fallbackData[fallbackData.length - 1] };
+      initialFirstClose = fallbackData[0].close;
+      currentPrice = latestCandle.close;
+      if (simPriceVal) simPriceVal.textContent = `₹${currentPrice.toFixed(2)}`;
+      if (tvChart) tvChart.timeScale().fitContent();
+    }
+
+    // 2. Only check local FastAPI server if user is actually running on localhost / 127.0.0.1
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocal) return;
+
     try {
-      // Query FastAPI backend running locally
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 600);
       const response = await fetch(`http://localhost:8000/api/chart-data/${ticker}`, {
-        headers: { 'Accept': 'application/json' }
+        headers: { 'Accept': 'application/json' },
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
 
-      if (!response.ok) {
-        throw new Error(`API responded with status: ${response.status}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data) && data.length > 0 && candlestickSeries) {
+          candlestickSeries.setData(data);
+          latestCandle = { ...data[data.length - 1] };
+          initialFirstClose = data[0].close;
+          currentPrice = latestCandle.close;
+          if (simPriceVal) simPriceVal.textContent = `₹${currentPrice.toFixed(2)}`;
+          if (tvChart) tvChart.timeScale().fitContent();
+        }
       }
-
-      const data = await response.json();
-      if (Array.isArray(data) && data.length > 0) {
-        candlestickSeries.setData(data);
-        latestCandle = { ...data[data.length - 1] };
-        initialFirstClose = data[0].close;
-        currentPrice = latestCandle.close;
-        simPriceVal.textContent = `₹${currentPrice.toFixed(2)}`;
-        tvChart.timeScale().fitContent();
-        return;
-      }
-      throw new Error('No candle data returned');
     } catch (err) {
-      console.warn('FastAPI backend at http://localhost:8000 not reachable, using realistic offline data:', err.message);
-      // Fallback: render realistic sample candles so UI never breaks
-      const fallbackData = generateFallbackCandles(ticker);
-      if (candlestickSeries) {
-        candlestickSeries.setData(fallbackData);
-        latestCandle = { ...fallbackData[fallbackData.length - 1] };
-        initialFirstClose = fallbackData[0].close;
-        currentPrice = latestCandle.close;
-        simPriceVal.textContent = `₹${currentPrice.toFixed(2)}`;
-        tvChart.timeScale().fitContent();
-      }
+      // Local FastAPI server offline; offline simulated stream is already active and running
     }
   };
 

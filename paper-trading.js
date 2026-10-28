@@ -332,30 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (interval === '5m') intervalSecs = 300;
     if (interval === '15m') intervalSecs = 900;
 
-    // 1. Try querying local FastAPI backend
-    try {
-      const ticker = stock.tickerYf || `${stockId}.NS`;
-      const res = await fetch(`http://localhost:8000/api/chart-data/${ticker}`, { signal: AbortSignal.timeout(1500) });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          currentCandles = data;
-          latestCandle = { ...data[data.length - 1] };
-          stock.currentPrice = latestCandle.close;
-          if (paperCandleSeries) {
-            paperCandleSeries.setData(currentCandles);
-            paperTvChart.timeScale().fitContent();
-          }
-          updateTicker();
-          updateChartPositionOverlay();
-          return;
-        }
-      }
-    } catch (e) {
-      // Backend offline or timeout -> load high-fidelity realistic market history
-    }
-
-    // 2. High-precision realistic NSE candlestick generation
+    // 1. Instantly generate and render realistic NSE candlestick history (0ms latency)
     const candles = [];
     const count = 45;
     const now = Math.floor(Date.now() / 1000);
@@ -378,10 +355,38 @@ document.addEventListener('DOMContentLoaded', () => {
     stock.currentPrice = latestCandle.close;
     if (paperCandleSeries) {
       paperCandleSeries.setData(currentCandles);
-      paperTvChart.timeScale().fitContent();
+      if (paperTvChart) paperTvChart.timeScale().fitContent();
     }
     updateTicker();
     updateChartPositionOverlay();
+
+    // 2. Only attempt local FastAPI server if user is on localhost
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocal) return;
+
+    try {
+      const ticker = stock.tickerYf || `${stockId}.NS`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 600);
+      const res = await fetch(`http://localhost:8000/api/chart-data/${ticker}`, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          currentCandles = data;
+          latestCandle = { ...data[data.length - 1] };
+          stock.currentPrice = latestCandle.close;
+          if (paperCandleSeries) {
+            paperCandleSeries.setData(currentCandles);
+            if (paperTvChart) paperTvChart.timeScale().fitContent();
+          }
+          updateTicker();
+          updateChartPositionOverlay();
+        }
+      }
+    } catch (e) {
+      // Local server offline; instant simulation candles are already active
+    }
   };
 
   const drawChart = () => {

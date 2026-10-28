@@ -17,6 +17,9 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="research.css">
+
+  <!-- TradingView Lightweight Charts Official CDN -->
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body class="research-body">
 
@@ -115,9 +118,11 @@
           </div>
         </div>
         <nav class="header-nav-links">
-          <a href="dashboard.html" class="btn btn-secondary">Dashboard</a>
-          <a href="games.html" class="btn btn-secondary">Trading Games</a>
-          <a href="paper-trading.html" class="btn btn-primary">Paper Trading</a>
+          <button type="button" class="btn btn-secondary" id="open-compare-btn" title="Compare Indian Stocks Side-by-Side">
+            <span class="btn-icon">⚖️</span> Compare Stocks
+          </button>
+          <a href="paper-trading.html" class="btn btn-secondary">Paper Trading</a>
+          <a href="dashboard.html" class="btn btn-primary">Dashboard</a>
         </nav>
       </header>
 
@@ -141,24 +146,28 @@
         <section class="search-bar-section">
           <div class="search-input-wrapper">
             <span class="search-icon">🔍</span>
-            <input type="text" id="terminal-search-input" placeholder="Search by Stock symbol or Company name (e.g. RELIANCE, TCS, SBIN...)" autocomplete="off">
+            <input type="text" id="terminal-search-input" placeholder="Search by Stock symbol or Company name (e.g. RELIANCE, TCS, SBIN, HDFCBANK...)" autocomplete="off">
             <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear Search">&times;</button>
             <div class="search-autocomplete-box" id="search-autocomplete-box">
               <!-- Autocomplete list items loaded here -->
             </div>
           </div>
           <div class="quick-suggest-row">
-            <span class="label">Hot Stocks:</span>
+            <span class="label">Top Indian Equities:</span>
             <button class="suggest-pill" data-symbol="RELIANCE">RELIANCE</button>
             <button class="suggest-pill" data-symbol="TCS">TCS</button>
             <button class="suggest-pill" data-symbol="INFY">INFY</button>
             <button class="suggest-pill" data-symbol="HDFCBANK">HDFC BANK</button>
+            <button class="suggest-pill" data-symbol="ICICIBANK">ICICI BANK</button>
             <button class="suggest-pill" data-symbol="SBIN">SBI</button>
             <button class="suggest-pill" data-symbol="TATAMOTORS">TATA MOTORS</button>
+            <button class="suggest-pill" data-symbol="LT">L&amp;T</button>
+            <button class="suggest-pill" data-symbol="ITC">ITC</button>
+            <button class="suggest-pill" data-symbol="BHARTIARTL">AIRTEL</button>
           </div>
         </section>
 
-        <!-- Professional MacBook-Level Financial Metrics Grid -->
+        <!-- Professional MacBook-Level Financial Metrics Grid (8 Key Ratios) -->
         <div class="terminal-macbook-metrics-grid" id="macbook-metrics-grid">
           <div class="macbook-metric-card">
             <div class="metric-top">
@@ -178,89 +187,140 @@
           </div>
           <div class="macbook-metric-card">
             <div class="metric-top">
-              <span class="m-lbl">52-Week Range</span>
+              <span class="m-lbl">Price-to-Book (P/B)</span>
+              <span class="m-icon">📚</span>
+            </div>
+            <div class="m-val" id="adv-pb-ratio">2.35x</div>
+            <span class="m-sub text-emerald" id="adv-pb-sub">Healthy Tangible Asset Cover</span>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">Return on Equity (ROE)</span>
+              <span class="m-icon">⚡</span>
+            </div>
+            <div class="m-val text-emerald" id="adv-roe-ratio">12.8%</div>
+            <span class="m-sub text-emerald" id="adv-roe-sub">High Capital Efficiency</span>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">ROCE (Capital Employed)</span>
+              <span class="m-icon">💎</span>
+            </div>
+            <div class="m-val" id="adv-roce-ratio">14.6%</div>
+            <span class="m-sub text-muted" id="adv-roce-sub">Strong Core Asset Yield</span>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">Debt-to-Equity Meter</span>
+              <span class="m-icon">⚖️</span>
+            </div>
+            <div class="m-val" id="adv-debt-ratio">0.38</div>
+            <span class="m-sub debt-health-pill text-emerald" id="adv-debt-status">🟢 Safe / Low Leverage</span>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">Operating Margin</span>
+              <span class="m-icon">📊</span>
+            </div>
+            <div class="m-val" id="adv-op-margin">18.5%</div>
+            <span class="m-sub text-emerald" id="adv-margin-sub">+1.2% Expansion YoY</span>
+          </div>
+          <div class="macbook-metric-card">
+            <div class="metric-top">
+              <span class="m-lbl">52-Week Range &amp; Dividend</span>
               <span class="m-icon">🎯</span>
             </div>
             <div class="m-val" id="adv-52w-range">₹2,220 - ₹3,024</div>
             <div class="range-mini-track">
               <div class="range-mini-thumb" id="adv-52w-thumb" style="left: 72%;"></div>
             </div>
-          </div>
-          <div class="macbook-metric-card">
-            <div class="metric-top">
-              <span class="m-lbl">Dividend Yield</span>
-              <span class="m-icon">💰</span>
-            </div>
-            <div class="m-val" id="adv-div-yield">0.38%</div>
-            <span class="m-sub text-muted" id="adv-div-sub">Payout Ratio: 12.4%</span>
-          </div>
-          <div class="macbook-metric-card">
-            <div class="metric-top">
-              <span class="m-lbl">Sector Moat Rating</span>
-              <span class="m-icon">🏰</span>
-            </div>
-            <div class="m-val text-gradient-purple" id="adv-moat-rating">Wide Moat ★★★★★</div>
-            <span class="m-sub text-emerald" id="adv-moat-sub">Network Effect &amp; Scale</span>
+            <span class="m-sub text-muted" id="adv-div-yield">Div: 0.38% (Payout: 12.4%)</span>
           </div>
         </div>
 
-        <!-- Interactive Data-Filter Bar & SVG Price Chart -->
-        <div class="timeframe-filter-bar">
-          <div class="timeframe-label-group">
-            <span class="tf-dot"></span>
-            <span class="tf-title">Price Action &amp; Trend Simulation</span>
-            <span class="tf-symbol" id="adv-chart-symbol">NSE: RELIANCE</span>
-          </div>
-          <div class="timeframe-btn-group" id="adv-timeframe-selector">
-            <button type="button" class="tf-btn active" data-tf="1D">1D</button>
-            <button type="button" class="tf-btn" data-tf="1W">1W</button>
-            <button type="button" class="tf-btn" data-tf="1M">1M</button>
-            <button type="button" class="tf-btn" data-tf="1Y">1Y</button>
-          </div>
-        </div>
+        <!-- Professional TradingView Candlestick Chart Panel -->
+        <div class="adv-chart-card glass-panel">
+          <div class="research-chart-toolbar">
+            <div class="chart-stock-identity">
+              <div class="chart-logo-badge" id="chart-logo-badge">
+                <!-- SVG logo injected by JS -->
+                <svg viewBox="0 0 40 40" class="company-logo-svg"><circle cx="20" cy="20" r="18" fill="#003399"/><path d="M12 28 L20 12 L28 28 Z" fill="#E31837"/><circle cx="20" cy="22" r="4" fill="#FFFFFF"/></svg>
+              </div>
+              <div class="chart-stock-meta">
+                <div class="meta-headline">
+                  <span class="stock-sym-text" id="adv-chart-symbol">NSE: RELIANCE</span>
+                  <span class="stock-name-sub" id="adv-chart-name">Reliance Industries Ltd.</span>
+                  <span class="stock-live-badge"><span class="pulse-dot"></span>SIMULATED REAL-TIME (15m Delayed)</span>
+                </div>
+                <div class="meta-price-row">
+                  <span class="live-price" id="adv-chart-price">₹2,450.60</span>
+                  <span class="live-change badge-emerald" id="adv-chart-change">+1.42%</span>
+                </div>
+              </div>
+            </div>
 
-        <div class="adv-chart-card">
-          <svg class="adv-chart-canvas" id="adv-price-chart-svg" viewBox="0 0 800 180" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="chart-grad-emerald" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <line x1="0" y1="40" x2="800" y2="40" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
-            <line x1="0" y1="90" x2="800" y2="90" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
-            <line x1="0" y1="140" x2="800" y2="140" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4,4"/>
-            <path id="adv-chart-area" d="" fill="url(#chart-grad-emerald)"/>
-            <path id="adv-chart-path" d="" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
+            <!-- Real-time Interactive OHLC Tooltip -->
+            <div class="chart-ohlc-display" id="chart-ohlc-display">
+              <span class="ohlc-item"><span class="lbl">O:</span> <strong id="ohlc-open">₹2,445.00</strong></span>
+              <span class="ohlc-item"><span class="lbl">H:</span> <strong id="ohlc-high">₹2,472.00</strong></span>
+              <span class="ohlc-item"><span class="lbl">L:</span> <strong id="ohlc-low">₹2,438.50</strong></span>
+              <span class="ohlc-item"><span class="lbl">C:</span> <strong id="ohlc-close">₹2,450.60</strong></span>
+              <span class="ohlc-item"><span class="lbl">Vol:</span> <strong id="ohlc-vol">2.85M</strong></span>
+            </div>
+
+            <!-- Chart Toolbar Controls -->
+            <div class="chart-controls-group">
+              <div class="chart-mode-toggle">
+                <button type="button" class="chart-btn-tool active" id="chart-type-candle" title="Candlestick Chart">🕯️ Candles</button>
+                <button type="button" class="chart-btn-tool" id="chart-type-line" title="Line Area Chart">📈 Line</button>
+              </div>
+              <div class="chart-indicator-toggle">
+                <button type="button" class="chart-btn-tool active" id="toggle-ema-btn" title="20 EMA Overlay">EMA (20)</button>
+                <button type="button" class="chart-btn-tool active" id="toggle-vol-btn" title="Volume Bars">Vol</button>
+              </div>
+              <div class="timeframe-btn-group" id="adv-timeframe-selector">
+                <button type="button" class="tf-btn active" data-tf="1D">1D</button>
+                <button type="button" class="tf-btn" data-tf="1W">1W</button>
+                <button type="button" class="tf-btn" data-tf="1M">1M</button>
+                <button type="button" class="tf-btn" data-tf="1Y">1Y</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TradingView Lightweight Charts Mount Container -->
+          <div class="research-tvchart-wrapper">
+            <div id="research-tvchart" style="width: 100%; height: 320px;"></div>
+          </div>
         </div>
 
       <!-- Terminal content workspace -->
       <div class="terminal-screen-content" id="terminal-screen-content">
         
-        <!-- Welcome Screen / Empty State -->
+        <!-- Welcome Screen / Company Explorer -->
         <div class="welcome-screen" id="welcome-screen">
           <div class="welcome-card glass-panel">
-            <span class="terminal-symbol">🖥️</span>
-            <h2>Welcome to TradeXP Research Terminal</h2>
-            <p>Conduct detailed, startup-grade fundamental and qualitative research on India's top conglomerates. Use the search bar above or choose a quick-suggested stock to inspect SWOT matrices, management profiles, and financial indicators.</p>
-            
-            <div class="featured-cards-grid">
-              <div class="f-card stock-trigger" data-symbol="RELIANCE">
-                <span class="badge green">NSE: RELIANCE</span>
-                <h3>Reliance Industries</h3>
-                <p>Energy, retail, telecom, and digital services giant.</p>
+            <div class="explorer-hero-header">
+              <div class="hero-tag-badge">
+                <span class="tag-sparkle">🇮🇳</span>
+                <span>Indian Equities Company Explorer</span>
               </div>
-              <div class="f-card stock-trigger" data-symbol="TATAMOTORS">
-                <span class="badge green">NSE: TATAMOTORS</span>
-                <h3>Tata Motors</h3>
-                <p>Leading auto brand expanding into premium Electric Vehicles.</p>
-              </div>
-              <div class="f-card stock-trigger" data-symbol="HDFCBANK">
-                <span class="badge green">NSE: HDFCBANK</span>
-                <h3>HDFC Bank</h3>
-                <p>India's largest private sector bank by assets and network.</p>
-              </div>
+              <h2>Institutional-Grade Stock Analysis &amp; SWOT</h2>
+              <p>Explore verified fundamentals, balance sheet health, moat ratings, and AI breakdowns for India's blue-chip leaders across NSE &amp; BSE.</p>
+            </div>
+
+            <!-- Sector Filter Tabs -->
+            <div class="company-sector-filter-tabs" id="company-sector-filter-tabs">
+              <button type="button" class="sector-tab-btn active" data-sector="ALL">All Equities (10)</button>
+              <button type="button" class="sector-tab-btn" data-sector="Banking">Banking &amp; Finance (3)</button>
+              <button type="button" class="sector-tab-btn" data-sector="IT">IT &amp; Tech (2)</button>
+              <button type="button" class="sector-tab-btn" data-sector="Conglomerate">Conglomerate &amp; Energy (1)</button>
+              <button type="button" class="sector-tab-btn" data-sector="Automobile">Automobile &amp; Infra (2)</button>
+              <button type="button" class="sector-tab-btn" data-sector="FMCG">FMCG &amp; Telecom (2)</button>
+            </div>
+
+            <!-- 10 Featured Company Cards Grid -->
+            <div class="featured-cards-grid company-explorer-grid" id="company-explorer-grid">
+              <!-- Dynamically populated with accurate SVG logos and real metrics -->
             </div>
           </div>
         </div>
@@ -271,16 +331,19 @@
           <!-- Report Header -->
           <div class="report-header-card glass-panel">
             <div class="header-main-details">
-              <div class="company-logo-circle" id="report-logo-char">R</div>
+              <div class="company-logo-container" id="report-company-logo">
+                <!-- SVG logo injected by JS -->
+              </div>
               <div class="company-titles">
                 <div class="symbol-row">
                   <h2 id="report-company-name">Reliance Industries Limited</h2>
                   <span class="stock-tag" id="report-symbol-tag">NSE: RELIANCE</span>
+                  <span class="verified-fin-badge">✓ Verified Indian Bluechip</span>
                 </div>
                 <div class="meta-row">
                   <span class="meta-item"><strong style="color: var(--text-main);">Sector:</strong> <span id="report-sector">Conglomerate</span></span>
                   <span class="meta-divider">|</span>
-                  <span class="meta-item"><strong style="color: var(--text-main);">Industry:</strong> <span id="report-industry">Oil & Gas, Retail, Telecom</span></span>
+                  <span class="meta-item"><strong style="color: var(--text-main);">Industry:</strong> <span id="report-industry">Oil &amp; Gas, Retail, Telecom</span></span>
                   <span class="meta-divider">|</span>
                   <span class="meta-item"><strong style="color: var(--text-main);">HQ:</strong> <span id="report-hq">Mumbai, Maharashtra</span></span>
                 </div>
@@ -289,7 +352,7 @@
             
             <div class="header-metrics">
               <div class="metric-box">
-                <span class="label">MOCK VALUE</span>
+                <span class="label">SIMULATED NSE PRICE</span>
                 <span class="value" id="report-price">₹2,450.00</span>
                 <span class="change green" id="report-change">+1.45%</span>
               </div>
@@ -747,6 +810,56 @@
       </div>
 
     </main>
+  </div>
+
+  <!-- ================= COMPANY COMPARISON MODAL ================= -->
+  <div class="compare-modal-backdrop" id="compare-modal-backdrop" style="display: none;">
+    <div class="compare-modal-card glass-panel">
+      <div class="compare-modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">⚖️</span>
+          <div>
+            <h3>Indian Bluechips Side-by-Side Comparison</h3>
+            <p class="modal-sub">Compare valuation, profitability, balance sheet leverage, and moat strength.</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="close-compare-modal-btn" aria-label="Close Comparison Modal">&times;</button>
+      </div>
+
+      <!-- Company Pickers -->
+      <div class="compare-select-row">
+        <div class="compare-select-box">
+          <label for="compare-select-1">Company 1:</label>
+          <select id="compare-select-1" class="compare-dropdown"></select>
+        </div>
+        <div class="compare-vs-badge">VS</div>
+        <div class="compare-select-box">
+          <label for="compare-select-2">Company 2:</label>
+          <select id="compare-select-2" class="compare-dropdown"></select>
+        </div>
+      </div>
+
+      <!-- Side-by-side Table -->
+      <div class="compare-table-wrapper">
+        <table class="compare-matrix-table" id="compare-matrix-table">
+          <thead>
+            <tr>
+              <th>Financial Metric</th>
+              <th id="th-comp-1">Company 1</th>
+              <th id="th-comp-2">Company 2</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody">
+            <!-- Injected by research.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="compare-modal-footer">
+        <span class="footer-note">● Verified educational metrics from simulated NSE annual reports.</span>
+        <button type="button" class="btn btn-primary" id="btn-analyze-leader">Open Analysis for Leading Stock →</button>
+      </div>
+    </div>
   </div>
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
