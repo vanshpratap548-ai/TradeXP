@@ -3,38 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home — TradeXP</title>
-  <meta name="description" content="Personalized trading and financial learning portal for Indian beginners. Learn, explore, and trade risk-free.">
+  <title>Trading Dashboard — TradeXP Financial Workspace</title>
+  <meta name="description" content="Professional Indian trading dashboard and educational workspace. Practice simulated trading, analyze market indices, and learn stock trading risk-free.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23111C44%22/><path d=%22M25,70 L40,45 L55,55 L75,25%22 fill=%22none%22 stroke=%22%2312BFA5%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><circle cx=%2275%22 cy=%2225%22 r=%228%22 fill=%22%236956F5%22/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="sidebar-nav.css">
   <link rel="stylesheet" href="home.css">
 </head>
 <body class="home-body">
 
-  <!-- ================= TOP NAVIGATION BAR ================= -->
-  <header class="home-navbar">
+  <!-- ================= TOP FINTECH HEADER ================= -->
+  <header class="home-navbar" id="top-header">
     <div class="home-container home-nav-flex">
-      <a href="home.html" class="home-brand-logo">
-        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="32" height="32" rx="8" fill="#111C44"/>
-          <path d="M7 23V9" stroke="#6956F5" stroke-width="3" stroke-linecap="round"/>
-          <path d="M7 23H25" stroke="#111C44" stroke-width="2"/>
-          <path d="M11 19L16 13L20 16L26 8" stroke="#12BFA5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="26" cy="8" r="3" fill="#FFC24A"/>
-        </svg>
-        <span>Trade<span style="color: #12BFA5;">XP</span></span>
-      </a>
+      
+      <!-- Brand & Workspace Tag -->
+      <div class="brand-group">
+        <a href="home.html" class="home-brand-logo" aria-label="TradeXP Dashboard Home">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="8" fill="#111C44"/>
+            <path d="M7 23V9" stroke="#6956F5" stroke-width="3" stroke-linecap="round"/>
+            <path d="M7 23H25" stroke="#111C44" stroke-width="2"/>
+            <path d="M11 19L16 13L20 16L26 8" stroke="#12BFA5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="26" cy="8" r="3" fill="#FFC24A"/>
+          </svg>
+          <span>Trade<span style="color: #12BFA5;">XP</span></span>
+        </a>
+        <span class="workspace-pill-tag">FINANCIAL WORKSPACE</span>
+      </div>
 
-      <div class="home-nav-right">
-        <!-- User Profile Pill -->
-        <div class="home-user-pill" id="nav-user-pill" title="View Profile">
-          <div class="home-avatar-circle" id="home-avatar">VP</div>
-          <span class="home-username-span" id="home-user-name">Vansh</span>
+      <!-- Center Live Date & Real-Time Clock (Task 3 Requirement) -->
+      <div class="header-live-clock-strip" aria-label="Current Date and Device Time">
+        <div class="clock-item date-item">
+          <span class="clock-icon">📅</span>
+          <span class="live-clock-date" id="header-clock-date">Thu, Oct 29, 2026</span>
         </div>
+        <div class="clock-divider"></div>
+        <div class="clock-item time-item">
+          <span class="live-pulse-dot"></span>
+          <span class="live-clock-time" id="header-clock-time">08:00:00 PM</span>
+        </div>
+      </div>
+
+      <!-- Right Header Actions (Guest Countdown, Profile Pill & Hamburger) -->
+      <div class="home-nav-right">
+        
+        <!-- Live Session Countdown Badge (Task 3 Requirement) -->
+        <div class="guest-session-timer-badge" id="guest-header-countdown-badge" title="Guest Session Remaining (120 min max)">
+          <span class="timer-icon">⏱️</span>
+          <span class="timer-text">Session: <strong class="guest-countdown-timer" id="guest-header-countdown">01:59:59</strong></span>
+        </div>
+
+        <!-- User Profile Pill & Dropdown Trigger -->
+        <div class="home-user-pill" id="nav-user-pill" title="View Trader Profile & Session Details" tabindex="0" role="button" aria-haspopup="true">
+          <div class="home-avatar-circle" id="home-avatar">GT</div>
+          <div class="user-meta-compact">
+            <span class="home-username-span" id="home-user-name">Guest Trader</span>
+            <span class="user-role-sub">Guest Session</span>
+          </div>
+          <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+
+        <!-- Quick Logout Icon Button -->
+        <button type="button" class="quick-logout-btn" id="header-logout-btn" title="Exit Guest Session" aria-label="Logout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </button>
 
         <!-- Hamburger Drawer Button -->
         <button type="button" class="tradexp-hamburger-btn" id="home-hamburger-btn" aria-label="Open Navigation Menu">
@@ -43,39 +78,49 @@
           <span></span>
         </button>
       </div>
+
     </div>
   </header>
 
-  <!-- ================= MARKET QUICK TICKER STRIP ================= -->
-  <aside class="market-quick-strip">
-    <div class="home-container">
+  <!-- ================= MARKET OVERVIEW QUICK TICKER STRIP ================= -->
+  <aside class="market-quick-strip" aria-label="Indian Market Indices Ticker">
+    <div class="home-container ticker-container">
+      <div class="ticker-label-badge">
+        <span class="pulse-indicator"></span>
+        <span>SIMULATED INDICES</span>
+      </div>
       <div class="ticker-items-flex">
-        <div class="ticker-item">
+        <div class="ticker-item" data-symbol="NIFTY">
           <span class="ticker-name">NIFTY 50</span>
           <span class="ticker-price">24,850.20</span>
-          <span class="ticker-badge bullish">+0.65% ▲</span>
+          <span class="ticker-badge bullish">+142.30 (+0.58%) ▲</span>
         </div>
-        <div class="ticker-item">
+        <div class="ticker-item" data-symbol="SENSEX">
           <span class="ticker-name">SENSEX</span>
           <span class="ticker-price">81,420.50</span>
-          <span class="ticker-badge bullish">+0.58% ▲</span>
+          <span class="ticker-badge bullish">+380.15 (+0.47%) ▲</span>
         </div>
-        <div class="ticker-item">
+        <div class="ticker-item" data-symbol="BANKNIFTY">
           <span class="ticker-name">BANK NIFTY</span>
           <span class="ticker-price">51,340.10</span>
-          <span class="ticker-badge bullish">+0.82% ▲</span>
+          <span class="ticker-badge bullish">+410.60 (+0.81%) ▲</span>
         </div>
-        <div class="ticker-item">
+        <div class="ticker-item" data-symbol="INDIAVIX">
+          <span class="ticker-name">INDIA VIX</span>
+          <span class="ticker-price">12.85</span>
+          <span class="ticker-badge bearish">-0.42 (-3.16%) ▼</span>
+        </div>
+        <div class="ticker-item" data-symbol="RELIANCE">
           <span class="ticker-name">RELIANCE</span>
           <span class="ticker-price">₹2,740.00</span>
           <span class="ticker-badge bullish">+1.20% ▲</span>
         </div>
-        <div class="ticker-item">
+        <div class="ticker-item" data-symbol="TCS">
           <span class="ticker-name">TCS</span>
           <span class="ticker-price">₹4,120.00</span>
           <span class="ticker-badge bullish">+0.75% ▲</span>
         </div>
-        <div class="ticker-item">
+        <div class="ticker-item" data-symbol="HDFCBANK">
           <span class="ticker-name">HDFC BANK</span>
           <span class="ticker-price">₹1,668.50</span>
           <span class="ticker-badge bearish">-0.15% ▼</span>
@@ -85,121 +130,320 @@
   </aside>
 
   <!-- ================= MAIN DASHBOARD BODY ================= -->
-  <main class="home-container">
+  <main class="home-container main-dashboard-layout">
     
-    <!-- Welcome Header Section -->
-    <section class="home-welcome-section">
-      <div class="greeting-time-tag">
-        <span class="greeting-time-icon" id="home-time-icon">🌅</span>
-        <span id="home-time-tag">Morning Market Briefing</span>
+    <!-- 1. Welcome Greeting & Status Banner -->
+    <section class="dashboard-greeting-hero">
+      <div class="greeting-left">
+        <div class="greeting-time-tag">
+          <span class="greeting-time-icon" id="home-time-icon">⚡</span>
+          <span id="home-time-tag">Active Trading Workspace</span>
+          <span class="guest-session-tag">2-Hour Active Session</span>
+        </div>
+        <h1 class="home-headline" id="home-greeting-headline">
+          Welcome, <span class="gradient-text" id="greeting-display-name">Trader</span>
+        </h1>
+        <p class="home-subheadline">
+          Welcome to your TradeXP personal financial command center. Practice real-time simulated orders, track market movements, and advance your trading skills risk-free.
+        </p>
       </div>
-      <h1 class="home-headline" id="home-greeting-headline">
-        Good Morning, <span style="color: #12BFA5;">Trader!</span>
-      </h1>
-      <p class="home-subheadline">What would you like to explore today?</p>
+
+      <div class="greeting-right-card">
+        <div class="guest-status-box">
+          <div class="status-top">
+            <span class="status-title">⏱️ Session Expiry Timer</span>
+            <span class="status-chip active">Active</span>
+          </div>
+          <div class="status-countdown-large">
+            <span class="guest-countdown-timer" id="hero-countdown-timer">01:59:59</span>
+          </div>
+          <p class="status-note">
+            Your guest session expires automatically in 120 minutes. Refreshing will never reset or extend this window.
+          </p>
+        </div>
+      </div>
     </section>
 
-    <!-- Four Large Interactive Gateway Cards -->
-    <section class="home-cards-grid" aria-label="Core Feature Gateways">
+    <!-- 2. Dual Financial Workspace Row: Virtual Capital + TradingView-Style Chart -->
+    <section class="dashboard-workspace-grid" aria-label="Trading Capital and Market Overview">
       
-      <!-- Card 1: Learn Trading -->
-      <a href="dashboard.html" class="feature-portal-card card-theme-purple">
-        <div>
-          <div class="card-top-row">
-            <div class="card-icon-box icon-purple-bg">📚</div>
-            <span class="card-badge-pill" style="color: #8B7EFF; border-color: rgba(105, 86, 245, 0.3);">Duolingo Style</span>
+      <!-- Panel A: Virtual Trading Balance & Capital Card -->
+      <div class="fintech-panel capital-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-icon">💼</span>
+            <div>
+              <h2 class="panel-title">Virtual Trading Portfolio</h2>
+              <span class="panel-subtitle">Paper Trading Capital &amp; Margin</span>
+            </div>
           </div>
-          <h2 class="card-title">Learn Trading</h2>
-          <p class="card-desc">
-            Master the stock market through colorful gamified chapters, simple financial analogies, and interactive quizzes.
-          </p>
+          <span class="sandbox-mode-pill">₹10,00,000 Sandbox</span>
         </div>
-        <div class="card-action-row" style="color: #8B7EFF;">
-          <span>Explore Academy Lessons</span>
-          <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </div>
-      </a>
 
-      <!-- Card 2: Explore Stocks -->
-      <a href="research.html" class="feature-portal-card card-theme-emerald">
-        <div>
-          <div class="card-top-row">
-            <div class="card-icon-box icon-emerald-bg">🔍</div>
-            <span class="card-badge-pill" style="color: #12BFA5; border-color: rgba(18, 191, 165, 0.3);">TradingView Tech</span>
+        <!-- Big Capital Display -->
+        <div class="capital-balance-hero">
+          <span class="balance-label">Total Portfolio Equity</span>
+          <div class="balance-number" id="portfolio-equity-display">₹10,00,000<span class="cents">.00</span></div>
+          <div class="balance-change positive">
+            <span class="change-icon">▲</span>
+            <span class="change-amount" id="portfolio-pnl-display">+₹0.00 (0.00%)</span>
+            <span class="change-period">Today's P&amp;L</span>
           </div>
-          <h2 class="card-title">Explore Stocks</h2>
-          <p class="card-desc">
-            Analyze 10 Indian market leaders like Reliance, TCS, and HDFC Bank with TradingView charts, balance sheets, and key ratios.
-          </p>
         </div>
-        <div class="card-action-row" style="color: #12BFA5;">
-          <span>Open Analytics Terminal</span>
-          <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </div>
-      </a>
 
-      <!-- Card 3: Practice Trading -->
-      <a href="paper-trading.html" class="feature-portal-card card-theme-blue">
-        <div>
-          <div class="card-top-row">
-            <div class="card-icon-box icon-blue-bg">📈</div>
-            <span class="card-badge-pill" style="color: #4C8DEA; border-color: rgba(76, 141, 234, 0.3);">₹10,00,000 Sandbox</span>
+        <!-- Metrics Grid -->
+        <div class="capital-stats-grid">
+          <div class="stat-card">
+            <span class="stat-name">Available Margin</span>
+            <span class="stat-val emerald" id="portfolio-margin-display">₹10,00,000.00</span>
           </div>
-          <h2 class="card-title">Practice Trading</h2>
-          <p class="card-desc">
-            Simulate real trades risk-free. Execute market and limit orders with live simulated price action with zero financial risk.
-          </p>
+          <div class="stat-card">
+            <span class="stat-name">Total Invested</span>
+            <span class="stat-val" id="portfolio-invested-display">₹0.00</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-name">Open Positions</span>
+            <span class="stat-val purple" id="portfolio-positions-count">0 Active</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-name">Execution Mode</span>
+            <span class="stat-val cyan">Simulated NSE</span>
+          </div>
         </div>
-        <div class="card-action-row" style="color: #4C8DEA;">
-          <span>Launch Trading Simulator</span>
-          <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </div>
-      </a>
 
-      <!-- Card 4: Ask AI Mentor -->
-      <a href="ai.html" class="feature-portal-card card-theme-gold">
-        <div>
-          <div class="card-top-row">
-            <div class="card-icon-box icon-gold-bg">🤖</div>
-            <span class="card-badge-pill" style="color: #FFC24A; border-color: rgba(255, 194, 74, 0.3);">Beginner Coach</span>
+        <!-- Action CTAs -->
+        <div class="capital-actions-row">
+          <a href="paper-trading.html" class="fintech-btn primary-btn">
+            <span>🚀 Launch Paper Trading</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+          <button type="button" class="fintech-btn secondary-btn" id="btn-reset-virtual-portfolio" title="Reset cash to ₹10 Lakhs">
+            <span>↺ Reset Portfolio</span>
+          </button>
+        </div>
+
+        <div class="capital-security-disclaimer">
+          <span class="shield-icon">🛡️</span>
+          <span>Zero financial risk. Capital, balances, and orders are 100% simulated for educational practice.</span>
+        </div>
+      </div>
+
+      <!-- Panel B: Market Overview & TradingView-Style Interactive Chart -->
+      <div class="fintech-panel chart-panel">
+        <div class="panel-header chart-panel-header">
+          <div class="chart-symbol-tabs" role="tablist">
+            <button type="button" class="chart-tab active" data-symbol="NIFTY" role="tab" aria-selected="true">NIFTY 50</button>
+            <button type="button" class="chart-tab" data-symbol="SENSEX" role="tab" aria-selected="false">SENSEX</button>
+            <button type="button" class="chart-tab" data-symbol="BANKNIFTY" role="tab" aria-selected="false">BANK NIFTY</button>
+            <button type="button" class="chart-tab" data-symbol="RELIANCE" role="tab" aria-selected="false">RELIANCE</button>
           </div>
-          <h2 class="card-title">Ask AI Mentor</h2>
-          <p class="card-desc">
-            Get instant, jargon-free explanations about options, candlestick formations, and assessment errors in plain, friendly English.
-          </p>
+
+          <!-- Timeframe Selector -->
+          <div class="chart-timeframe-pills" role="group" aria-label="Chart Timeframe">
+            <button type="button" class="tf-btn active" data-tf="1D">1D</button>
+            <button type="button" class="tf-btn" data-tf="1W">1W</button>
+            <button type="button" class="tf-btn" data-tf="1M">1M</button>
+            <button type="button" class="tf-btn" data-tf="1Y">1Y</button>
+          </div>
         </div>
-        <div class="card-action-row" style="color: #FFC24A;">
-          <span>Chat with AI Coach</span>
-          <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+
+        <!-- Price Headline & OHLC -->
+        <div class="chart-quote-strip">
+          <div class="quote-primary">
+            <span class="active-symbol-title" id="chart-symbol-title">NIFTY 50</span>
+            <span class="active-symbol-price" id="chart-symbol-price">24,850.20</span>
+            <span class="active-symbol-change positive" id="chart-symbol-change">+142.30 (+0.58%) ▲</span>
+          </div>
+          <div class="quote-ohlc" id="chart-ohlc-display">
+            <span>O: <strong>24,710.00</strong></span>
+            <span>H: <strong>24,890.40</strong></span>
+            <span>L: <strong>24,690.10</strong></span>
+            <span>C: <strong>24,850.20</strong></span>
+          </div>
         </div>
-      </a>
+
+        <!-- Interactive SVG Chart Canvas Container -->
+        <div class="chart-canvas-wrapper" id="chart-canvas-wrapper">
+          <svg id="interactive-trading-chart" viewBox="0 0 700 280" preserveAspectRatio="none" class="chart-svg">
+            <defs>
+              <linearGradient id="chartGradientGreen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#12BFA5" stop-opacity="0.35"/>
+                <stop offset="90%" stop-color="#12BFA5" stop-opacity="0.01"/>
+              </linearGradient>
+              <linearGradient id="chartGradientPurple" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6956F5" stop-opacity="0.35"/>
+                <stop offset="90%" stop-color="#6956F5" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Grid Lines -->
+            <line x1="0" y1="50" x2="700" y2="50" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3"/>
+            <line x1="0" y1="110" x2="700" y2="110" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3"/>
+            <line x1="0" y1="170" x2="700" y2="170" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3"/>
+            <line x1="0" y1="230" x2="700" y2="230" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3"/>
+
+            <!-- Volume Bars (bottom) -->
+            <g id="chart-volume-bars" opacity="0.45">
+              <!-- Dynamically rendered -->
+            </g>
+
+            <!-- Chart Area Fill -->
+            <path id="chart-area-path" d="" fill="url(#chartGradientGreen)"/>
+
+            <!-- Chart Main Price Line -->
+            <path id="chart-line-path" d="" fill="none" stroke="#12BFA5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Active Hover Point & Crosshair -->
+            <circle id="chart-hover-dot" cx="-10" cy="-10" r="5" fill="#FFFFFF" stroke="#12BFA5" stroke-width="2.5" opacity="0"/>
+            <line id="chart-crosshair-v" x1="0" y1="0" x2="0" y2="280" stroke="rgba(255,255,255,0.25)" stroke-dasharray="3,3" opacity="0"/>
+          </svg>
+
+          <!-- Floating Tooltip -->
+          <div id="chart-tooltip" class="chart-tooltip hidden">
+            <span class="tooltip-time" id="tooltip-time">--</span>
+            <span class="tooltip-price" id="tooltip-price">--</span>
+          </div>
+
+          <!-- Bottom Label -->
+          <div class="chart-watermark-label">
+            <span>TradingView-Style Visual Presentation &bull; Simulated Indian Market Data</span>
+          </div>
+        </div>
+
+        <!-- Technical Indicator Strip -->
+        <div class="chart-indicators-footer">
+          <div class="indicator-chip">
+            <span class="ind-name">RSI (14):</span>
+            <span class="ind-val emerald">58.4 (Neutral Bullish)</span>
+          </div>
+          <div class="indicator-chip">
+            <span class="ind-name">MACD:</span>
+            <span class="ind-val purple">Bullish Crossover</span>
+          </div>
+          <div class="indicator-chip">
+            <span class="ind-name">50-DMA:</span>
+            <span class="ind-val cyan">Trading Above Support</span>
+          </div>
+        </div>
+
+      </div>
 
     </section>
 
-    <!-- TradeXP Free Learning Hub Banner -->
-    <div style="margin: 28px 0; background: linear-gradient(135deg, rgba(105, 86, 245, 0.16), rgba(18, 191, 165, 0.12)); border: 1px solid rgba(18, 191, 165, 0.35); border-radius: 16px; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-      <div style="display: flex; align-items: center; gap: 18px;">
-        <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(18, 191, 165, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(18, 191, 165, 0.4);">
-          🎬
-        </div>
+    <!-- 3. Quick Access Gateways (5 Core Pillars) -->
+    <section class="home-quick-access-section" aria-label="Platform Core Gateways">
+      <div class="section-heading-row">
         <div>
-          <span style="font-size: 0.72rem; font-weight: 800; background: rgba(105, 86, 245, 0.25); color: #8B7EFF; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">New in Phase 2</span>
-          <h3 style="font-size: 1.15rem; font-weight: 700; margin: 4px 0 2px; color: var(--text-main, #FFFFFF);">TradeXP Learning Hub &bull; Learn Beyond the Classroom</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted, #94A3B8); margin: 0;">Discover free curated video masterclasses from Zerodha Varsity, NISM, and top financial educators.</p>
+          <span class="section-tag-pill">QUICK ACCESS GATEWAYS</span>
+          <h2 class="section-main-title">TradeXP Core Modules</h2>
         </div>
+        <p class="section-desc-text">Everything you need to master the Indian stock market from beginner fundamentals to simulated execution.</p>
       </div>
-      <a href="hub.html" class="auth-submit-btn" style="text-decoration: none; padding: 10px 20px; font-size: 0.88rem; width: auto; display: inline-flex; align-items: center; gap: 8px;">
-        <span>Open Learning Hub</span>
-        <span>→</span>
-      </a>
-    </div>
 
-    <!-- ================= CURRENT STOCK MARKET NEWS ================= -->
-    <section class="home-news-section" aria-label="Stock Market News">
+      <div class="home-cards-grid five-cards-layout">
+        
+        <!-- Card 1: Learn Trading -->
+        <a href="dashboard.html" class="feature-portal-card card-theme-purple">
+          <div class="card-inner-top">
+            <div class="card-top-row">
+              <div class="card-icon-box icon-purple-bg">📚</div>
+              <span class="card-badge-pill pill-purple">Academy</span>
+            </div>
+            <h3 class="card-title">Learn Trading</h3>
+            <p class="card-desc">
+              Step-by-step interactive courses from stock market basics to candlestick setups and technical analysis with smart quizzes.
+            </p>
+          </div>
+          <div class="card-action-row text-purple">
+            <span>Start Academy Lessons</span>
+            <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </a>
+
+        <!-- Card 2: Explore Stocks -->
+        <a href="research.html" class="feature-portal-card card-theme-emerald">
+          <div class="card-inner-top">
+            <div class="card-top-row">
+              <div class="card-icon-box icon-emerald-bg">🔍</div>
+              <span class="card-badge-pill pill-emerald">Screener</span>
+            </div>
+            <h3 class="card-title">Explore Stocks</h3>
+            <p class="card-desc">
+              Inspect top Indian market giants including Reliance, TCS, and HDFC Bank with TradingView charts, financials, and key metrics.
+            </p>
+          </div>
+          <div class="card-action-row text-emerald">
+            <span>Open Research Terminal</span>
+            <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </a>
+
+        <!-- Card 3: Paper Trading -->
+        <a href="paper-trading.html" class="feature-portal-card card-theme-blue">
+          <div class="card-inner-top">
+            <div class="card-top-row">
+              <div class="card-icon-box icon-blue-bg">📈</div>
+              <span class="card-badge-pill pill-blue">₹10L Sandbox</span>
+            </div>
+            <h3 class="card-title">Paper Trading</h3>
+            <p class="card-desc">
+              Execute live simulated market and limit buy/sell orders. Manage realistic stop-losses with zero real financial exposure.
+            </p>
+          </div>
+          <div class="card-action-row text-blue">
+            <span>Launch Simulator</span>
+            <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </a>
+
+        <!-- Card 4: Ask AI Mentor -->
+        <a href="ai.html" class="feature-portal-card card-theme-gold">
+          <div class="card-inner-top">
+            <div class="card-top-row">
+              <div class="card-icon-box icon-gold-bg">🤖</div>
+              <span class="card-badge-pill pill-gold">AI Coach</span>
+            </div>
+            <h3 class="card-title">Ask AI Mentor</h3>
+            <p class="card-desc">
+              Get instant, jargon-free explanations on options, candlesticks, and market formulas tailored for Indian beginner traders.
+            </p>
+          </div>
+          <div class="card-action-row text-gold">
+            <span>Chat with AI Coach</span>
+            <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </a>
+
+        <!-- Card 5: Free Learning Hub -->
+        <a href="hub.html" class="feature-portal-card card-theme-cyan">
+          <div class="card-inner-top">
+            <div class="card-top-row">
+              <div class="card-icon-box icon-cyan-bg">🎬</div>
+              <span class="card-badge-pill pill-cyan">Video Hub</span>
+            </div>
+            <h3 class="card-title">Free Learning Hub</h3>
+            <p class="card-desc">
+              Watch curated masterclasses from Zerodha Varsity, NISM, and leading Indian financial educators covering all market topics.
+            </p>
+          </div>
+          <div class="card-action-row text-cyan">
+            <span>Explore Video Hub</span>
+            <svg class="action-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- 4. Current Market News Section -->
+    <section class="home-news-section" aria-label="Stock Market News Feed">
       <div class="news-section-header">
         <div class="news-title-group">
-          <span style="font-size: 1.4rem;">📰</span>
-          <h2 class="news-section-title">Current Market News</h2>
+          <span class="news-icon">📰</span>
+          <div>
+            <h2 class="news-section-title">Current Indian Market News</h2>
+            <span class="news-subtitle">Verified headlines from leading financial press</span>
+          </div>
         </div>
         <button type="button" class="news-refresh-btn" id="news-refresh-btn" aria-label="Refresh news feed">
           <span>↻</span>
@@ -216,8 +460,23 @@
 
   <!-- ================= FOOTER ================= -->
   <footer class="home-footer">
-    <div class="home-container">
-      <p>TradeXP &bull; Modern Financial Education &amp; Virtual Trading Sandbox &bull; Built for Indian Beginners</p>
+    <div class="home-container footer-content-flex">
+      <div class="footer-left">
+        <div class="footer-logo">Trade<span style="color: #12BFA5;">XP</span></div>
+        <p class="footer-disclaimer">
+          TradeXP is an educational stock market simulator designed for Indian beginners. All market prices, index feeds, orders, and virtual capital (₹10,00,000) are simulations for educational purposes. No real transactions are executed.
+        </p>
+      </div>
+      <div class="footer-meta-right">
+        <div class="footer-links">
+          <a href="dashboard.html">Courses</a>
+          <a href="research.html">Markets</a>
+          <a href="paper-trading.html">Paper Trading</a>
+          <a href="hub.html">Learning Hub</a>
+          <a href="admin.html">Admin</a>
+        </div>
+        <span class="footer-copy">&copy; 2026 TradeXP Fintech Education. All rights reserved.</span>
+      </div>
     </div>
   </footer>
 
@@ -226,13 +485,24 @@
   <script src="sidebar-nav.js"></script>
   <script src="home.js"></script>
   <script>
-    // Bind nav-user-pill to trigger profile modal
     document.addEventListener('DOMContentLoaded', () => {
+      // Bind nav-user-pill to trigger profile modal
       const userPill = document.getElementById('nav-user-pill');
       if (userPill) {
         userPill.addEventListener('click', () => {
           const profileModal = document.getElementById('tradexp-profile-modal');
           if (profileModal) profileModal.classList.add('show');
+        });
+      }
+
+      // Header logout button
+      const headerLogout = document.getElementById('header-logout-btn');
+      if (headerLogout) {
+        headerLogout.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (confirm('Are you sure you want to end your guest session?')) {
+            if (window.TradeXPAuth) window.TradeXPAuth.logout();
+          }
         });
       }
     });

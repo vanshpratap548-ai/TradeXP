@@ -2,6 +2,28 @@
   "version": 2,
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/signup",
+      "destination": "/index.html?guest=1",
+      "permanent": false
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html?guest=1",
+      "permanent": false
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html?guest=1",
+      "permanent": false
+    },
+    {
+      "source": "/signin",
+      "destination": "/index.html?guest=1",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

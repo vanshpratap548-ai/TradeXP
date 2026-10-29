@@ -3,219 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In — TradeXP</title>
-  <meta name="description" content="Sign in to your TradeXP account to continue your financial learning and virtual trading journey.">
+  <title>TradeXP — Guest Access</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23111C44%22/><path d=%22M25,70 L40,45 L55,55 L75,25%22 fill=%22none%22 stroke=%22%2312BFA5%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><circle cx=%2275%22 cy=%2225%22 r=%228%22 fill=%22%236956F5%22/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="auth.css">
-</head>
-<body class="auth-page">
-
-  <!-- Background decorative glow -->
-  <div class="auth-glow-blob blob-purple"></div>
-  <div class="auth-glow-blob blob-emerald"></div>
-
-  <!-- Top Navigation -->
-  <header class="auth-top-nav">
-    <a href="index.html" class="auth-brand-logo">
-      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="32" height="32" rx="8" fill="#111C44"/>
-        <path d="M7 23V9" stroke="#6956F5" stroke-width="3" stroke-linecap="round"/>
-        <path d="M7 23H25" stroke="#111C44" stroke-width="2"/>
-        <path d="M11 19L16 13L20 16L26 8" stroke="#12BFA5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="26" cy="8" r="3" fill="#FFC24A"/>
-      </svg>
-      <span>Trade<span style="color: #12BFA5;">XP</span></span>
-    </a>
-    <a href="index.html" class="auth-back-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-      Back to Home
-    </a>
-  </header>
-
-  <!-- Login Card -->
-  <main class="auth-card-container">
-    <div class="auth-card-header">
-      <span class="auth-header-tag">Welcome Back</span>
-      <h1 class="auth-card-title">Sign In to TradeXP</h1>
-      <p class="auth-card-subtitle">Resume your trading lessons, research terminal, and virtual portfolio.</p>
-    </div>
-
-    <!-- Alert / Feedback Notification -->
-    <div id="auth-alert" class="auth-alert-box">
-      <span id="alert-icon">⚠️</span>
-      <span id="alert-message">Invalid credentials</span>
-    </div>
-
-    <!-- Form -->
-    <form id="login-form" class="auth-form" autocomplete="on">
-      <div class="form-group">
-        <label for="login-email" class="form-label">Email Address</label>
-        <div class="input-wrap">
-          <span class="input-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-          </span>
-          <input type="email" id="login-email" class="auth-input" placeholder="name@example.com" required autofocus>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <div class="form-label">
-          <label for="login-password">Password</label>
-          <a href="#" id="forgot-password-trigger" class="forgot-password-link">Forgot Password?</a>
-        </div>
-        <div class="input-wrap">
-          <span class="input-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          </span>
-          <input type="password" id="login-password" class="auth-input" placeholder="Enter your password" required>
-          <button type="button" class="toggle-password-btn" data-target="login-password" aria-label="Toggle password visibility">👁️</button>
-        </div>
-      </div>
-
-      <button type="submit" class="auth-submit-btn" id="btn-submit-login">
-        <span>Sign In to TradeXP</span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-      </button>
-
-      <div class="auth-divider-row">
-        <span class="auth-divider-line"></span>
-        <span>OR</span>
-        <span class="auth-divider-line"></span>
-      </div>
-
-      <button type="button" class="demo-account-btn" id="btn-demo-login">
-        <span>⚡ Quick Explore with Demo Account</span>
-      </button>
-    </form>
-
-    <div class="auth-footer-prompt">
-      Don't have an account yet?
-      <a href="signup.html" class="auth-switch-link">Create Account</a>
-    </div>
-  </main>
-
-  <!-- Forgot Password Modal -->
-  <div id="forgot-modal" class="auth-modal-backdrop">
-    <div class="auth-modal-card">
-      <div class="auth-modal-header">
-        <h3 class="auth-modal-title">Reset Password</h3>
-        <button type="button" id="forgot-modal-close" class="auth-modal-close">&times;</button>
-      </div>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
-        Enter your registered email address and set a new password.
-      </p>
-      <form id="forgot-form" class="auth-form">
-        <div class="form-group">
-          <label for="reset-email" class="form-label">Registered Email</label>
-          <input type="email" id="reset-email" class="auth-input" style="padding-left: 14px;" placeholder="name@example.com" required>
-        </div>
-        <div class="form-group">
-          <label for="reset-new-password" class="form-label">New Password (min 6 chars)</label>
-          <input type="password" id="reset-new-password" class="auth-input" style="padding-left: 14px;" placeholder="Enter new password" required minlength="6">
-        </div>
-        <button type="submit" class="auth-submit-btn" style="margin-top: 8px;">Update Password</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Scripts -->
   <script src="auth.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const loginForm = document.getElementById('login-form');
-      const emailInput = document.getElementById('login-email');
-      const passwordInput = document.getElementById('login-password');
-      const alertBox = document.getElementById('auth-alert');
-      const alertMsg = document.getElementById('alert-message');
-      const alertIcon = document.getElementById('alert-icon');
-      const btnDemo = document.getElementById('btn-demo-login');
-      const forgotTrigger = document.getElementById('forgot-password-trigger');
-      const forgotModal = document.getElementById('forgot-modal');
-      const forgotClose = document.getElementById('forgot-modal-close');
-      const forgotForm = document.getElementById('forgot-form');
-
-      const showAlert = (message, type = 'error') => {
-        alertMsg.textContent = message;
-        alertBox.className = `auth-alert-box show ${type}`;
-        alertIcon.textContent = type === 'error' ? '⚠️' : '✓';
-      };
-
-      // Password toggle
-      document.querySelectorAll('.toggle-password-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-target');
-          const input = document.getElementById(targetId);
-          if (input.type === 'password') {
-            input.type = 'text';
-            btn.textContent = '🙈';
-          } else {
-            input.type = 'password';
-            btn.textContent = '👁️';
-          }
-        });
-      });
-
-      // Submit Login
-      loginForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const res = TradeXPAuth.login(emailInput.value, passwordInput.value);
-        if (res.success) {
-          showAlert(`Welcome back, ${res.user.name}! Redirecting...`, 'success');
-          setTimeout(() => {
-            window.location.href = 'home.html';
-          }, 600);
-        } else {
-          showAlert(res.error, 'error');
-        }
-      });
-
-      // Demo Login
-      btnDemo.addEventListener('click', () => {
-        const res = TradeXPAuth.loginDemo();
-        showAlert('Demo access verified! Launching your Home...', 'success');
-        setTimeout(() => {
-          window.location.href = 'home.html';
-        }, 500);
-      });
-
-      // Forgot Password Modal
-      if (forgotTrigger) {
-        forgotTrigger.addEventListener('click', (e) => {
-          e.preventDefault();
-          forgotModal.classList.add('show');
-        });
+    // Immediate redirect to guest flow
+    (function() {
+      const user = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
+      if (user) {
+        window.location.replace('home.html');
+      } else {
+        window.location.replace('index.html?guest=1');
       }
-      if (forgotClose) {
-        forgotClose.addEventListener('click', () => {
-          forgotModal.classList.remove('show');
-        });
-      }
-      if (forgotModal) {
-        forgotModal.addEventListener('click', (e) => {
-          if (e.target === forgotModal) forgotModal.classList.remove('show');
-        });
-      }
-
-      if (forgotForm) {
-        forgotForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const email = document.getElementById('reset-email').value;
-          const newPass = document.getElementById('reset-new-password').value;
-          const res = TradeXPAuth.resetPassword(email, newPass);
-          if (res.success) {
-            alert(res.message);
-            forgotModal.classList.remove('show');
-            emailInput.value = email;
-            passwordInput.value = '';
-          } else {
-            alert(res.error);
-          }
-        });
-      }
-    });
+    })();
   </script>
+</head>
+<body class="auth-page" style="text-align: center; justify-content: center;">
+  <div style="background: rgba(17, 28, 68, 0.9); padding: 32px; border-radius: 20px; border: 1px solid rgba(105, 86, 245, 0.4); max-width: 400px; margin: auto;">
+    <h2 style="color: #fff; margin-bottom: 12px; font-family: 'Outfit', sans-serif;">Redirecting to TradeXP...</h2>
+    <p style="color: #94A3B8; font-size: 0.9rem; margin-bottom: 20px;">Taking you to the instant guest entry portal.</p>
+    <a href="index.html?guest=1" class="tradexp-guest-btn" style="text-decoration: none;">Continue to TradeXP</a>
+  </div>
 </body>
 </html>
