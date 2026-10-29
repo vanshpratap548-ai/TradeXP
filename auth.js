@@ -311,6 +311,12 @@
         backdrop.classList.remove('active');
         document.body.style.overflow = '';
       }
+      if (!this.isLoggedIn()) {
+        const path = window.location.pathname.toLowerCase();
+        if (path.includes('home.html') || path.endsWith('/home')) {
+          window.location.href = 'index.html';
+        }
+      }
     },
 
     // 5. Dynamic Navigation & CTA Rendering

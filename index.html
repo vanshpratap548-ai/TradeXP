@@ -28,9 +28,6 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="sidebar-nav.css">
-
-  <!-- TradingView Official Lightweight Charts CDN -->
-  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 
@@ -61,6 +58,21 @@
       <p class="splash-tagline">Learn &bull; Practice &bull; Trade Smarter</p>
     </div>
   </div>
+  <script>
+    (function() {
+      var splash = document.getElementById('tradexp-splash-screen');
+      if (!splash) return;
+      if (sessionStorage.getItem('tradexp_splash_seen')) {
+        splash.style.display = 'none';
+        return;
+      }
+      setTimeout(function() {
+        splash.classList.add('fade-out');
+        sessionStorage.setItem('tradexp_splash_seen', '1');
+        setTimeout(function() { splash.style.display = 'none'; }, 400);
+      }, 700);
+    })();
+  </script>
 
   <!-- ================= TOP NAVIGATION BAR ================= -->
   <nav class="navbar" id="navbar">
@@ -325,23 +337,16 @@
 
   <!-- Scripts -->
   <script src="auth.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
   <script src="app.js"></script>
   <script>
-    // Splash screen animation auto-dismiss (subtle & under 1s)
+    // Secondary safety dismiss for splash screen
     document.addEventListener('DOMContentLoaded', () => {
       const splash = document.getElementById('tradexp-splash-screen');
       if (splash) {
-        const seen = sessionStorage.getItem('tradexp_splash_seen');
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (seen || reduced) {
-          splash.style.display = 'none';
-        } else {
-          setTimeout(() => {
-            splash.classList.add('fade-out');
-            sessionStorage.setItem('tradexp_splash_seen', '1');
-            setTimeout(() => { splash.style.display = 'none'; }, 400);
-          }, 650);
-        }
+        splash.classList.add('fade-out');
+        sessionStorage.setItem('tradexp_splash_seen', '1');
+        setTimeout(() => { splash.style.display = 'none'; }, 400);
       }
     });
   </script>

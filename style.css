@@ -4027,8 +4027,21 @@ button, input {
   justify-content: center;
   align-items: center;
   z-index: 99999;
-  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s ease;
   pointer-events: all;
+  animation: splashOverlayFadeOut 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+}
+
+@keyframes splashOverlayFadeOut {
+  0% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 [data-theme="dark"] .tradexp-splash-overlay {
@@ -4036,9 +4049,9 @@ button, input {
 }
 
 .tradexp-splash-overlay.fade-out {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 .splash-content {
