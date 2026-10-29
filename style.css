@@ -7,9 +7,66 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
-/* --- CSS Variables & Design System (Master Prompt Palette) --- */
-:root, :root[data-theme="dark"] {
-  /* Master Brand Palette */
+/* --- CSS Variables & Design System (Default Light Mode per Task 5) --- */
+:root, :root[data-theme="light"] {
+  /* Master Brand Palette - Light Mode Default */
+  --deep-navy: #111C44;
+  --navy-darkest: #F7F9FC;
+  --navy-surface: #FFFFFF;
+  --electric-purple: #6956F5;
+  --purple-glow: rgba(105, 86, 245, 0.15);
+  --purple-light: #8E7EFF;
+  --emerald-green: #12BFA5;
+  --emerald-glow: rgba(18, 191, 165, 0.15);
+  --emerald-light: #34D8BF;
+  --xp-gold: #FFC24A;
+  --gold-glow: rgba(255, 194, 74, 0.2);
+  --coral-pink: #FF6B87;
+  --coral-glow: rgba(255, 107, 135, 0.2);
+  --ice-white: #18233B;
+
+  --bg-dark-base: #F7F9FC;
+  --bg-dark-alt: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --bg-card-solid: #FFFFFF;
+  
+  --primary: #12BFA5;      /* Emerald Green */
+  --primary-rgb: 18, 191, 165;
+  --primary-glow: var(--emerald-glow);
+  
+  --secondary: #6956F5;    /* Electric Purple */
+  --secondary-rgb: 105, 86, 245;
+  --secondary-glow: var(--purple-glow);
+  
+  --accent: #FFC24A;       /* XP Gold */
+  --accent-rgb: 255, 194, 74;
+  
+  --danger: #FF6B87;       /* Coral Pink */
+  --danger-rgb: 255, 107, 135;
+
+  --text-main: #18233B;
+  --text-muted: #64748B;
+  --text-dark: #94A3B8;
+  
+  --border-glass: rgba(0, 0, 0, 0.08);
+  --border-glass-bright: rgba(0, 0, 0, 0.14);
+  --border-purple: rgba(105, 86, 245, 0.25);
+  --border-emerald: rgba(18, 191, 165, 0.25);
+  
+  /* Shadows & Subtle Accents */
+  --shadow-neon-primary: 0 0 16px rgba(18, 191, 165, 0.2);
+  --shadow-neon-secondary: 0 0 16px rgba(105, 86, 245, 0.2);
+  --shadow-neon-gold: 0 0 16px rgba(255, 194, 74, 0.2);
+  --shadow-glass: 0 12px 36px 0 rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 20px 48px -10px rgba(0, 0, 0, 0.12);
+
+  --bg-gradient: radial-gradient(circle at 10% 20%, rgba(105, 86, 245, 0.04) 0%, transparent 40%),
+                  radial-gradient(circle at 90% 80%, rgba(18, 191, 165, 0.04) 0%, transparent 40%);
+}
+
+:root[data-theme="dark"] {
+  /* Master Brand Palette - Dark Mode User Setting */
   --deep-navy: #111C44;
   --navy-darkest: #0B1437;
   --navy-surface: #1B254B;
@@ -65,57 +122,6 @@
   --bg-gradient: radial-gradient(circle at 12% 15%, rgba(105, 86, 245, 0.12) 0%, transparent 45%),
                   radial-gradient(circle at 88% 75%, rgba(18, 191, 165, 0.1) 0%, transparent 45%),
                   radial-gradient(circle at 50% 40%, rgba(255, 194, 74, 0.03) 0%, transparent 55%);
-}
-
-:root[data-theme="light"] {
-  --deep-navy: #111C44;
-  --navy-darkest: #F4F7FE;
-  --navy-surface: #FFFFFF;
-  --electric-purple: #6956F5;
-  --purple-glow: rgba(105, 86, 245, 0.15);
-  --emerald-green: #0E9F8A;
-  --emerald-glow: rgba(14, 159, 138, 0.15);
-  --xp-gold: #E5A31E;
-  --coral-pink: #E84D6E;
-  --ice-white: #111C44;
-
-  --bg-dark-base: #F4F7FE;
-  --bg-dark-alt: #FFFFFF;
-  --bg-card: rgba(255, 255, 255, 0.88);
-  --bg-card-hover: rgba(255, 255, 255, 1);
-  --bg-card-solid: #FFFFFF;
-  
-  --primary: #0E9F8A;
-  --primary-rgb: 14, 159, 138;
-  --primary-glow: rgba(14, 159, 138, 0.14);
-  
-  --secondary: #6956F5;
-  --secondary-rgb: 105, 86, 245;
-  --secondary-glow: rgba(105, 86, 245, 0.16);
-  
-  --accent: #E5A31E;
-  --accent-rgb: 229, 163, 30;
-  
-  --danger: #E84D6E;
-  --danger-rgb: 232, 77, 110;
-
-  --text-main: #1B254B;
-  --text-muted: #707E94;
-  --text-dark: #A3AED0;
-  
-  --border-glass: rgba(112, 126, 148, 0.14);
-  --border-glass-bright: rgba(112, 126, 148, 0.24);
-  --border-purple: rgba(105, 86, 245, 0.25);
-  --border-emerald: rgba(14, 159, 138, 0.25);
-  
-  --shadow-neon-primary: 0 0 16px rgba(14, 159, 138, 0.2);
-  --shadow-neon-secondary: 0 0 16px rgba(105, 86, 245, 0.2);
-  --shadow-neon-gold: 0 0 16px rgba(229, 163, 30, 0.2);
-  --shadow-glass: 0 12px 36px 0 rgba(112, 126, 148, 0.12);
-  --shadow-card-hover: 0 20px 48px -10px rgba(112, 126, 148, 0.22);
-
-  --bg-gradient: radial-gradient(circle at 10% 20%, rgba(105, 86, 245, 0.05) 0%, transparent 40%),
-                  radial-gradient(circle at 90% 80%, rgba(14, 159, 138, 0.05) 0%, transparent 40%);
 }
 
 /* Constants */
@@ -4016,13 +4022,17 @@ button, input {
 .tradexp-splash-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at center, #172454 0%, #111C44 70%, #0A112A 100%);
+  background: radial-gradient(circle at center, #FFFFFF 0%, #F7F9FC 70%, #EDF2F7 100%);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 99999;
-  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s ease;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
   pointer-events: all;
+}
+
+[data-theme="dark"] .tradexp-splash-overlay {
+  background: radial-gradient(circle at center, #172454 0%, #111C44 70%, #0A112A 100%);
 }
 
 .tradexp-splash-overlay.fade-out {
@@ -4049,7 +4059,7 @@ button, input {
   position: absolute;
   width: 180px;
   height: 180px;
-  background: radial-gradient(circle, rgba(105, 86, 245, 0.4) 0%, rgba(18, 191, 165, 0) 70%);
+  background: radial-gradient(circle, rgba(105, 86, 245, 0.3) 0%, rgba(18, 191, 165, 0) 70%);
   filter: blur(40px);
   z-index: 0;
   animation: glowPulse 1.8s infinite alternate;
@@ -4069,15 +4079,21 @@ button, input {
 .splash-svg {
   width: 72px;
   height: 72px;
-  filter: drop-shadow(0 10px 25px rgba(105, 86, 245, 0.4));
+  filter: drop-shadow(0 10px 25px rgba(105, 86, 245, 0.3));
 }
 
 .splash-brand-text {
   font-family: 'Outfit', sans-serif;
   font-size: 2.2rem;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #18233B;
   letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+
+[data-theme="dark"] .splash-brand-text {
+  color: #FFFFFF;
+}
   margin-bottom: 12px;
   position: relative;
   z-index: 2;

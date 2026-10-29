@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart Assessment Engine - TradeXP Academy</title>
   <meta name="description" content="Interactive End-of-Module Smart Assessment with 5 MCQs, numerical challenges, and visual chart questions.">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="sidebar-nav.css">

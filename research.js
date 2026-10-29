@@ -17,22 +17,32 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================= 1. STATE & THEME SYNC =================
   const themeToggleBtn = document.getElementById('theme-toggle');
   
-  const getThemePref = () => localStorage.getItem('theme') || 'dark';
-  const applyTheme = (theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-    if (researchTvChart) {
-      applyChartTheme(theme);
-    }
-  };
-  
-  applyTheme(getThemePref());
+  if (window.TradeXPTheme) {
+    window.addEventListener('tradexp:themechange', (e) => {
+      if (researchTvChart && e.detail && e.detail.theme) {
+        applyChartTheme(e.detail.theme);
+      }
+    });
+  }
 
   if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const currentTheme = document.documentElement.getAttribute('data-theme');
-      const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
-      applyTheme(targetTheme);
-      localStorage.setItem('theme', targetTheme);
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (window.TradeXPTheme && typeof window.TradeXPTheme.toggleTheme === 'function') {
+        const newTheme = window.TradeXPTheme.toggleTheme();
+        if (researchTvChart) {
+          applyChartTheme(newTheme);
+        }
+      } else {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', targetTheme);
+        localStorage.setItem('theme', targetTheme);
+        localStorage.setItem('tradexp_theme', targetTheme);
+        if (researchTvChart) {
+          applyChartTheme(targetTheme);
+        }
+      }
     });
   }
 
@@ -1982,11 +1992,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Simulated Battle feed
-  const battleFeedList = document.getElementById('battle-feed-list');
+  const getUserTickerName = () => (window.TradeXPAuth && window.TradeXPAuth.getCurrentUser()) ? window.TradeXPAuth.getCurrentUser().name : 'Top Trader';
   const simulatedFeedEvents = [
     { icon: '🟢', text: '<strong>Sneha Nair</strong> opened a swing position in INFY (+₹8,500 unrealized)' },
     { icon: '⚡', text: '<strong>Aarav Sharma</strong> triggered stop-loss discipline on SBIN (-0.8% loss cut)' },
-    { icon: '🏆', text: '<strong>Vansh Pratap</strong> hit new personal high-water mark: +18.2% ROI!' },
+    { icon: '🏆', text: () => `<strong>${getUserTickerName()}</strong> hit new personal high-water mark: +18.2% ROI!` },
     { icon: '🚀', text: '<strong>Rohan Mehta</strong> bought 50 lots of NIFTY Call Option' }
   ];
   let feedIndex = 0;
@@ -1994,10 +2004,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!battleFeedList || (viewGuilds && viewGuilds.style.display === 'none')) return;
     const evt = simulatedFeedEvents[feedIndex % simulatedFeedEvents.length];
     feedIndex++;
-    const li = document.createElement('li');
-    li.className = 'battle-feed-item';
-    li.style.animation = 'fadeInDown 0.3s ease';
-    li.innerHTML = `<span>${evt.icon}</span><span>${evt.text}</span>`;
+    const textContent = typeof evt.text === 'function' ? evt.text() : evt.text;
+    li.innerHTML = `<span>${evt.icon}</span><span>${textContent}</span>`;
     battleFeedList.insertBefore(li, battleFeedList.firstChild);
     if (battleFeedList.children.length > 5) {
       battleFeedList.removeChild(battleFeedList.lastChild);

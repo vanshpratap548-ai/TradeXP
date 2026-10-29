@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TradeXP AI Mentor - Premium Trading Coach</title>
   <meta name="description" content="Get professional, simple explanations about NIFTY, Options, technical analysis, and risk management with the TradeXP AI Mentor.">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
   
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23040712%22/><path d=%22M25,70 L40,45 L55,55 L75,25%22 fill=%22none%22 stroke=%22%2310b981%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><circle cx=%2275%22 cy=%2225%22 r=%228%22 fill=%22%238b5cf6%22/></svg>">
@@ -98,9 +108,9 @@
           </button>
         </div>
         <div class="user-profile-tile">
-          <div class="avatar-circle">V</div>
+          <div class="avatar-circle">GT</div>
           <div class="user-details">
-            <span class="user-name">Vansh Pratap</span>
+            <span class="user-name profile-name-span">Guest Trader</span>
             <span class="user-meta">Level 1 &bull; Rookie</span>
           </div>
           <a href="dashboard.html" class="dashboard-link" aria-label="Return to Dashboard">
@@ -177,7 +187,7 @@
           <div class="chat-bubble-content">
             <div class="bubble-header">AI Mentor &bull; Just now</div>
             <div class="bubble-text">
-              Namaste, Vansh! I am your TradeXP AI Mentor. I specialize in explaining stock market concepts simply, with Indian market context (NSE/BSE).
+              <span id="ai-welcome-msg">Namaste, Trader! I am your TradeXP AI Mentor.</span> I specialize in explaining stock market concepts simply, with Indian market context (NSE/BSE).
               <br><br>
               Select a learning category tab above to see tailored recommendations, or ask me any question directly below!
             </div>

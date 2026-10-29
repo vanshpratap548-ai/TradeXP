@@ -11,19 +11,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const themeToggleBtn = document.getElementById('theme-toggle');
   const complexitySelect = document.getElementById('complexity-select');
   
-  const getThemePref = () => localStorage.getItem('theme') || 'dark';
-  const applyTheme = (theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-  };
-  
-  applyTheme(getThemePref());
-
   if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const currentTheme = document.documentElement.getAttribute('data-theme');
-      const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
-      applyTheme(targetTheme);
-      localStorage.setItem('theme', targetTheme);
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (window.TradeXPTheme && typeof window.TradeXPTheme.toggleTheme === 'function') {
+        window.TradeXPTheme.toggleTheme();
+      } else {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const targetTheme = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', targetTheme);
+        localStorage.setItem('theme', targetTheme);
+        localStorage.setItem('tradexp_theme', targetTheme);
+      }
     });
   }
 
@@ -375,8 +374,10 @@ document.addEventListener('DOMContentLoaded', () => {
       row.style.transition = 'all 0.3s ease';
     }
 
-    const avatarText = sender === 'user' ? 'V' : '🤖';
-    const senderName = sender === 'user' ? 'Vansh (You)' : 'AI Mentor';
+    const currentUser = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
+    const currentName = currentUser ? currentUser.name : 'Trader';
+    const avatarText = sender === 'user' ? (currentUser ? (currentUser.initials || currentName.charAt(0).toUpperCase()) : 'GT') : '🤖';
+    const senderName = sender === 'user' ? `${currentName} (You)` : 'AI Mentor';
 
     row.innerHTML = `
       <div class="chat-bubble-avatar">${avatarText}</div>

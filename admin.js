@@ -4,20 +4,20 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // ================= 1. THEME SWITCHER =================
+  // ================= 1. THEME SWITCHER (UNIFIED) =================
   const themeToggleBtn = document.getElementById('theme-toggle');
-  const getThemePref = () => localStorage.getItem('theme') || 'dark';
-  const applyTheme = (theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-  };
-  applyTheme(getThemePref());
-
   if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      const target = current === 'light' ? 'dark' : 'light';
-      applyTheme(target);
-      localStorage.setItem('theme', target);
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (window.TradeXPTheme && typeof window.TradeXPTheme.toggleTheme === 'function') {
+        window.TradeXPTheme.toggleTheme();
+      } else {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const target = current === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', target);
+        localStorage.setItem('theme', target);
+        localStorage.setItem('tradexp_theme', target);
+      }
     });
   }
 

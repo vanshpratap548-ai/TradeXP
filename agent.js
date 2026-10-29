@@ -9,20 +9,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ================= 1. THEME MANAGEMENT & SYNC =================
   const themeToggleBtn = document.getElementById('theme-toggle');
-  
-  const getThemePref = () => localStorage.getItem('theme') || 'dark';
-  const applyTheme = (theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-  };
-  
-  applyTheme(getThemePref());
-
   if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const currentTheme = document.documentElement.getAttribute('data-theme');
-      const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
-      applyTheme(targetTheme);
-      localStorage.setItem('theme', targetTheme);
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (window.TradeXPTheme && typeof window.TradeXPTheme.toggleTheme === 'function') {
+        window.TradeXPTheme.toggleTheme();
+      } else {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const targetTheme = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', targetTheme);
+        localStorage.setItem('theme', targetTheme);
+        localStorage.setItem('tradexp_theme', targetTheme);
+      }
     });
   }
 
@@ -33,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
       id: "agent_1",
       title: "Reliance Valuation Audit",
       messages: [
-        { sender: "bot", text: "Hello Vansh! How can I help you analyze the Indian stock market today?" },
+        { sender: "bot", text: "Hello! How can I help you analyze the Indian stock market today?" },
         { sender: "user", text: "Analyze Reliance." },
         { sender: "bot", text: "📈 **AI Research Audit: RELIANCE INDUSTRIES**\n\n### 1. Simple Explanation\nReliance is like a big shopping basket. It sells petrol, runs the Jio mobile network, and operates thousands of retail grocery and fashion stores across India.\n\n### 2. Detailed Explanation\nReliance Industries Ltd (RIL) is India's largest conglomerate. Its legacy oil-to-chemicals (O2C) refining division generates robust cash flow, which Mukesh Ambani has leveraged to establish dominant positions in telecommunications (Jio) and organized retail (Reliance Retail). RIL is currently pivoting to clean energy by constructing gigafactories in Jamnagar.\n\n### 3. Key Takeaways\n* O2C remains the primary cash generator, funding retail and telecom expansions.\n* Jio represents a massive digital ecosystem with 450M+ subscribers.\n* The retail division operates 18,000+ stores, capturing rural and urban consumption.\n\n### 4. Risks\n* High capital expenditure requirements for 5G integrations and hydrogen/solar grids.\n* Vulnerability to global crude oil spreads and petroleum export taxes.\n\n### 5. Opportunities\n* Potential IPO/listing of retail and telecom units to unlock shareholder value.\n* Green energy expansion targeting absolute net-carbon neutrality by 2035.\n\n### 6. Learning Recommendation\nTo understand business structures and shares, complete this course module:\n<a href='lesson.html?id=stock_basics_1' class='rec-link'>Learn Stock Basics &bull; Lesson 1</a>" }
       ]
@@ -186,8 +184,10 @@ document.addEventListener('DOMContentLoaded', () => {
       row.style.transition = 'all 0.3s ease';
     }
 
-    const avatarText = sender === 'user' ? 'V' : '🤖';
-    const senderName = sender === 'user' ? 'Vansh (You)' : 'AI Research Agent';
+    const currentUser = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
+    const currentName = currentUser ? currentUser.name : 'Trader';
+    const avatarText = sender === 'user' ? (currentUser ? (currentUser.initials || currentName.charAt(0).toUpperCase()) : 'GT') : '🤖';
+    const senderName = sender === 'user' ? `${currentName} (You)` : 'AI Research Agent';
 
     row.innerHTML = `
       <div class="chat-bubble-avatar">${avatarText}</div>

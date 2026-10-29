@@ -59,6 +59,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (profileLevelLabel) profileLevelLabel.textContent = levelLabel;
     if (welcomeLevelLabel) welcomeLevelLabel.textContent = levelLabel;
 
+    // Sync guest user name across dashboard UI
+    if (window.TradeXPAuth && typeof window.TradeXPAuth.getCurrentUser === 'function') {
+      const user = window.TradeXPAuth.getCurrentUser();
+      if (user && user.name) {
+        const welcomeName = document.getElementById('dashboard-welcome-name');
+        if (welcomeName) welcomeName.textContent = user.name;
+        const profileSpans = document.querySelectorAll('.profile-name-span, .dropdown-user-name');
+        profileSpans.forEach(el => { el.textContent = user.name; });
+        const avCircles = document.querySelectorAll('.avatar-circle');
+        avCircles.forEach(el => { el.textContent = user.initials || user.name.charAt(0).toUpperCase(); });
+        const lbName = document.getElementById('leaderboard-user-name');
+        if (lbName) lbName.textContent = `${user.name} (You)`;
+        const lbAvatar = document.getElementById('leaderboard-user-avatar');
+        if (lbAvatar) lbAvatar.textContent = user.initials || user.name.charAt(0).toUpperCase();
+      }
+    }
+
     // Welcome Section Extended Stats
     const welcomeTotalXp = document.getElementById('welcome-total-xp');
     const welcomeCompletedLessons = document.getElementById('welcome-completed-lessons');
@@ -632,24 +649,22 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
 
-  // ================= 1. THEME SWITCHER LOGIC =================
+  // ================= 1. THEME SWITCHER LOGIC (UNIFIED) =================
   const themeToggleBtn = document.getElementById('theme-toggle');
-  
-  // Sync with localStorage or fallback to dark theme default
-  const getThemePref = () => localStorage.getItem('theme') || 'dark';
-  const applyTheme = (theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-  };
-  
-  // Initialize Theme
-  applyTheme(getThemePref());
-
-  themeToggleBtn.addEventListener('click', () => {
-    const currentTheme = document.documentElement.getAttribute('data-theme');
-    const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
-    applyTheme(targetTheme);
-    localStorage.setItem('theme', targetTheme);
-  });
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (window.TradeXPTheme && typeof window.TradeXPTheme.toggleTheme === 'function') {
+        window.TradeXPTheme.toggleTheme();
+      } else {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const target = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', target);
+        localStorage.setItem('theme', target);
+        localStorage.setItem('tradexp_theme', target);
+      }
+    });
+  }
 
 
   // ================= 2. DROPDOWNS (NOTIFICATIONS & PROFILE) =================

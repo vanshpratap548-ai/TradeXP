@@ -1,13 +1,13 @@
 /* 
 ================================================================
-   TRADEXP GUEST AUTHENTICATION & LIVE SESSION CONTROLLER
-   - 100% Guest-only authentication engine
-   - Premium Dhan/Groww/Zerodha-inspired sliding guest login
-   - Animated candlestick illustration
-   - Strict 120-minute (2-Hour) session with live HH:MM:SS timer
-   - Never resets or extends expiry on refresh
-   - Real-time local date & live clock synchronization
-   - Centralized conditional navigation rendering across all pages
+   TRADEXP UNIFIED GUEST AUTHENTICATION & SESSION CONTROLLER
+   - Single Application-Level GuestSessionProvider
+   - Sliding Guest Login Modal with Animated Candlestick
+   - Absolute 120-minute (2-Hour) session with live timer
+   - Never resets or extends on refresh
+   - Cross-tab synchronization via storage events
+   - Universal DOM synchronizer (Names, Avatars, Timers, Clock, Date)
+   - Global API: window.TradeXPAuth
 ================================================================
 */
 
@@ -26,7 +26,7 @@
         const session = JSON.parse(raw);
         if (!session || !session.name) return null;
 
-        // Discard any leftover non-guest session from previous systems
+        // Discard any non-guest or invalid legacy format
         if (session.role !== 'guest' || !session.expiresAt) {
           localStorage.removeItem(STORAGE_SESSION_KEY);
           return null;
@@ -35,14 +35,14 @@
         const now = Date.now();
         // Check absolute 120-minute expiry
         if (now >= session.expiresAt) {
-          // Expired! Clear immediately
           localStorage.removeItem(STORAGE_SESSION_KEY);
+          window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: null }));
           return null;
         }
 
-        // Return valid active guest session (expiresAt is NEVER extended on refresh)
+        // Return valid active guest session
         return session;
-      } catch(e) {
+      } catch (e) {
         localStorage.removeItem(STORAGE_SESSION_KEY);
         return null;
       }
@@ -108,7 +108,7 @@
         loginTime: now,
         expiresAt: now + TWO_HOURS_MS, // Absolute expiry: exactly 120 minutes
         xp: parseInt(localStorage.getItem('xp')) || 350,
-        streak: parseInt(localStorage.getItem('streak')) || 1
+        streak: parseInt(localStorage.getItem('streak')) || 3
       };
 
       localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(guestSession));
@@ -123,10 +123,13 @@
 
       if (options.redirect) {
         const currentPath = window.location.pathname.toLowerCase();
-        if (currentPath.includes('home.html') || currentPath.endsWith('/home')) {
+        if (currentPath.includes('dashboard.html') || currentPath.endsWith('/dashboard')) {
+          window.location.reload();
+        } else if (currentPath.includes('home.html') || currentPath.endsWith('/home')) {
           window.location.reload();
         } else {
-          window.location.href = 'home.html';
+          // Standard guest login navigates to the Dashboard
+          window.location.href = 'dashboard.html';
         }
       }
 
@@ -143,13 +146,13 @@
 
       if (isIndex) {
         this.renderNavAuthStates();
-        this.openGuestModal('You have successfully logged out. Enter your name to explore the markets.');
+        this.syncUserAcrossDom();
       } else {
-        window.location.href = redirectUrl || 'index.html?guest=1';
+        window.location.href = redirectUrl || 'index.html';
       }
     },
 
-    // 4. Premium Sliding Guest Login Modal Injection
+    // 4. Sliding Guest Login Modal Injection
     injectGuestModal: function() {
       if (document.getElementById('tradexp-guest-modal-backdrop')) return;
 
@@ -203,7 +206,7 @@
                     type="text" 
                     id="tradexp-guest-name-input" 
                     class="tradexp-guest-input" 
-                    placeholder="Enter your name (e.g. Aarav Patel)" 
+                    placeholder="Enter your name (e.g. Rahul Sharma)" 
                     maxlength="32" 
                     required 
                     autocomplete="name" 
@@ -327,7 +330,7 @@
               <span class="guest-nav-timer-badge" title="Session Remaining">
                 ⏱️ <span class="guest-countdown-timer">${countdownStr}</span>
               </span>
-              <a href="home.html" class="guest-nav-link" title="Open My Trading Dashboard">
+              <a href="dashboard.html" class="guest-nav-link" title="Open My Dashboard">
                 <div class="guest-avatar-circle">${initials}</div>
                 <span class="guest-name-label">${user.name}</span>
               </a>
@@ -365,7 +368,7 @@
         if (isLoggedIn) {
           const firstName = user.name.split(' ')[0] || 'Trader';
           heroAuthContainer.innerHTML = `
-            <a href="home.html" class="btn btn-primary" style="padding: 14px 32px; font-size: 1.05rem;">
+            <a href="dashboard.html" class="btn btn-primary" style="padding: 14px 32px; font-size: 1.05rem;">
               <span>Go to Dashboard (${firstName})</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
@@ -376,7 +379,7 @@
         } else {
           heroAuthContainer.innerHTML = `
             <button type="button" class="btn btn-primary" id="btn-hero-guest-open" style="padding: 14px 32px; font-size: 1.05rem;">
-              <span>Enter as Guest</span>
+              <span>Continue as Guest</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
             <a href="#overview" class="btn btn-secondary" style="padding: 14px 28px;">
@@ -396,7 +399,7 @@
         if (isLoggedIn) {
           const firstName = user.name.split(' ')[0] || 'Trader';
           finalCtaAuth.innerHTML = `
-            <a href="home.html" class="btn btn-primary btn-cta-main">
+            <a href="dashboard.html" class="btn btn-primary btn-cta-main">
               <span>Continue to Academy, ${firstName}</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
@@ -415,7 +418,7 @@
         }
       }
 
-      // Hide all legacy login/signup buttons and triggers if present
+      // Hide all legacy login/signup triggers if present
       document.querySelectorAll('.btn-login, [href*="login.html"], [href*="signup.html"]').forEach(el => {
         if (el.getAttribute('href') && el.getAttribute('href').includes('admin')) return;
         
@@ -430,14 +433,14 @@
       });
     },
 
-    // 6. Real-Time DOM Synchronizer (Names, Avatars, Countdown & Clock)
+    // 6. Universal Real-Time DOM Synchronizer (Names, Avatars, Countdown & Clock)
     syncUserAcrossDom: function() {
       const user = this.getCurrentUser();
       const countdownStr = this.getFormattedCountdown();
       const clockStr = this.getLiveClockString();
       const dateStr = this.getLocalDateString();
 
-      // Update Live Clock and Date Elements
+      // Update Live Clock and Date Elements across entire app
       document.querySelectorAll('.live-clock-time, #dashboard-clock-time, #header-clock-time').forEach(el => {
         el.textContent = clockStr;
       });
@@ -446,7 +449,7 @@
       });
 
       // Update Countdown Timers
-      document.querySelectorAll('.guest-countdown-timer, #guest-header-countdown, #profile-session-countdown').forEach(el => {
+      document.querySelectorAll('.guest-countdown-timer, #guest-header-countdown, #hero-countdown-timer, #profile-session-countdown').forEach(el => {
         el.textContent = countdownStr;
       });
       document.querySelectorAll('.guest-countdown-full').forEach(el => {
@@ -459,15 +462,61 @@
       const firstName = fullName.split(' ')[0] || 'Trader';
       const initials = fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'GT';
 
-      document.querySelectorAll('.profile-name-span, #nav-user-name, #sidebar-user-name, .home-username-span, .guest-name-label').forEach(el => {
+      // 1. First Name elements (navbar pill, header greeting)
+      document.querySelectorAll('.profile-name-span, #nav-user-name, #sidebar-user-name, #home-user-name, .guest-name-label').forEach(el => {
         el.textContent = firstName;
       });
-      document.querySelectorAll('.dropdown-user-name, #profile-user-fullname, .profile-card .name').forEach(el => {
+
+      // 2. Full Name elements (dropdown header, profile modal)
+      document.querySelectorAll('.dropdown-user-name, #profile-user-fullname, #profile-modal-name, .user-name, .research-user-name, #greeting-display-name').forEach(el => {
         el.textContent = fullName;
       });
-      document.querySelectorAll('.profile-avatar-btn .avatar-circle, #home-avatar, .sidebar-user-avatar, .tradexp-user-avatar, .profile-card .avatar, .guest-avatar-circle').forEach(el => {
+
+      // 3. Welcome Headlines
+      // In dashboard.html: Welcome Back, Rahul
+      const dashboardWelcomeName = document.getElementById('dashboard-welcome-name');
+      if (dashboardWelcomeName) {
+        dashboardWelcomeName.textContent = firstName;
+      } else {
+        const welcomeHeadline = document.querySelector('.welcome-headline .text-gradient-primary');
+        if (welcomeHeadline) welcomeHeadline.textContent = firstName;
+      }
+
+      // In home.html: Welcome, Rahul
+      const homeGreetingHeadline = document.getElementById('home-greeting-headline');
+      if (homeGreetingHeadline) {
+        homeGreetingHeadline.innerHTML = `Welcome, <span class="gradient-text">${fullName}!</span>`;
+      }
+
+      // In AI Mentor: Namaste, Rahul
+      const aiWelcomeEl = document.getElementById('ai-welcome-msg');
+      if (aiWelcomeEl) {
+        aiWelcomeEl.innerHTML = `Namaste, ${firstName}! I am your TradeXP AI Mentor. I specialize in explaining stock market concepts simply, with Indian market context (NSE/BSE).`;
+      }
+
+      // In Agent: Hello Rahul
+      const agentWelcomeEl = document.getElementById('agent-welcome-msg');
+      if (agentWelcomeEl) {
+        agentWelcomeEl.innerHTML = `Hello ${firstName}! I am your **AI Research Agent**. I can help you analyze companies, compare stocks, evaluate risk profiles, and outline key takeaways.`;
+      }
+
+      // 4. Leaderboard rows
+      const leaderboardUserAv = document.getElementById('leaderboard-user-avatar');
+      const leaderboardUserName = document.getElementById('leaderboard-user-name');
+      if (leaderboardUserAv) leaderboardUserAv.textContent = initials;
+      if (leaderboardUserName) leaderboardUserName.textContent = `${firstName} (You)`;
+
+      const gamesUserCol = document.querySelector('.leaderboard-table .name');
+      if (gamesUserCol && gamesUserCol.textContent.includes('(You)')) {
+        gamesUserCol.textContent = `${fullName} (You)`;
+      }
+
+      // 5. Avatars across all pages
+      document.querySelectorAll('.profile-avatar-btn .avatar-circle, #home-avatar, .sidebar-user-avatar, .tradexp-user-avatar, .user-profile-tile .avatar-circle, .guest-avatar-circle, #dashboard-avatar-circle').forEach(el => {
         el.textContent = initials;
       });
+
+      // 6. User role tags
       document.querySelectorAll('.dropdown-user-level').forEach(el => {
         el.textContent = `Guest Trader • Session: ${countdownStr}`;
       });
@@ -475,8 +524,8 @@
         el.textContent = `Guest Trader • ${countdownStr}`;
       });
 
-      // Bind all logout triggers across all pages
-      document.querySelectorAll('#dashboard-logout-link, .logout-item a, #sidebar-logout-link, #btn-dashboard-signout').forEach(btn => {
+      // 7. Bind all logout triggers across all pages
+      document.querySelectorAll('#dashboard-logout-link, .logout-item a, #sidebar-logout-link, #header-logout-btn, #profile-modal-logout-btn, #btn-dashboard-signout').forEach(btn => {
         btn.onclick = (e) => {
           e.preventDefault();
           if (confirm('Are you sure you want to exit your guest session?')) {
@@ -488,59 +537,80 @@
 
     // 7. Live 1-Second Ticking Monitor
     initLiveTicker: function() {
+      // Run once immediately
+      this.syncUserAcrossDom();
+
       // Tick every second
       setInterval(() => {
         const user = this.getCurrentUser();
         if (user) {
-          const remainingMs = this.getRemainingTimeMs();
-          if (remainingMs <= 0) {
-            // Expiry reached!
+          this.syncUserAcrossDom();
+        } else {
+          // If session just expired while user is on page
+          const raw = localStorage.getItem(STORAGE_SESSION_KEY);
+          if (raw) {
             localStorage.removeItem(STORAGE_SESSION_KEY);
             window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: null }));
-            this.renderNavAuthStates();
-            this.syncUserAcrossDom();
-            this.openGuestModal('Your 120-minute guest session has ended. Enter your name to explore the markets.');
-            return;
+            const currentPath = window.location.pathname.toLowerCase();
+            const isIndex = currentPath.endsWith('index.html') || currentPath.endsWith('/') || currentPath === '';
+            if (isIndex) {
+              this.renderNavAuthStates();
+              this.openGuestModal('Your 120-minute guest session has expired. Enter your name to explore again.');
+            } else {
+              window.location.href = 'index.html?expired=1';
+            }
           }
         }
-        // Update live countdown and clock every second
-        this.syncUserAcrossDom();
       }, 1000);
+    },
+
+    // 8. Cross-Tab Storage Event Synchronization
+    initStorageListener: function() {
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_SESSION_KEY) {
+          this.renderNavAuthStates();
+          this.syncUserAcrossDom();
+          
+          if (!e.newValue) {
+            // Logged out in another tab
+            const currentPath = window.location.pathname.toLowerCase();
+            const isIndex = currentPath.endsWith('index.html') || currentPath.endsWith('/') || currentPath === '';
+            if (!isIndex) {
+              window.location.href = 'index.html?guest=1';
+            }
+          }
+        }
+      });
+    },
+
+    // 9. Startup Initializer
+    init: function() {
+      // Check query params: ?guest=1 triggers guest modal
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('guest') === '1' && !this.isLoggedIn()) {
+        setTimeout(() => {
+          this.openGuestModal();
+        }, 300);
+      } else if (params.get('expired') === '1') {
+        setTimeout(() => {
+          this.openGuestModal('Your previous guest session expired. Enter your name to begin a new 120-minute session.');
+        }, 300);
+      }
+
+      this.renderNavAuthStates();
+      this.initLiveTicker();
+      this.initStorageListener();
     }
   };
 
-  // Auto-initialize on DOM ready
-  document.addEventListener('DOMContentLoaded', () => {
-    Auth.injectGuestModal();
-    Auth.renderNavAuthStates();
-    Auth.syncUserAcrossDom();
-    Auth.initLiveTicker();
+  // Auto-init on DOMContentLoaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => Auth.init());
+  } else {
+    Auth.init();
+  }
 
-    // Check URL parameters for explicit guest modal triggers (e.g. redirected from legacy routes)
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('guest') === '1' && !Auth.isLoggedIn()) {
-      setTimeout(() => {
-        Auth.openGuestModal();
-      }, 200);
-    }
-
-    // Auto-open sliding panel on index.html if user has no active guest session
-    const currentPath = window.location.pathname.toLowerCase();
-    const isIndex = currentPath.endsWith('index.html') || currentPath.endsWith('/') || currentPath === '';
-    if (isIndex && !Auth.isLoggedIn()) {
-      setTimeout(() => {
-        Auth.openGuestModal();
-      }, 400);
-    }
-  });
-
-  // Cross-tab sync via storage events
-  window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_SESSION_KEY) {
-      Auth.renderNavAuthStates();
-      Auth.syncUserAcrossDom();
-    }
-  });
-
+  // Expose to window
   window.TradeXPAuth = Auth;
+
 })(window);

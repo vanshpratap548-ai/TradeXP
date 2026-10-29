@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TradeXP Student Dashboard - Learn Trading Like a Game</title>
   <meta name="description" content="Master stock market trading through gamified lessons, streaks, paper trading, and real-time XP rewards.">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="dashboard.css">
   <link rel="stylesheet" href="arena.css">
@@ -57,6 +67,12 @@
 
       <!-- Navigation Actions -->
       <div class="nav-actions-wrapper">
+        <!-- Live Guest Session Countdown Badge -->
+        <div class="guest-session-timer-badge" id="dashboard-guest-timer" title="Guest Session Remaining (120 min max)" style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; background: rgba(105, 86, 245, 0.12); border: 1px solid rgba(105, 86, 245, 0.3); border-radius: 50px; font-size: 0.8rem;">
+          <span>⏱️</span>
+          <span style="font-size: 0.76rem; font-weight: 600;">Session: <strong class="guest-countdown-timer" id="dashboard-session-timer">02:00:00</strong></span>
+        </div>
+
         <!-- Theme Toggle -->
         <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
           <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -107,14 +123,14 @@
         <!-- User Profile Dropdown -->
         <div class="profile-dropdown-wrapper" id="profile-trigger">
           <button class="profile-avatar-btn">
-            <div class="avatar-circle">V</div>
-            <span class="profile-name-span">Vansh</span>
+            <div class="avatar-circle" id="dashboard-avatar-circle">GT</div>
+            <span class="profile-name-span" id="dashboard-profile-name">Trader</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
           
           <div class="profile-dropdown glass-panel" id="profile-dropdown">
             <div class="profile-dropdown-header">
-              <p class="dropdown-user-name">Vansh Pratap</p>
+              <p class="dropdown-user-name" id="dropdown-user-name">Guest Trader</p>
               <p class="dropdown-user-level">Level 1: Rookie Trader</p>
             </div>
             <ul class="profile-dropdown-links">
@@ -145,7 +161,7 @@
         <!-- 1. Welcome Section & Rookie Level -->
         <div class="welcome-section glass-panel">
           <div class="welcome-text-block">
-            <h1 class="welcome-headline">Welcome Back, <span class="text-gradient-primary">Vansh</span></h1>
+            <h1 class="welcome-headline">Welcome Back, <span class="text-gradient-primary" id="dashboard-welcome-name">Trader</span></h1>
             <p class="welcome-sub">Level up your trading knowledge through gamified curriculum modules.</p>
             <div class="welcome-stats-row">
               <div class="welcome-stat-pill">
@@ -1094,10 +1110,10 @@
               <!-- Leaderboard truncation marker -->
               <div class="leaderboard-row-divider">•••</div>
               
-              <!-- Vansh Row -->
+              <!-- Current User Row -->
               <div class="leaderboard-row current-user-row" id="vansh-leaderboard-row">
                 <span class="rank-col rank-num-span" id="vansh-rank-num">15</span>
-                <span class="user-col"><span class="avatar-sm user-av">V</span> Vansh (You)</span>
+                <span class="user-col"><span class="avatar-sm user-av" id="leaderboard-user-avatar">GT</span> <span id="leaderboard-user-name">Trader (You)</span></span>
                 <span class="level-col">Lvl 1</span>
                 <span class="xp-col xp-num-span" id="vansh-xp-num">350</span>
               </div>

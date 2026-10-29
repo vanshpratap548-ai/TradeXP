@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TradeXP Trading Games - Play & Learn Stock Market</title>
   <meta name="description" content="Play interactive trading games on TradeXP. Guess the trend, identify candlestick patterns, place support lines, and build a ₹1,00,000 virtual portfolio.">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
   
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23040712%22/><path d=%22M25,70 L40,45 L55,55 L75,25%22 fill=%22none%22 stroke=%22%2310b981%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><circle cx=%2275%22 cy=%2225%22 r=%228%22 fill=%22%238b5cf6%22/></svg>">
@@ -16,6 +26,7 @@
   
   <!-- Stylesheets -->
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="games.css">
 </head>
 <body class="games-body">
@@ -300,7 +311,7 @@
               </div>
               <div class="leaderboard-row user-row">
                 <span class="rank">#15</span>
-                <span class="name">Vansh Pratap (You)</span>
+                <span class="name profile-name-span" id="games-user-name">Trader (You)</span>
                 <span class="pnl" id="user-leaderboard-pnl">0.00% P&L</span>
               </div>
             </div>
@@ -367,7 +378,8 @@
   <div class="toast-container" id="toast-container"></div>
   <div class="confetti-container" id="confetti-container"></div>
 
-  <!-- Games JS Logic -->
+  <!-- Scripts -->
+  <script src="auth.js"></script>
   <script src="games.js"></script>
 </body>
 </html>

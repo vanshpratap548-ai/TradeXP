@@ -7,23 +7,35 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // ================= 1. THEME SWITCHER (DARK MODE DEFAULT) =================
+  // ================= 1. THEME SWITCHER (UNIFIED LIGHT DEFAULT) =================
   const themeToggle = document.getElementById('theme-toggle');
   let updateChartTheme = null;
   
-  // Fetch initial theme preference
-  const savedTheme = localStorage.getItem('theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', savedTheme);
+  if (window.TradeXPTheme) {
+    window.addEventListener('tradexp:themechange', (e) => {
+      if (typeof updateChartTheme === 'function' && e.detail && e.detail.theme) {
+        updateChartTheme(e.detail.theme);
+      }
+    });
+  }
 
   if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const currentTheme = document.documentElement.getAttribute('data-theme');
-      const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
-      
-      document.documentElement.setAttribute('data-theme', targetTheme);
-      localStorage.setItem('theme', targetTheme);
-      if (typeof updateChartTheme === 'function') {
-        updateChartTheme(targetTheme);
+    themeToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (window.TradeXPTheme && typeof window.TradeXPTheme.toggleTheme === 'function') {
+        const newTheme = window.TradeXPTheme.toggleTheme();
+        if (typeof updateChartTheme === 'function') {
+          updateChartTheme(newTheme);
+        }
+      } else {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const targetTheme = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', targetTheme);
+        localStorage.setItem('theme', targetTheme);
+        localStorage.setItem('tradexp_theme', targetTheme);
+        if (typeof updateChartTheme === 'function') {
+          updateChartTheme(targetTheme);
+        }
       }
     });
   }

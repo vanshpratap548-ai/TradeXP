@@ -206,14 +206,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   updateXpHeader();
 
-  // --- THEME SWITCHER ---
-  const getThemePref = () => localStorage.getItem('theme') || 'dark';
-  
-  const applyTheme = (theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-  };
-
-  applyTheme(getThemePref());
+  // --- THEME SWITCHER (UNIFIED) ---
+  if (window.TradeXPTheme) {
+    window.addEventListener('tradexp:themechange', () => {
+      updateChartTheme();
+    });
+  }
 
   // ================= TRADINGVIEW LIGHTWEIGHT CHARTS SETUP =================
   let paperTvChart = null;
@@ -248,12 +246,19 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const currentTheme = getThemePref();
-      const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
-      localStorage.setItem('theme', targetTheme);
-      applyTheme(targetTheme);
-      updateChartTheme();
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (window.TradeXPTheme && typeof window.TradeXPTheme.toggleTheme === 'function') {
+        window.TradeXPTheme.toggleTheme();
+        updateChartTheme();
+      } else {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const targetTheme = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', targetTheme);
+        localStorage.setItem('theme', targetTheme);
+        localStorage.setItem('tradexp_theme', targetTheme);
+        updateChartTheme();
+      }
     });
   }
 

@@ -14,6 +14,16 @@
       "permanent": false
     },
     {
+      "source": "/login.html",
+      "destination": "/index.html?guest=1",
+      "permanent": false
+    },
+    {
+      "source": "/signup.html",
+      "destination": "/index.html?guest=1",
+      "permanent": false
+    },
+    {
       "source": "/register",
       "destination": "/index.html?guest=1",
       "permanent": false

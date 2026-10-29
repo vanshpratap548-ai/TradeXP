@@ -823,3 +823,59 @@ body.auth-page {
   color: #64748B;
 }
 
+/* --- Light Mode Adaptations for Guest Modal --- */
+[data-theme="light"] .tradexp-guest-backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+[data-theme="light"] .tradexp-guest-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(105, 86, 245, 0.3);
+  color: #18233B;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 0 35px rgba(105, 86, 245, 0.12);
+}
+
+[data-theme="light"] .tradexp-guest-title {
+  color: #18233B;
+}
+
+[data-theme="light"] .tradexp-guest-subtitle {
+  color: #64748B;
+}
+
+[data-theme="light"] .tradexp-guest-close {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #64748B;
+}
+
+[data-theme="light"] .tradexp-guest-close:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: #18233B;
+}
+
+[data-theme="light"] .tradexp-guest-input {
+  background: #F8FAFC;
+  border-color: rgba(0, 0, 0, 0.15);
+  color: #18233B;
+}
+
+[data-theme="light"] .tradexp-guest-input:focus {
+  background: #FFFFFF;
+  border-color: #6956F5;
+  box-shadow: 0 0 0 4px rgba(105, 86, 245, 0.15);
+}
+
+[data-theme="light"] .guest-field-label {
+  color: #475569;
+}
+
+[data-theme="light"] .tradexp-guest-input-icon {
+  color: #64748B;
+}
+
+[data-theme="light"] .tradexp-guest-footer-meta {
+  color: #64748B;
+}
+
+
