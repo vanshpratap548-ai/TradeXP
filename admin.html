@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Content Management Portal - TradeXP Academy</title>
+  <meta name="description" content="Authorized administrator portal to manage courses, modules, assessment questions, YouTube video resources, and review student analytics.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sidebar-nav.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <nav class="admin-navbar">
+    <div class="admin-nav-container">
+      <div class="nav-left">
+        <a href="dashboard.html" class="admin-logo">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="8" fill="#111C44"/>
+            <path d="M7 23V9" stroke="#6956F5" stroke-width="3" stroke-linecap="round"/>
+            <path d="M7 23H25" stroke="#111C44" stroke-width="2"/>
+            <path d="M11 19L16 13L20 16L26 8" stroke="#12BFA5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="26" cy="8" r="3" fill="#FFC24A"/>
+          </svg>
+          Trade<span>XP</span>
+        </a>
+        <span class="nav-pipe"></span>
+        <div class="admin-badge-group">
+          <span class="admin-pill">ADMIN PORTAL</span>
+          <span class="admin-status-indicator">● System Active</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a href="dashboard.html" class="btn-return-client">
+          <span>Exit Admin</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= AUTH LOCK MODAL ================= -->
+  <div class="admin-auth-overlay" id="admin-auth-overlay">
+    <div class="admin-auth-card glass-panel">
+      <div class="auth-icon-circle">🔐</div>
+      <h2 class="auth-card-title">Administrator Authentication</h2>
+      <p class="auth-card-sub">Enter the administrator passcode to access the TradeXP curriculum management engine.</p>
+
+      <form id="admin-login-form">
+        <div class="auth-input-group">
+          <input type="password" id="admin-passcode-input" placeholder="Enter admin passcode (e.g. tradexp2026)" autocomplete="current-password" required>
+        </div>
+        <div id="auth-error-msg" class="auth-error-msg" style="display: none;">Invalid passcode. Try: tradexp2026</div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 14px;">
+          Unlock Management Console
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN DASHBOARD (AFTER UNLOCK) ================= -->
+  <main class="admin-container" id="admin-dashboard-container" style="display: none;">
+    
+    <!-- Admin Header -->
+    <header class="admin-page-header">
+      <div>
+        <h1 class="admin-main-title">Curriculum &amp; Content Management</h1>
+        <p class="admin-sub-title">Configure courses, modules, assessment question banks, and free Learning Hub video resources.</p>
+      </div>
+
+      <!-- Quick Metrics Strip -->
+      <div class="admin-quick-stats">
+        <div class="quick-stat-card">
+          <span class="stat-lbl">Active Courses</span>
+          <span class="stat-num" id="admin-stat-courses">6</span>
+        </div>
+        <div class="quick-stat-card">
+          <span class="stat-lbl">Total Modules</span>
+          <span class="stat-num" id="admin-stat-modules">25</span>
+        </div>
+        <div class="quick-stat-card">
+          <span class="stat-lbl">Video Resources</span>
+          <span class="stat-num" id="admin-stat-videos">18</span>
+        </div>
+        <div class="quick-stat-card">
+          <span class="stat-lbl">Assessments Passed</span>
+          <span class="stat-num" id="admin-stat-passed" style="color: var(--primary);">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Navigation Tabs -->
+    <div class="admin-tabs-nav">
+      <button type="button" class="admin-tab-btn active" data-tab="courses-tab">
+        📚 Courses &amp; Modules
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="videos-tab">
+        🎬 Free Video Hub Manager
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="assessments-tab">
+        📝 Question Bank &amp; Grading
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="ai-generator-tab">
+        🤖 AI Lesson Drafter
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="analytics-tab">
+        📊 Student Analytics Log
+      </button>
+    </div>
+
+    <!-- TAB 1: COURSES & MODULES -->
+    <section class="admin-tab-content active" id="courses-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Active Academy Courses (6)</h2>
+            <p class="panel-sub">Manage course structures, learning outcomes, and module sequences.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-course">
+            + New Course
+          </button>
+        </div>
+
+        <div class="admin-courses-list" id="admin-courses-list">
+          <!-- Dynamically populated from COURSES_DB -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VIDEOS HUB MANAGER -->
+    <section class="admin-tab-content" id="videos-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Learning Hub Video Curations</h2>
+            <p class="panel-sub">Add verified YouTube financial education resources with category tags and difficulty levels.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-toggle-add-video-form">
+            + Add YouTube Resource
+          </button>
+        </div>
+
+        <!-- Add Video Form (Collapsible) -->
+        <form class="add-video-form glass-panel" id="add-video-form" style="display: none; margin-bottom: 24px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Add New Educational Video</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="new-video-url">YouTube URL or Video ID</label>
+              <input type="text" id="new-video-url" placeholder="https://www.youtube.com/watch?v=... or 8kJm6hZfP70" required>
+            </div>
+            <div class="form-group">
+              <label for="new-video-title">Video Title</label>
+              <input type="text" id="new-video-title" placeholder="e.g. Candlestick Patterns Masterclass" required>
+            </div>
+            <div class="form-group">
+              <label for="new-video-creator">Creator / Channel Name</label>
+              <input type="text" id="new-video-creator" placeholder="e.g. Zerodha Varsity, SEBI, NISM" required>
+            </div>
+            <div class="form-group">
+              <label for="new-video-category">Topic Category</label>
+              <select id="new-video-category">
+                <option value="Stock Market for Beginners">Stock Market for Beginners</option>
+                <option value="Technical Analysis">Technical Analysis</option>
+                <option value="Fundamental Analysis">Fundamental Analysis</option>
+                <option value="Financial Statements">Financial Statements</option>
+                <option value="Personal Finance">Personal Finance</option>
+                <option value="Investing & Portfolio Management">Investing &amp; Portfolio Management</option>
+                <option value="Trading Psychology">Trading Psychology</option>
+                <option value="Risk Management">Risk Management</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-video-level">Difficulty Level</label>
+              <select id="new-video-level">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-video-lang">Language</label>
+              <select id="new-video-lang">
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-video-duration">Duration (MM:SS)</label>
+              <input type="text" id="new-video-duration" placeholder="e.g. 18:30" required>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="new-video-desc">Short Learning Description</label>
+              <textarea id="new-video-desc" rows="2" placeholder="Explain the key educational takeaways from this video..."></textarea>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <button type="submit" class="btn btn-primary">Save to Learning Hub</button>
+            <button type="button" class="btn btn-secondary" id="btn-cancel-add-video">Cancel</button>
+          </div>
+        </form>
+
+        <!-- Video Resource Items Table -->
+        <div class="admin-table-wrap">
+          <table class="admin-data-table" id="admin-videos-table">
+            <thead>
+              <tr>
+                <th>Thumbnail</th>
+                <th>Title</th>
+                <th>Channel</th>
+                <th>Category</th>
+                <th>Level</th>
+                <th>Duration</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-videos-tbody">
+              <!-- Dynamically populated from LEARNING_HUB_DB -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ASSESSMENTS QUESTION BANK -->
+    <section class="admin-tab-content" id="assessments-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">End-of-Module Question Bank</h2>
+            <p class="panel-sub">Inspect the 7-question smart assessments (5 MCQs, 1 Numerical, 1 Visual Chart) for each module.</p>
+          </div>
+          <div class="module-selector-wrap">
+            <label for="admin-select-assessment-module" style="font-size: 0.85rem; font-weight: 700; margin-right: 8px;">Select Module:</label>
+            <select id="admin-select-assessment-module" class="hub-select">
+              <option value="stock_m1">Module 1: Equities &amp; Shares</option>
+              <option value="stock_m2">Module 2: Market Ecosystem &amp; Participants</option>
+              <option value="stock_m3">Module 3: Stock Prices &amp; Candlesticks</option>
+              <option value="stock_m4">Module 4: Corporate Actions &amp; Returns</option>
+              <option value="stock_m5">Module 5: Safe Investing &amp; Compounding</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="assessment-questions-preview-list" id="assessment-questions-preview-list">
+          <!-- Dynamically populated from MODULES_ASSESSMENT_DB -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI LESSON DRAFTER -->
+    <section class="admin-tab-content" id="ai-generator-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">AI Lesson Draft Generator</h2>
+            <p class="panel-sub">Synthesize verified concepts from SEBI, NISM, and Zerodha Varsity into structured, Duolingo-style lesson drafts.</p>
+          </div>
+        </div>
+
+        <div class="ai-drafter-grid">
+          <div class="ai-drafter-form-col">
+            <div class="form-group">
+              <label for="ai-source-topic">Financial Topic / Title</label>
+              <input type="text" id="ai-source-topic" placeholder="e.g. Free Cash Flow vs Net Profit, or Bid-Ask Slippage" value="Free Cash Flow vs Net Profit">
+            </div>
+            <div class="form-group">
+              <label for="ai-target-course">Target Course</label>
+              <select id="ai-target-course">
+                <option value="Financial Statements & Ratio Analysis">Financial Statements & Ratio Analysis</option>
+                <option value="Stock Market Fundamentals">Stock Market Fundamentals</option>
+                <option value="Technical Analysis & Candlestick Patterns">Technical Analysis & Candlestick Patterns</option>
+                <option value="Fundamental Analysis & Company Valuation">Fundamental Analysis & Company Valuation</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ai-source-link">Reference Source URL / Citation</label>
+              <input type="text" id="ai-source-link" placeholder="https://investor.sebi.gov.in/ or Zerodha Varsity" value="https://zerodha.com/varsity/chapter/cash-flow-statement/">
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-generate-ai-draft" style="width: 100%; margin-top: 10px;">
+              ✨ Generate Structured Lesson Draft
+            </button>
+          </div>
+
+          <div class="ai-drafter-output-col">
+            <div class="output-preview-box" id="ai-draft-output">
+              <div style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                Click "Generate Structured Lesson Draft" to synthesize an approved lesson template with Learning Objectives, Core Concept, Real-World Indian Example, Interactive Exercise Idea, and Knowledge Check.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: STUDENT ANALYTICS LOG -->
+    <section class="admin-tab-content" id="analytics-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Student Assessment &amp; Learning Progress Log</h2>
+            <p class="panel-sub">Real-time local attempt records, pass rates, and topic weakness aggregations.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-clear-analytics-log">
+            Clear Attempt Log
+          </button>
+        </div>
+
+        <div class="analytics-aggregates-row">
+          <div class="agg-card">
+            <span class="agg-lbl">Total Assessment Attempts</span>
+            <span class="agg-val" id="agg-total-attempts">0</span>
+          </div>
+          <div class="agg-card">
+            <span class="agg-lbl">Average Score Accuracy</span>
+            <span class="agg-val" id="agg-avg-accuracy" style="color: var(--primary);">0%</span>
+          </div>
+          <div class="agg-card">
+            <span class="agg-lbl">Pass Rate (>= 80%)</span>
+            <span class="agg-val" id="agg-pass-rate" style="color: var(--secondary);">0%</span>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin: 24px 0 12px;">Recent Assessment Attempts</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-data-table" id="admin-attempts-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Module Name</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Status</th>
+                <th>Topics Missed</th>
+              </tr>
+            </thead>
+            <tbody id="admin-attempts-tbody">
+              <!-- Dynamically populated from localStorage assessment_history -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="courses-db.js"></script>
+  <script src="lessons-db.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -3505,8 +3505,455 @@ const LESSONS_DB = [
         ]
       }
     ]
+  },
+
+  // ================= MODULE 4 (EXPANSION): CORPORATE ACTIONS =================
+  {
+    id: "corp_act_2",
+    title: "Stock Splits, Face Value & Bonus Shares",
+    module: "Stock Market Fundamentals",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "5 Mins",
+    badgeName: "Split Master",
+    badgeIcon: "✂️",
+    slides: [
+      {
+        type: "story",
+        character: "Ananya",
+        avatar: "👩‍💼",
+        text: "Imagine you have a ₹500 currency note. You ask a shopkeeper to exchange it for five ₹100 notes. Do you have more money now? No! You have more notes, but the same ₹500 total value. That is exactly what a stock split does.",
+        illustration: "✂️"
+      },
+      {
+        type: "scenario",
+        situation: "MRF shares trade at ₹1,30,000 each. Many retail investors cannot afford even 1 single share. The board considers a 10:1 stock split.",
+        question: "What is the primary motivation for conducting a stock split?",
+        options: [
+          { text: "To create free cash for the company to spend", correct: false, feedback: "Incorrect! Splits generate zero cash for the company ledger." },
+          { text: "To lower the nominal share price to improve trading liquidity and retail affordability", correct: true, feedback: "Correct! Lower share price makes the stock accessible to smaller investors without altering valuation." },
+          { text: "To eliminate government dividend taxes", correct: false, feedback: "Incorrect! Splits have no tax evasion impact." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate a 2:1 stock split. You hold 50 shares of Tata Motors at ₹1,000 (Value: ₹50,000). Execute split.",
+        symbol: "TATAMOTORS",
+        initialPrice: 1000,
+        balance: 50000,
+        targetProfit: 500,
+        events: [
+          { price: 1000, news: "Board approves 2:1 stock split. Record date set." },
+          { price: 500, news: "Ex-Split Date! Share price halves to ₹500, but your share count doubles to 100." },
+          { price: 520, news: "Increased retail participation creates fresh buying demand!" },
+          { price: 550, news: "Your 100 shares are now worth ₹55,000 (+₹5,000 gain post-split)!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Match corporate action terms to their legal definitions.",
+        items: [
+          { id: "face_val", label: "Face Value", matchId: "def_fv" },
+          { id: "bonus_sh", label: "Bonus Shares", matchId: "def_bonus" },
+          { id: "split_sh", label: "Stock Split", matchId: "def_split" }
+        ],
+        zones: [
+          { id: "def_fv", text: "The nominal accounting value per share printed on share certificates (e.g. ₹10, ₹1)" },
+          { id: "def_bonus", text: "Free additional shares issued by converting accumulated cash reserves into equity" },
+          { id: "def_split", text: "Subdividing high-priced shares to lower face value and increase share count" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each card to reveal how face value changes during corporate actions.",
+        cards: [
+          { title: "Stock Split (2:1)", emoji: "✂️", reveal: "Face Value changes! A ₹10 face value share becomes two ₹5 face value shares." },
+          { title: "Bonus Issue (1:1)", emoji: "🎁", reveal: "Face Value remains UNCHANGED! Company simply capitalizes retained earnings." },
+          { title: "Dividend Payout", emoji: "💵", reveal: "Cash paid directly into your bank account. Face value and share count remain identical." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the action to its direct mathematical outcome on your portfolio.",
+        pairs: [
+          { leftId: "act_split", leftText: "1:5 Stock Split", rightId: "res_split", rightText: "5x Shares at 1/5th Price" },
+          { leftId: "act_bonus", leftText: "1:1 Bonus Issue", rightId: "res_bonus", rightText: "Double Shares at Free Cost" },
+          { leftId: "act_cash", leftText: "₹10 Dividend", rightId: "res_cash", rightText: "Direct Bank Cash Credit" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "If you own 100 shares of Infosys (Face Value ₹5) and the company announces a 1:1 Bonus Issue, how many total shares will you own after the bonus?",
+        options: [
+          { text: "100 shares (only cash is paid)", correct: false },
+          { text: "200 shares (100 original + 100 bonus shares for free)", correct: true },
+          { text: "50 shares", correct: false }
+        ],
+        explanation: "In a 1:1 bonus issue, you receive 1 free additional share for every 1 share you hold, resulting in 200 total shares."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Stock Split Trap",
+        description: "A penny stock announces a 10:1 stock split. A social media influencer claims: 'The stock will 10x your money overnight!' What is the smart response?",
+        choices: [
+          {
+            text: "Ignore the hype: Stock splits do not create free company value",
+            outcome: "Spot on! The market adjusts the price downwards proportionally on ex-split date. You avoid being trapped in speculative hype.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Borrow money and buy heavily before the ex-date",
+            outcome: "Disaster! On ex-split day the price divides by 10. You made zero extra profit and paid high interest on debt.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Sell all your blue-chip holdings to chase the split",
+            outcome: "Poor decision. Splits are purely cosmetic accounting divisions, not business catalysts.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id: "corp_act_3",
+    title: "Rights Issues & Share Buybacks",
+    module: "Stock Market Fundamentals",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "5 Mins",
+    badgeName: "Buyback Strategist",
+    badgeIcon: "🔄",
+    slides: [
+      {
+        type: "story",
+        character: "Vikram",
+        avatar: "👴",
+        text: "When a company has extra cash and believes its own stock is undervalued by the market, it can launch a Share Buyback. It buys shares back from investors and cancels them. Fewer shares exist, so every remaining share becomes more valuable!",
+        illustration: "🔄"
+      },
+      {
+        type: "scenario",
+        situation: "TCS shares trade at ₹3,800. Management announces a tender buyback at ₹4,500 per share (an 18% premium) using its surplus cash reserves.",
+        question: "Why is TCS offering to pay ₹4,500 when market price is only ₹3,800?",
+        options: [
+          { text: "To give shareholders an attractive incentive to tender and signal management confidence in fair value", correct: true, feedback: "Correct! Tender buyback premiums reward long-term investors and signal intrinsic value confidence." },
+          { text: "Because management made a mathematical calculation mistake", correct: false, feedback: "Incorrect! Buybacks are formally approved by the Board and SEBI." },
+          { text: "To take the company completely private immediately", correct: false, feedback: "Incorrect! Public shareholding remains above the mandatory 25% threshold." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate a tender buyback. Buy 20 TCS shares at ₹3,800. Tender into the buyback at ₹4,500. Target profit: ₹3,000.",
+        symbol: "TCS_BUYBACK",
+        initialPrice: 3800,
+        balance: 80000,
+        targetProfit: 3000,
+        events: [
+          { price: 3800, news: "Buyback approved. Record date announced." },
+          { price: 3950, news: "Market price climbs as investors accumulate for buyback." },
+          { price: 4200, news: "Tender window opens at ₹4,500 fixed price." },
+          { price: 4500, news: "Shares successfully tendered! Direct profit credited to bank." }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the capital actions to their respective operational purposes.",
+        items: [
+          { id: "rights_iss", label: "Rights Issue", matchId: "def_rights" },
+          { id: "buyback_act", label: "Share Buyback", matchId: "def_bb" },
+          { id: "of_sale", label: "Offer for Sale (OFS)", matchId: "def_ofs" }
+        ],
+        zones: [
+          { id: "def_rights", text: "Inviting existing shareholders to buy new shares at a discounted price" },
+          { id: "def_bb", text: "Company repurchases its own shares from the open market or via tender to cancel them" },
+          { id: "def_ofs", text: "Promoters sell a portion of their existing shares to meet public float norms" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each card to understand how buybacks benefit shareholders.",
+        cards: [
+          { title: "Higher EPS", emoji: "📈", reveal: "Earnings are divided across fewer remaining shares, mathematically boosting Earnings Per Share." },
+          { title: "Tax Efficiency", emoji: "🛡️", reveal: "Historically in India, buybacks have offered favorable tax treatment compared to direct dividend distributions." },
+          { title: "Signaling Effect", emoji: "🎯", reveal: "Proves management believes the current stock price is cheap and represents an excellent corporate investment." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the corporate event to the shareholder's choice.",
+        pairs: [
+          { leftId: "opt_rights", leftText: "Rights Issue Offer", rightId: "act_rights", rightText: "Subscribe at Discount or Renounce" },
+          { leftId: "opt_bb", leftText: "Tender Buyback", rightId: "act_bb", rightText: "Tender Shares at Fixed Premium" },
+          { leftId: "opt_div", leftText: "Cash Dividend", rightId: "act_div", rightText: "Direct Electronic Bank Transfer" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What happens to the total number of outstanding company shares after a share buyback is executed?",
+        options: [
+          { text: "Outstanding shares decrease because repurchased shares are cancelled", correct: true },
+          { text: "Outstanding shares double in volume", correct: false },
+          { text: "Outstanding shares remain 100% unchanged", correct: false }
+        ],
+        explanation: "Under SEBI and Companies Act rules, repurchased shares must be extinguished and cancelled, reducing total outstanding equity shares."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Discounted Rights Dilemma",
+        description: "You own shares in a telecom company. It announces a Rights Issue at ₹120 when market price is ₹160 (a 25% discount). You don't have fresh cash to invest. What should you do?",
+        choices: [
+          {
+            text: "Renounce (sell) your Right Entitlements (RE) on the exchange for cash",
+            outcome: "Smart financial move! By selling your REs in the secondary market, you monetize your rights without investing fresh capital.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Ignore the notice and let the rights expire worthless",
+            outcome: "Loss! Letting rights expire without action dilutes your holding percentage and forfeits free cash value.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Sell your existing shares at a loss",
+            outcome: "Unnecessary panic. Rights can easily be monetized through renunciation.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+
+  // ================= MODULE 5 (EXPANSION): SAFE INVESTING & COMPOUNDING =================
+  {
+    id: "invest_comp_2",
+    title: "The Compounding Engine & Time Horizon",
+    module: "Stock Market Fundamentals",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "5 Mins",
+    badgeName: "Compounding Wizard",
+    badgeIcon: "⏳",
+    slides: [
+      {
+        type: "story",
+        character: "Rohan",
+        avatar: "🧑‍🎓",
+        text: "Albert Einstein famously called compound interest the 'Eighth Wonder of the World'. In simple interest, you earn returns on your principal. In compound interest, you earn returns on your principal AND on all previous returns!",
+        illustration: "⏳"
+      },
+      {
+        type: "scenario",
+        situation: "Aarav starts investing ₹10,000/month at age 22. Rohan starts investing ₹10,000/month at age 32. Both earn 12% CAGR until age 60.",
+        question: "How much more wealth will Aarav accumulate simply by starting 10 years earlier?",
+        options: [
+          { text: "About 20% more wealth", correct: false, feedback: "Incorrect! Compounding is exponential, not linear." },
+          { text: "Nearly 3 times more wealth (₹11.8 Crores vs ₹3.5 Crores)", correct: true, feedback: "Correct! The first 10 years of compounding generate over ₹8 Crores of extra wealth by retirement." },
+          { text: "Both will end up with exactly the same amount", correct: false, feedback: "Incorrect! Time in the market is the single most critical compounding factor." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Simulate a ₹5,000 monthly SIP compounding at 12% annual return over 20 years. Target wealth: ₹50 Lakhs.",
+        symbol: "SIP_NIFTY50",
+        initialPrice: 5000,
+        balance: 100000,
+        targetProfit: 1000,
+        events: [
+          { price: 5000, news: "Year 1: Invested ₹60,000. Returns: ₹3,800. Compounding begins quietly." },
+          { price: 8000, news: "Year 5: Invested ₹3,00,000. Portfolio Value: ₹4,12,000." },
+          { price: 15000, news: "Year 10: Invested ₹6,00,000. Portfolio Value: ₹11,61,000 (Gains exceed invested money!)." },
+          { price: 35000, news: "Year 20: Invested ₹12,00,000. Total Portfolio Value: ₹49,95,000!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag compounding concepts to their real-world financial effects.",
+        items: [
+          { id: "rule_72", label: "Rule of 72", matchId: "def_r72" },
+          { id: "cagr_term", label: "CAGR", matchId: "def_cagr" },
+          { id: "time_horiz", label: "Time Horizon", matchId: "def_horiz" }
+        ],
+        zones: [
+          { id: "def_r72", text: "Quick formula to calculate years required to double money (72 ÷ Return Rate %)" },
+          { id: "def_cagr", text: "Compound Annual Growth Rate - smoothing out annual market volatility" },
+          { id: "def_horiz", text: "The number of years you allow investments to compound undisturbed" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click each card to see how doubling time accelerates at different return rates.",
+        cards: [
+          { title: "Bank FD (6%)", emoji: "🏦", reveal: "72 ÷ 6 = 12 Years to double your money." },
+          { title: "Nifty Index (12%)", emoji: "📈", reveal: "72 ÷ 12 = 6 Years to double your money!" },
+          { title: "Alpha Portfolio (15%)", emoji: "🚀", reveal: "72 ÷ 15 = 4.8 Years to double your money!" }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the investment period to the primary compounding driver.",
+        pairs: [
+          { leftId: "dur_1_5", leftText: "Years 1 to 5", rightId: "drv_1_5", rightText: "Your Fresh Capital Contributions" },
+          { leftId: "dur_10_20", leftText: "Years 10 to 20", rightId: "drv_10_20", rightText: "Returns on Past Accumulated Gains" },
+          { leftId: "dur_25_30", leftText: "Years 25 to 30", rightId: "drv_25_30", rightText: "Massive Exponential Wealth Explosion" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "Why does interrupting compounding by constantly withdrawing money destroy long-term wealth?",
+        options: [
+          { text: "It resets the base capital and stops future exponential interest multiplication", correct: true },
+          { text: "Banks will cancel your PAN card", correct: false },
+          { text: "Market prices freeze when cash is withdrawn", correct: false }
+        ],
+        explanation: "Charlie Munger's golden rule: 'The first rule of compounding is to never interrupt it unnecessarily.' Withdrawing cuts off exponential growth trees."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Market Crash Temptation",
+        description: "You have been running a ₹10,000 monthly SIP for 4 years. A global geopolitical event causes Nifty to crash 20% in two weeks. Your portfolio is temporarily in the red. What is your move?",
+        choices: [
+          {
+            text: "Continue the SIP (and top-up extra if you have cash reserves)",
+            outcome: "Brilliant discipline! You buy more mutual fund units at bargain prices. When the market recovers, your portfolio explodes in value.",
+            correct: true,
+            xp: 20
+          },
+          {
+            text: "Stop the SIP and panic-sell everything at the bottom",
+            outcome: "Worst possible decision! You lock in temporary paper losses into permanent capital destruction.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Switch to high-risk penny stocks to make money back fast",
+            outcome: "High ruin risk. Gambler's fallacy destroys another trading account.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id: "invest_comp_3",
+    title: "Building Your First Investment Checklist",
+    module: "Stock Market Fundamentals",
+    xp: 50,
+    difficulty: "Beginner",
+    timeEst: "5 Mins",
+    badgeName: "Prudent Investor",
+    badgeIcon: "📋",
+    slides: [
+      {
+        type: "story",
+        character: "Sneha",
+        avatar: "👩‍🔬",
+        text: "Airline pilots never take off without running through a comprehensive pre-flight checklist, no matter how experienced they are. In investing, an objective checklist prevents emotional mistakes and protects your hard-earned wealth.",
+        illustration: "📋"
+      },
+      {
+        type: "scenario",
+        situation: "A colleague at work whispers a 'guaranteed insider tip' for a micro-cap stock with 0 revenue that will supposedly triple next week.",
+        question: "According to prudent financial checklists, what should you do?",
+        options: [
+          { text: "Invest 100% of your savings immediately", correct: false, feedback: "Dangerous! Insider tip chasing is the #1 cause of retail capital wipeout." },
+          { text: "Filter it through your fundamental checklist: Check revenues, debt, management audit, and say NO", correct: true, feedback: "Spot on! Discipline and skepticism protect you from pump-and-dump schemes." },
+          { text: "Borrow personal loans to maximize profit", correct: false, feedback: "Disastrous! Never trade speculative tips on borrowed leverage." }
+        ]
+      },
+      {
+        type: "simulation",
+        instructions: "Run your investment checklist on a test company: Debt/Equity < 1, ROE > 15%, Positive Operating Cash Flow.",
+        symbol: "CHECKLIST_SIM",
+        initialPrice: 100,
+        balance: 50000,
+        targetProfit: 500,
+        events: [
+          { price: 100, news: "Checking Debt: Debt-to-Equity is 0.25 (Pass: Low Debt)." },
+          { price: 110, news: "Checking Profitability: 3-Year ROE is 18.5% (Pass: High Efficiency)." },
+          { price: 125, news: "Checking Cash Flow: Operating Cash Flow is positive and growing (Pass)." },
+          { price: 140, news: "All 3 criteria satisfied! Safe, high-conviction investment produces ₹4,000 profit!" }
+        ]
+      },
+      {
+        type: "drag_drop",
+        instructions: "Drag the checklist pillars to their respective safety functions.",
+        items: [
+          { id: "em_fund", label: "Emergency Fund", matchId: "def_em" },
+          { id: "term_ins", label: "Term Insurance", matchId: "def_term" },
+          { id: "ast_alloc", label: "Asset Allocation", matchId: "def_alloc" }
+        ],
+        zones: [
+          { id: "def_em", text: "6-12 months living expenses in liquid instruments so you never sell stocks in emergencies" },
+          { id: "def_term", text: "Pure risk protection shielding dependents before exposing money to market volatility" },
+          { id: "def_alloc", text: "Dividing wealth across Equity, Debt, and Gold to smooth out market drawdowns" }
+        ]
+      },
+      {
+        type: "click_reveal",
+        instructions: "Click to reveal the 3 non-negotiable rules of the TradeXP Investor Creed.",
+        cards: [
+          { title: "Rule 1: Never Invest Borrowed Money", emoji: "🚫", reveal: "Leverage creates margin calls and forces you to sell at worst possible bottoms." },
+          { title: "Rule 2: Understand the Business", emoji: "🔍", reveal: "Never invest in a company whose business model you cannot explain to a 10-year-old." },
+          { title: "Rule 3: Have a Stop-Loss / Rebalancing Plan", emoji: "⚖️", reveal: "Know your exit criteria before entering any trade or investment position." }
+        ]
+      },
+      {
+        type: "match_following",
+        instructions: "Match the investor personality to their ideal allocation strategy.",
+        pairs: [
+          { leftId: "pers_young", leftText: "25 Year Old Aggressive", rightId: "strat_young", rightText: "80% Equity / 15% Debt / 5% Gold" },
+          { leftId: "pers_mid", leftText: "40 Year Old Balanced", rightId: "strat_mid", rightText: "60% Equity / 30% Debt / 10% Gold" },
+          { leftId: "pers_ret", leftText: "60 Year Old Conservative", rightId: "strat_ret", rightText: "30% Equity / 60% Debt / 10% Gold" }
+        ]
+      },
+      {
+        type: "mcq",
+        question: "What is the ultimate purpose of having an Emergency Fund before entering equity markets?",
+        options: [
+          { text: "To buy more stocks on leverage", correct: false },
+          { text: "To prevent life emergencies from forcing you to liquidate stocks during market crashes", correct: true },
+          { text: "To earn higher returns than the stock market", correct: false }
+        ],
+        explanation: "Emergency funds provide psychological and financial peace of mind. You never have to distress-sell your long-term equity portfolio to pay hospital or repair bills."
+      },
+      {
+        type: "trading_challenge",
+        title: "The Graduation Milestone",
+        description: "You have completed all 5 modules of Stock Market Fundamentals. You have ₹25,000 to invest for the first time. What is your verified roadmap?",
+        choices: [
+          {
+            text: "Ensure emergency fund is ready, open Demat, and start a monthly low-cost Nifty 50 Index SIP",
+            outcome: "Congratulations! You have mastered the fundamentals. You are investing with institutional discipline and risk management.",
+            correct: true,
+            xp: 50
+          },
+          {
+            text: "Put everything into high-leverage Out-of-the-Money options",
+            outcome: "Did you skip Module 5? High leverage options without experience lead to rapid 90% capital losses.",
+            correct: false,
+            xp: 0
+          },
+          {
+            text: "Give your money to an unverified Telegram channel admin",
+            outcome: "Scam warning! Never share account access or capital with unregistered advisors.",
+            correct: false,
+            xp: 5
+          }
+        ]
+      }
+    ]
   }
 ];
 
 // Attach to window for global access
 window.LESSONS_DB = LESSONS_DB;
+

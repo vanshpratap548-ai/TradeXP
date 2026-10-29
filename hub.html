@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeXP Learning Hub — Learn Beyond the Classroom</title>
+  <meta name="description" content="Discover free financial education videos, expert explanations, and trusted learning resources from SEBI, Zerodha Varsity, NISM, and top market educators.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sidebar-nav.css">
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body class="hub-body">
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="container navbar-container">
+      <div class="logo-group">
+        <a href="home.html" class="logo">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="8" fill="#111C44"/>
+            <path d="M7 23V9" stroke="#6956F5" stroke-width="3" stroke-linecap="round"/>
+            <path d="M7 23H25" stroke="#111C44" stroke-width="2"/>
+            <path d="M11 19L16 13L20 16L26 8" stroke="#12BFA5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="26" cy="8" r="3" fill="#FFC24A"/>
+          </svg>
+          Trade<span>XP</span>
+        </a>
+        <span class="nav-divider"></span>
+        <span class="nav-subtitle" style="color: var(--primary); font-weight: 700;">Learning Hub</span>
+      </div>
+
+      <!-- Desktop Nav Links -->
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="home.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Courses</a></li>
+        <li><a href="hub.html" class="nav-link active">Learning Hub</a></li>
+        <li><a href="research.html" class="nav-link">Markets</a></li>
+        <li><a href="paper-trading.html" class="nav-link">Simulator</a></li>
+      </ul>
+
+      <!-- Nav Actions -->
+      <div class="nav-actions-wrapper">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Saved Filter Quick Button -->
+        <button type="button" class="btn-saved-quick" id="btn-show-saved" title="View Saved Videos">
+          <span>🔖 Saved (<span id="saved-count-badge">0</span>)</span>
+        </button>
+
+        <!-- Mobile Drawer Hamburger -->
+        <button type="button" class="tradexp-hamburger-btn" id="hub-hamburger-btn" aria-label="Open Navigation Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= HERO SECTION ================= -->
+  <header class="hub-hero">
+    <div class="container">
+      <div class="hub-hero-badge">
+        <span class="hub-pulse-dot"></span>
+        <span>Curated Educational Resources</span>
+      </div>
+      <h1 class="hub-hero-title">
+        TradeXP Learning Hub — <span class="text-gradient-primary">Learn Beyond the Classroom</span>
+      </h1>
+      <p class="hub-hero-subtitle">
+        Discover free financial education videos, expert explanations, and trusted learning resources.
+      </p>
+
+      <!-- Search & Quick Filters Bar -->
+      <div class="hub-search-wrapper glass-panel">
+        <div class="hub-search-input-group">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="hub-search-input" placeholder="Search by video title, channel, topic (e.g. Candlestick, Balance Sheet, SEBI)..." aria-label="Search learning resources">
+          <button type="button" class="hub-search-clear" id="hub-search-clear" style="display: none;">&times;</button>
+        </div>
+
+        <div class="hub-select-filters">
+          <!-- Language filter -->
+          <select id="hub-lang-filter" class="hub-select" aria-label="Filter by Language">
+            <option value="all">All Languages</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+          </select>
+
+          <!-- Difficulty filter -->
+          <select id="hub-level-filter" class="hub-select" aria-label="Filter by Difficulty Level">
+            <option value="all">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Trust Badges Row -->
+      <div class="hub-trust-strip">
+        <span class="trust-pill"><span class="check-icon">✓</span> SEBI Investor Awareness</span>
+        <span class="trust-pill"><span class="check-icon">✓</span> Zerodha Varsity Series</span>
+        <span class="trust-pill"><span class="check-icon">✓</span> NISM Educational Modules</span>
+        <span class="trust-pill"><span class="check-icon">✓</span> Official YouTube IFrame Player</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= CATEGORY PILLS FILTER ================= -->
+  <section class="hub-categories-section">
+    <div class="container">
+      <div class="hub-category-scroll-strip" id="category-pills-container">
+        <button type="button" class="category-pill active" data-category="all">
+          <span>🌟 All Topics</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Stock Market for Beginners">
+          <span>🌱 Stock Market for Beginners</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Technical Analysis">
+          <span>📊 Technical Analysis</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Fundamental Analysis">
+          <span>🏛️ Fundamental Analysis</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Financial Statements">
+          <span>📑 Financial Statements</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Personal Finance">
+          <span>💰 Personal Finance</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Investing & Portfolio Management">
+          <span>💼 Investing &amp; Portfolio</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Trading Psychology">
+          <span>🧠 Trading Psychology</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Risk Management">
+          <span>🛡️ Risk Management</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN VIDEO GRID ================= -->
+  <main class="hub-main-content">
+    <div class="container">
+      
+      <!-- Results Meta Strip -->
+      <div class="hub-results-header">
+        <div class="results-count-text">
+          Showing <strong id="visible-videos-count">0</strong> curated video resources
+        </div>
+        <div class="hub-sort-wrapper">
+          <span class="sort-label">Sort by:</span>
+          <select id="hub-sort-select" class="hub-sort-select">
+            <option value="recommended">Recommended</option>
+            <option value="duration_short">Duration: Shortest</option>
+            <option value="duration_long">Duration: Longest</option>
+            <option value="title">Title (A-Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Videos Grid Container -->
+      <div class="hub-videos-grid" id="hub-videos-grid">
+        <!-- Dynamically rendered video cards -->
+      </div>
+
+      <!-- Empty State Container -->
+      <div class="hub-empty-state glass-panel" id="hub-empty-state" style="display: none;">
+        <div class="empty-icon">🔍</div>
+        <h3 class="empty-title">No video resources found</h3>
+        <p class="empty-sub">Try adjusting your search terms, changing the category, or clearing the language/level filters.</p>
+        <button type="button" class="btn btn-secondary" id="btn-reset-filters">Reset All Filters</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================= YOUTUBE VIDEO PLAYER MODAL ================= -->
+  <div class="hub-video-modal-backdrop" id="hub-video-modal" aria-hidden="true" style="display: none;">
+    <div class="hub-video-modal-card glass-panel" role="dialog" aria-modal="true">
+      <div class="modal-top-bar">
+        <div class="modal-creator-info">
+          <span class="modal-channel-name" id="modal-channel-name">Zerodha Varsity</span>
+          <span class="verified-tick">✓ Verified Partner</span>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-video-modal" aria-label="Close Video Player">&times;</button>
+      </div>
+
+      <!-- IFrame Container -->
+      <div class="youtube-player-responsive" id="youtube-player-wrapper">
+        <!-- Dynamically injected iframe -->
+      </div>
+
+      <div class="modal-bottom-details">
+        <h3 class="modal-video-title" id="modal-video-title">Video Title</h3>
+        <p class="modal-video-desc" id="modal-video-desc">Video description and learning takeaways will appear here.</p>
+        
+        <div class="modal-meta-row">
+          <div class="modal-meta-badges" id="modal-meta-badges">
+            <!-- Badges injected dynamically -->
+          </div>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-open-youtube" id="modal-direct-youtube-link">
+            <span>Watch on YouTube</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 TradeXP Academy. Educational &amp; simulation purposes only. Not financial advice.</p>
+      <div class="footer-bottom-links">
+        <a href="dashboard.html">Courses</a>
+        <a href="hub.html">Learning Hub</a>
+        <a href="research.html">Markets</a>
+        <a href="admin.html">Admin Portal</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="courses-db.js"></script>
+  <script src="sidebar-nav.js"></script>
+  <script src="hub.js"></script>
+</body>
+</html>

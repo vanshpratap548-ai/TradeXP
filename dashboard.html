@@ -47,11 +47,12 @@
       <!-- Navigation Links -->
       <div class="nav-links-desktop" style="display: flex; align-items: center; gap: 18px; margin: 0 16px;">
         <a href="#courses-catalog-section" class="nav-link active">Courses</a>
+        <a href="hub.html" class="nav-link" style="color: var(--primary); font-weight: 700;">Learning Hub 🎬</a>
         <a href="#gamified-learning-arena" class="nav-link">Arena</a>
         <a href="paper-trading.html" class="nav-link">Paper Trading</a>
-        <a href="research.html" class="nav-link">Research Terminal</a>
-        <a href="games.html" class="nav-link">Games</a>
+        <a href="research.html" class="nav-link">Research</a>
         <a href="ai.html" class="nav-link">AI Mentor</a>
+        <a href="admin.html" class="nav-link" style="color: var(--text-muted); font-size: 0.82rem;">Admin ⚙️</a>
       </div>
 
       <!-- Navigation Actions -->
@@ -241,6 +242,106 @@
 
         </div>
 
+        <!-- ================= PERSONALIZED LEARNING ANALYTICS (SECTION 6) ================= -->
+        <div class="learning-analytics-card glass-panel" id="learning-analytics-panel">
+          <div class="analytics-header-row">
+            <div class="analytics-title-group">
+              <div class="analytics-icon-badge">📊</div>
+              <div>
+                <h3 class="analytics-main-title">Personalized Learning Performance</h3>
+                <p class="analytics-sub-title">Real-time metrics tracking your conceptual retention, assessment accuracy, and topic strengths</p>
+              </div>
+            </div>
+            <a href="assessment.html?module=stock_m1" class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 14px;">
+              Take Next Assessment 🎯
+            </a>
+          </div>
+
+          <!-- Scorecards 4-Grid -->
+          <div class="analytics-scorecards-grid">
+            <div class="analytics-scorecard">
+              <span class="ascore-lbl">Courses Completed</span>
+              <span class="ascore-val" id="analytics-courses-completed">0 / 6</span>
+              <span class="ascore-sub">Stock Fundamentals active</span>
+            </div>
+            <div class="analytics-scorecard">
+              <span class="ascore-lbl">Current Module</span>
+              <span class="ascore-val" id="analytics-current-module" style="color: var(--secondary); font-size: 1.25rem;">Module 1</span>
+              <span class="ascore-sub">Intro to Equities &amp; Shares</span>
+            </div>
+            <div class="analytics-scorecard">
+              <span class="ascore-lbl">Assessment Accuracy</span>
+              <span class="ascore-val" id="analytics-avg-accuracy" style="color: var(--primary);">88%</span>
+              <span class="ascore-sub">80% passing threshold</span>
+            </div>
+            <div class="analytics-scorecard">
+              <span class="ascore-lbl">XP Earned</span>
+              <span class="ascore-val" id="analytics-total-xp" style="color: var(--accent);">350 XP</span>
+              <span class="ascore-sub">+150 XP per passed assessment</span>
+            </div>
+          </div>
+
+          <!-- Topic Strengths & Weaknesses Bars -->
+          <div class="topic-strengths-box">
+            <div class="topic-strengths-header">
+              <h4>Topic-Wise Conceptual Mastery</h4>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Updated after each module assessment</span>
+            </div>
+            <div class="topic-bars-grid">
+              <div class="topic-bar-item">
+                <div class="topic-bar-labels">
+                  <span>Equities &amp; Market Ecosystem</span>
+                  <span style="color: var(--primary);">92% &bull; Mastered</span>
+                </div>
+                <div class="topic-bar-track">
+                  <div class="topic-bar-fill" style="width: 92%; background: var(--primary);"></div>
+                </div>
+              </div>
+              <div class="topic-bar-item">
+                <div class="topic-bar-labels">
+                  <span>Candlestick &amp; Price Action</span>
+                  <span style="color: var(--secondary);">84% &bull; Solid</span>
+                </div>
+                <div class="topic-bar-track">
+                  <div class="topic-bar-fill" style="width: 84%; background: var(--secondary);"></div>
+                </div>
+              </div>
+              <div class="topic-bar-item">
+                <div class="topic-bar-labels">
+                  <span>Corporate Actions &amp; Dividends</span>
+                  <span style="color: var(--accent);">76% &bull; Review</span>
+                </div>
+                <div class="topic-bar-track">
+                  <div class="topic-bar-fill" style="width: 76%; background: var(--accent);"></div>
+                </div>
+              </div>
+              <div class="topic-bar-item">
+                <div class="topic-bar-labels">
+                  <span>Risk Management &amp; Compounding</span>
+                  <span style="color: #34D8BF;">88% &bull; Strong</span>
+                </div>
+                <div class="topic-bar-track">
+                  <div class="topic-bar-fill" style="width: 88%; background: #34D8BF;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recommended Revision Lesson -->
+          <div class="analytics-revision-banner">
+            <div class="revision-text-col">
+              <span class="revision-badge-icon">💡</span>
+              <div>
+                <div class="revision-main-text">Recommended Revision: Anatomy of a Candlestick (OHLC)</div>
+                <div class="revision-sub-text">Reinforce upper &amp; lower shadow buyer/seller psychology before attempting Module 3 assessment.</div>
+              </div>
+            </div>
+            <a href="lesson.html?id=candlestick_1" class="btn-start-revision">
+              Practice Lesson
+            </a>
+          </div>
+        </div>
+
         <!-- ================= INTERACTIVE COURSES & ACADEMY ================= -->
         <section id="courses-catalog-section" class="courses-catalog-section" style="margin-bottom: 40px;">
           <div class="arena-section-header">
@@ -262,6 +363,179 @@
 
           <!-- Modules Grid Container (Populated dynamically by dashboard.js) -->
           <div id="modules-grid-container" class="modules-grid"></div>
+        </section>
+
+        <!-- ================= VISUAL LEARNING LAB (SECTION 3) ================= -->
+        <section id="visual-learning-lab" class="visual-learning-section">
+          <div class="arena-section-header">
+            <div class="arena-badge-pill">
+              <span class="arena-pulse-dot" style="background: var(--accent);"></span>
+              <span>Visual Learning Lab</span>
+            </div>
+            <h2 class="arena-main-title">Interactive Financial <span class="text-gradient-purple">Visualizers &amp; Simulators</span></h2>
+            <p class="arena-sub-title">Touch, experiment, and internalize core market concepts through live interactive diagrams, candlestick explorers, and wealth calculators.</p>
+          </div>
+
+          <div class="visual-tools-grid">
+            
+            <!-- Tool 1: Interactive Candlestick Explorer -->
+            <div class="visual-tool-card glass-panel" id="vtool-candlestick">
+              <div class="visual-tool-header">
+                <div class="vtool-icon-box candlestick">🕯️</div>
+                <div>
+                  <h3 class="vtool-title">Candlestick Anatomy Explorer</h3>
+                  <p class="vtool-sub">Click any candle section to decode buyer/seller sentiment</p>
+                </div>
+              </div>
+
+              <div class="candle-interactive-stage">
+                <svg width="220" height="200" viewBox="0 0 220 200" class="candle-interactive-svg">
+                  <!-- Upper Wick (High to Close) -->
+                  <line x1="110" y1="20" x2="110" y2="60" stroke="#FFC24A" stroke-width="4" class="candle-part" id="cp-upper-wick" data-part="Upper Shadow (High: ₹2,350)"/>
+                  <text x="125" y="30" fill="#FFC24A" font-size="10" font-weight="bold">High ₹2,350</text>
+
+                  <!-- Real Body (Close to Open) -->
+                  <rect x="80" y="60" width="60" height="80" fill="#12BFA5" stroke="#34D8BF" stroke-width="2" rx="4" class="candle-part active" id="cp-real-body" data-part="Bullish Real Body (Open ₹2,100 → Close ₹2,300)"/>
+                  <text x="145" y="65" fill="#12BFA5" font-size="10" font-weight="bold">Close ₹2,300</text>
+                  <text x="145" y="140" fill="#A3AED0" font-size="10" font-weight="bold">Open ₹2,100</text>
+
+                  <!-- Lower Wick (Open to Low) -->
+                  <line x1="110" y1="140" x2="110" y2="180" stroke="#12BFA5" stroke-width="4" class="candle-part" id="cp-lower-wick" data-part="Lower Shadow (Low: ₹2,050)"/>
+                  <text x="125" y="180" fill="#FF6B87" font-size="10" font-weight="bold">Low ₹2,050</text>
+                </svg>
+              </div>
+
+              <div class="candle-sentiment-box" id="candle-sentiment-box">
+                <strong>Selected: Bullish Real Body</strong><br>
+                Buyers dominated the session. Price closed ₹200 higher than it opened, proving net capital accumulation by bulls.
+              </div>
+            </div>
+
+            <!-- Tool 2: Company Ownership Pizza Visualizer -->
+            <div class="visual-tool-card glass-panel" id="vtool-ownership">
+              <div class="visual-tool-header">
+                <div class="vtool-icon-box ownership">🍕</div>
+                <div>
+                  <h3 class="vtool-title">Company Ownership Slice</h3>
+                  <p class="vtool-sub">See how buying shares makes you a genuine co-owner</p>
+                </div>
+              </div>
+
+              <div class="pizza-interactive-stage">
+                <svg width="100" height="100" viewBox="0 0 100 100" class="pizza-slice-svg">
+                  <!-- Base Pizza Circle -->
+                  <circle cx="50" cy="50" r="42" fill="rgba(255, 194, 74, 0.2)" stroke="#FFC24A" stroke-width="3"/>
+                  <!-- Dynamic Slice Wedge -->
+                  <path id="pizza-slice-path" d="M50 50 L50 8 A42 42 0 0 1 85 25 Z" fill="#12BFA5" stroke="#34D8BF" stroke-width="2"/>
+                </svg>
+                <div class="pizza-readout-col">
+                  <div class="pizza-metric-lbl">Your Ownership Stake</div>
+                  <div class="pizza-metric-val" id="pizza-stake-percent">2.50%</div>
+                  <div class="pizza-metric-lbl">Portfolio Rupee Value</div>
+                  <div style="font-size: 1.05rem; font-weight: 800; color: var(--primary);" id="pizza-rupee-val">₹25,00,000</div>
+                </div>
+              </div>
+
+              <div class="range-slider-group">
+                <label>
+                  <span>Company Valuation:</span>
+                  <strong id="lbl-company-val">₹10 Crores</strong>
+                </label>
+                <input type="range" id="slider-company-val" min="1" max="100" value="10" step="1">
+              </div>
+
+              <div class="range-slider-group">
+                <label>
+                  <span>Your Shares Owned:</span>
+                  <strong id="lbl-shares-owned">2,500 Shares</strong>
+                </label>
+                <input type="range" id="slider-shares-owned" min="100" max="10000" value="2500" step="100">
+              </div>
+            </div>
+
+            <!-- Tool 3: SIP & Compounding Visualizer -->
+            <div class="visual-tool-card glass-panel" id="vtool-compounding">
+              <div class="visual-tool-header">
+                <div class="vtool-icon-box compounding">⏳</div>
+                <div>
+                  <h3 class="vtool-title">SIP Compounding Engine</h3>
+                  <p class="vtool-sub">Calculate wealth generated via disciplined compounding</p>
+                </div>
+              </div>
+
+              <div class="calc-inputs-grid">
+                <div class="calc-input-box">
+                  <label for="sip-monthly-input">Monthly SIP (₹)</label>
+                  <input type="number" id="sip-monthly-input" value="10000" step="1000">
+                </div>
+                <div class="calc-input-box">
+                  <label for="sip-return-input">Expected CAGR (%)</label>
+                  <input type="number" id="sip-return-input" value="12" step="0.5">
+                </div>
+                <div class="calc-input-box" style="grid-column: 1 / -1;">
+                  <label for="sip-years-input">Tenure: <span id="sip-years-val" style="color: var(--secondary);">15 Years</span></label>
+                  <input type="range" id="sip-years-input" min="3" max="30" value="15" step="1" style="width: 100%; accent-color: var(--secondary);">
+                </div>
+              </div>
+
+              <div class="calc-results-strip">
+                <div class="calc-res-item">
+                  <span class="cres-lbl">Invested Cash</span>
+                  <div class="cres-val" id="sip-res-invested" style="color: var(--text-main);">₹18,00,000</div>
+                </div>
+                <div class="calc-res-item">
+                  <span class="cres-lbl">Wealth Gain</span>
+                  <div class="cres-val" id="sip-res-gains" style="color: var(--accent);">+₹32,45,760</div>
+                </div>
+                <div class="calc-res-item">
+                  <span class="cres-lbl">Total Future Value</span>
+                  <div class="cres-val" id="sip-res-total" style="color: var(--primary);">₹50,45,760</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tool 4: Risk-to-Reward Ratio Calculator -->
+            <div class="visual-tool-card glass-panel" id="vtool-risk">
+              <div class="visual-tool-header">
+                <div class="vtool-icon-box risk">⚖️</div>
+                <div>
+                  <h3 class="vtool-title">Risk-to-Reward (R:R) Calculator</h3>
+                  <p class="vtool-sub">Ensure every trade offers minimum 1:2 asymmetric upside</p>
+                </div>
+              </div>
+
+              <div class="calc-inputs-grid">
+                <div class="calc-input-box">
+                  <label for="rr-entry-input">Entry Price (₹)</label>
+                  <input type="number" id="rr-entry-input" value="1000" step="10">
+                </div>
+                <div class="calc-input-box">
+                  <label for="rr-stop-input">Stop-Loss (₹)</label>
+                  <input type="number" id="rr-stop-input" value="980" step="5">
+                </div>
+                <div class="calc-input-box" style="grid-column: 1 / -1;">
+                  <label for="rr-target-input">Target Price (₹)</label>
+                  <input type="number" id="rr-target-input" value="1060" step="10">
+                </div>
+              </div>
+
+              <div class="calc-results-strip">
+                <div class="calc-res-item">
+                  <span class="cres-lbl">Risk Per Share</span>
+                  <div class="cres-val" id="rr-risk-val" style="color: var(--danger);">₹20.00</div>
+                </div>
+                <div class="calc-res-item">
+                  <span class="cres-lbl">Reward Per Share</span>
+                  <div class="cres-val" id="rr-reward-val" style="color: var(--primary);">₹60.00</div>
+                </div>
+                <div class="calc-res-item">
+                  <span class="cres-lbl">R:R Ratio</span>
+                  <div class="cres-val" id="rr-ratio-val" style="color: var(--accent);">1 : 3.0 (Pass ✓)</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
         </section>
 
         <!-- ================= GAMIFIED TRADING ARENA & SKILL TREE ================= -->
@@ -1202,6 +1476,7 @@
   </div>
 
   <!-- Scripts -->
+  <script src="courses-db.js"></script>
   <script src="lessons-db.js"></script>
   <script src="dashboard.js"></script>
   <script src="arena.js"></script>

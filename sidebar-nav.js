@@ -28,10 +28,12 @@
     // Current page path detection
     const currentPath = window.location.pathname.toLowerCase();
     const isHome = currentPath.endsWith('home.html') || currentPath.endsWith('/home');
-    const isLearn = currentPath.endsWith('dashboard.html') || currentPath.endsWith('/dashboard') || currentPath.includes('lesson.html');
+    const isLearn = currentPath.endsWith('dashboard.html') || currentPath.endsWith('/dashboard') || currentPath.includes('lesson.html') || currentPath.includes('assessment.html');
+    const isHub = currentPath.endsWith('hub.html') || currentPath.endsWith('/hub');
     const isMarkets = currentPath.endsWith('research.html') || currentPath.endsWith('/research');
     const isPaper = currentPath.endsWith('paper-trading.html') || currentPath.endsWith('/paper-trading');
     const isAI = currentPath.endsWith('ai.html') || currentPath.endsWith('/ai');
+    const isAdmin = currentPath.endsWith('admin.html') || currentPath.endsWith('/admin');
 
     // Create Drawer & Overlay if not present
     if (!document.getElementById('tradexp-sidebar-drawer')) {
@@ -76,7 +78,13 @@
           <li>
             <a href="dashboard.html" class="tradexp-menu-link ${isLearn ? 'active' : ''}">
               <span class="tradexp-menu-icon">📚</span>
-              <span>Learn Trading</span>
+              <span>Interactive Courses</span>
+            </a>
+          </li>
+          <li>
+            <a href="hub.html" class="tradexp-menu-link ${isHub ? 'active' : ''}">
+              <span class="tradexp-menu-icon">🎬</span>
+              <span>Free Learning Hub</span>
             </a>
           </li>
           <li>
@@ -95,6 +103,12 @@
             <a href="ai.html" class="tradexp-menu-link ${isAI ? 'active' : ''}">
               <span class="tradexp-menu-icon">🤖</span>
               <span>AI Mentor</span>
+            </a>
+          </li>
+          <li>
+            <a href="admin.html" class="tradexp-menu-link ${isAdmin ? 'active' : ''}">
+              <span class="tradexp-menu-icon">🛠️</span>
+              <span>Admin Portal</span>
             </a>
           </li>
 

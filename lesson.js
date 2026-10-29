@@ -1674,8 +1674,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. Build Teaser Markup
     let teaserMarkup = '';
+    const moduleAssessmentMap = {
+      'stock_basics_3': { id: 'stock_m1', title: 'Module 1 Assessment: Market Foundations' },
+      'ipo_primary_3': { id: 'stock_m2', title: 'Module 2 Assessment: Primary Market & IPOs' },
+      'order_mechanics_3': { id: 'stock_m3', title: 'Module 3 Assessment: Order Types & Execution' },
+      'corp_act_3': { id: 'stock_m4', title: 'Module 4 Assessment: Corporate Actions & Dividends' },
+      'invest_comp_3': { id: 'stock_m5', title: 'Module 5 Assessment: Compounding & Long-Term Investing' }
+    };
+    const endAssessment = moduleAssessmentMap[activeLesson.id];
+
     if (isPassed) {
-      if (nextLesson) {
+      if (endAssessment) {
+        teaserMarkup = `
+          <div class="next-lesson-teaser-card glass-panel unlocked-anim" style="margin-top: 24px; border: 2px solid #FFC24A; background: rgba(255, 194, 74, 0.08);">
+            <div class="teaser-header">
+              <span class="teaser-locked-badge" style="background: rgba(255, 194, 74, 0.2); color: #FFC24A; border-color: rgba(255, 194, 74, 0.4);">🎯 Module Milestone Reached</span>
+              <span class="teaser-meta" style="color: #FFC24A; font-weight: 800;">+150 XP</span>
+            </div>
+            <h3 class="teaser-title" style="color: #FFFFFF;">${endAssessment.title}</h3>
+            <p class="teaser-desc">Test your real-world skills with 5 MCQs, 1 numerical challenge, and 1 visual chart interpretation. Score 80% to unlock the next module!</p>
+            <a href="assessment.html?module=${endAssessment.id}" class="btn btn-primary" style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #FFC24A, #12BFA5); color: #111C44; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+              <span>Take Smart Assessment Now ➔</span>
+            </a>
+            ${nextLesson ? `<button class="btn btn-secondary" id="btn-proceed-next" style="width: 100%; margin-top: 8px;">Or Continue to Next Lesson (${nextLesson.title})</button>` : ''}
+          </div>
+        `;
+      } else if (nextLesson) {
         teaserMarkup = `
           <div class="next-lesson-teaser-card glass-panel unlocked-anim" style="margin-top: 24px; border-color: var(--primary);">
             <div class="teaser-header">
