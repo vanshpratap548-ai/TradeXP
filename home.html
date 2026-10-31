@@ -32,13 +32,7 @@
       <!-- Brand & Workspace Tag -->
       <div class="brand-group">
         <a href="home.html" class="home-brand-logo" aria-label="TradeXP Dashboard Home">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="32" height="32" rx="8" fill="#111C44"/>
-            <path d="M7 23V9" stroke="#6956F5" stroke-width="3" stroke-linecap="round"/>
-            <path d="M7 23H25" stroke="#111C44" stroke-width="2"/>
-            <path d="M11 19L16 13L20 16L26 8" stroke="#12BFA5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="26" cy="8" r="3" fill="#FFC24A"/>
-          </svg>
+          <img src="logo.png" alt="TradeXP Logo" class="tradexp-brand-icon" width="32" height="26">
           <span>Trade<span style="color: #12BFA5;">XP</span></span>
         </a>
         <span class="workspace-pill-tag">FINANCIAL WORKSPACE</span>
@@ -100,7 +94,7 @@
         </button>
 
         <!-- Hamburger Drawer Button -->
-        <button type="button" class="tradexp-hamburger-btn" id="home-hamburger-btn" aria-label="Open Navigation Menu">
+        <button type="button" class="tradexp-hamburger-btn" id="home-hamburger-btn" aria-label="Open Navigation Menu" style="margin-left: auto;">
           <span></span>
           <span></span>
           <span></span>
@@ -523,16 +517,7 @@
         });
       }
 
-      // Header logout button
-      const headerLogout = document.getElementById('header-logout-btn');
-      if (headerLogout) {
-        headerLogout.addEventListener('click', (e) => {
-          e.preventDefault();
-          if (confirm('Are you sure you want to end your guest session?')) {
-            if (window.TradeXPAuth) window.TradeXPAuth.logout();
-          }
-        });
-      }
+      // Header logout button — handled by auth.js syncUserAcrossDom to avoid double-binding
     });
   </script>
 </body>

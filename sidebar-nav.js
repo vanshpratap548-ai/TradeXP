@@ -35,6 +35,15 @@
     const isAI = currentPath.endsWith('ai.html') || currentPath.endsWith('/ai');
     const isAdmin = currentPath.endsWith('admin.html') || currentPath.endsWith('/admin');
 
+    // Admin authorization check: Show admin portal only to server/session-authorized administrators
+    let isServerAuthorizedAdmin = false;
+    try {
+      isServerAuthorizedAdmin = sessionStorage.getItem('tradexp_admin_auth') === 'true' || 
+                                (currentUser && currentUser.role === 'admin');
+    } catch(e) {
+      isServerAuthorizedAdmin = false;
+    }
+
     // Create Drawer & Overlay if not present
     if (!document.getElementById('tradexp-sidebar-drawer')) {
       const overlay = document.createElement('div');
@@ -48,13 +57,7 @@
       drawer.innerHTML = `
         <div class="tradexp-drawer-header">
           <a href="home.html" class="tradexp-drawer-logo">
-            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="32" height="32" rx="8" fill="#111C44"/>
-              <path d="M7 23V9" stroke="#6956F5" stroke-width="3" stroke-linecap="round"/>
-              <path d="M7 23H25" stroke="#111C44" stroke-width="2"/>
-              <path d="M11 19L16 13L20 16L26 8" stroke="#12BFA5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="26" cy="8" r="3" fill="#FFC24A"/>
-            </svg>
+            <img src="logo.png" alt="TradeXP Logo" class="tradexp-drawer-brand-img" width="32" height="26">
             <span>Trade<span style="color: #12BFA5;">XP</span></span>
           </a>
           <button type="button" class="tradexp-drawer-close" id="tradexp-drawer-close" aria-label="Close Navigation Drawer">&times;</button>
@@ -68,71 +71,133 @@
           </div>
         </div>
 
-        <ul class="tradexp-drawer-menu">
-          <li>
-            <a href="home.html" class="tradexp-menu-link ${isHome ? 'active' : ''}">
-              <span class="tradexp-menu-icon">🏠</span>
-              <span>Home</span>
-            </a>
-          </li>
-          <li>
-            <a href="dashboard.html" class="tradexp-menu-link ${isLearn ? 'active' : ''}">
-              <span class="tradexp-menu-icon">📚</span>
-              <span>Interactive Courses</span>
-            </a>
-          </li>
-          <li>
-            <a href="hub.html" class="tradexp-menu-link ${isHub ? 'active' : ''}">
-              <span class="tradexp-menu-icon">🎬</span>
-              <span>Free Learning Hub</span>
-            </a>
-          </li>
-          <li>
-            <a href="research.html" class="tradexp-menu-link ${isMarkets ? 'active' : ''}">
-              <span class="tradexp-menu-icon">🔍</span>
-              <span>Explore Markets</span>
-            </a>
-          </li>
-          <li>
-            <a href="paper-trading.html" class="tradexp-menu-link ${isPaper ? 'active' : ''}">
-              <span class="tradexp-menu-icon">📈</span>
-              <span>Paper Trading</span>
-            </a>
-          </li>
-          <li>
-            <a href="ai.html" class="tradexp-menu-link ${isAI ? 'active' : ''}">
-              <span class="tradexp-menu-icon">🤖</span>
-              <span>AI Mentor</span>
-            </a>
-          </li>
-          <li>
-            <a href="admin.html" class="tradexp-menu-link ${isAdmin ? 'active' : ''}">
-              <span class="tradexp-menu-icon">🛠️</span>
-              <span>Admin Portal</span>
-            </a>
-          </li>
+        <div class="tradexp-drawer-scroll-body">
+          <!-- Category: Primary -->
+          <div class="tradexp-drawer-section">
+            <div class="tradexp-menu-heading">Main Navigation</div>
+            <ul class="tradexp-drawer-menu">
+              <li>
+                <a href="home.html" class="tradexp-menu-link ${isHome ? 'active' : ''}">
+                  <span class="tradexp-menu-icon">🏠</span>
+                  <span>Home</span>
+                </a>
+              </li>
+            </ul>
+          </div>
 
-          <li class="tradexp-menu-divider"></li>
+          <!-- Category: Learn -->
+          <div class="tradexp-drawer-section">
+            <div class="tradexp-menu-heading">Learn &amp; Master</div>
+            <ul class="tradexp-drawer-menu">
+              <li>
+                <a href="dashboard.html" class="tradexp-menu-link ${isLearn ? 'active' : ''}">
+                  <span class="tradexp-menu-icon">📚</span>
+                  <span>Interactive Courses</span>
+                </a>
+              </li>
+              <li>
+                <a href="hub.html" class="tradexp-menu-link ${isHub ? 'active' : ''}">
+                  <span class="tradexp-menu-icon">🎬</span>
+                  <span>Learning Hub</span>
+                </a>
+              </li>
+              <li>
+                <a href="assessment.html" class="tradexp-menu-link">
+                  <span class="tradexp-menu-icon">📝</span>
+                  <span>Assessments &amp; Quizzes</span>
+                </a>
+              </li>
+              <li>
+                <a href="ai.html" class="tradexp-menu-link ${isAI ? 'active' : ''}">
+                  <span class="tradexp-menu-icon">🤖</span>
+                  <span>AI Mentor</span>
+                </a>
+              </li>
+            </ul>
+          </div>
 
-          <li>
-            <a href="#" id="sidebar-profile-link" class="tradexp-menu-link">
-              <span class="tradexp-menu-icon">👤</span>
-              <span>My Profile</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" id="sidebar-settings-link" class="tradexp-menu-link">
-              <span class="tradexp-menu-icon">⚙️</span>
-              <span>Settings</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" id="sidebar-logout-link" class="tradexp-menu-link logout-link">
-              <span class="tradexp-menu-icon">🚪</span>
-              <span>Logout</span>
-            </a>
-          </li>
-        </ul>
+          <!-- Category: Markets & Research -->
+          <div class="tradexp-drawer-section">
+            <div class="tradexp-menu-heading">Markets &amp; Analysis</div>
+            <ul class="tradexp-drawer-menu">
+              <li>
+                <a href="research.html" class="tradexp-menu-link ${isMarkets ? 'active' : ''}">
+                  <span class="tradexp-menu-icon">🔍</span>
+                  <span>Research Terminal</span>
+                </a>
+              </li>
+              <li>
+                <a href="research.html#advanced-research-view" class="tradexp-menu-link">
+                  <span class="tradexp-menu-icon">📊</span>
+                  <span>Stock Explorer</span>
+                </a>
+              </li>
+              <li>
+                <a href="research.html#macbook-metrics-grid" class="tradexp-menu-link">
+                  <span class="tradexp-menu-icon">🏢</span>
+                  <span>Company Analysis</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Category: Practice & Simulator -->
+          <div class="tradexp-drawer-section">
+            <div class="tradexp-menu-heading">Practice &amp; Simulation</div>
+            <ul class="tradexp-drawer-menu">
+              <li>
+                <a href="paper-trading.html" class="tradexp-menu-link ${isPaper ? 'active' : ''}">
+                  <span class="tradexp-menu-icon">📈</span>
+                  <span>Paper Trading Simulator</span>
+                </a>
+              </li>
+              <li>
+                <a href="dashboard.html#gamified-learning-arena" class="tradexp-menu-link">
+                  <span class="tradexp-menu-icon">⚔️</span>
+                  <span>Trading Arena &amp; Crashes</span>
+                </a>
+              </li>
+              <li>
+                <a href="games.html" class="tradexp-menu-link">
+                  <span class="tradexp-menu-icon">🎯</span>
+                  <span>Trading Challenges</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Category: Account & Settings -->
+          <div class="tradexp-drawer-section">
+            <div class="tradexp-menu-heading">Account &amp; Preferences</div>
+            <ul class="tradexp-drawer-menu">
+              ${isServerAuthorizedAdmin ? `
+              <li>
+                <a href="admin.html" class="tradexp-menu-link ${isAdmin ? 'active' : ''}">
+                  <span class="tradexp-menu-icon">🛠️</span>
+                  <span>Admin Portal</span>
+                </a>
+              </li>` : ''}
+              <li>
+                <a href="#" id="sidebar-profile-link" class="tradexp-menu-link">
+                  <span class="tradexp-menu-icon">👤</span>
+                  <span>My Profile</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" id="sidebar-settings-link" class="tradexp-menu-link">
+                  <span class="tradexp-menu-icon">⚙️</span>
+                  <span>Settings &amp; Preferences</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" id="sidebar-logout-link" class="tradexp-menu-link logout-link">
+                  <span class="tradexp-menu-icon">🚪</span>
+                  <span>Exit Session</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
 
         <div class="tradexp-drawer-footer">
           <span>TradeXP v2.0</span>
@@ -345,6 +410,168 @@
 
     if (logoutLink) logoutLink.addEventListener('click', handleLogout);
     if (profileLogoutBtn) profileLogoutBtn.addEventListener('click', handleLogout);
+
+    // ================= SMART AUTO-HIDE NAVBAR ON SCROLL =================
+    // Intelligent Scroll Behavior:
+    // - At top (< 80px): Fully visible, normal appearance
+    // - Scroll down > 80px: Smoothly slide upward and hide
+    // - Scroll up: Smoothly reveal with translucent backdrop blur (.scrolled)
+    // - Focus inside nav or drawer open: Keep visible
+    // - Small movement threshold prevents flickering
+    let lastScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    let navScrollTicking = false;
+    const SCROLL_MIN_DOWN = 80;   // Downward scroll threshold past 80px
+    const SCROLL_DELTA = 10;      // Movement delta to prevent jitter
+
+    const isNavFocusInside = () => {
+      const activeEl = document.activeElement;
+      if (!activeEl) return false;
+      return Boolean(activeEl.closest('.navbar, .home-navbar'));
+    };
+
+    const isDrawerOrModalOpen = () => {
+      const activeDrawer = document.querySelector('.tradexp-sidebar-drawer.open');
+      const activeOverlay = document.querySelector('.tradexp-sidebar-overlay.active');
+      const profileModal = document.querySelector('#tradexp-profile-modal.show');
+      const settingsModal = document.querySelector('#tradexp-settings-modal.show');
+      const openMega = document.querySelector('.nav-mega-item.open');
+      const openNotif = document.querySelector('#notification-dropdown.active');
+      const openProfile = document.querySelector('#profile-dropdown.active');
+      return Boolean(activeDrawer || activeOverlay || profileModal || settingsModal || openMega || openNotif || openProfile);
+    };
+
+    const handleNavScroll = () => {
+      const currentScrollY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+      const navbars = document.querySelectorAll('.navbar, .home-navbar');
+
+      // Keep header visible if keyboard focus is inside, or if dropdown/drawer/modal is open
+      const forceVisible = isNavFocusInside() || isDrawerOrModalOpen();
+
+      navbars.forEach(nav => {
+        if (forceVisible) {
+          nav.classList.remove('navbar-hidden');
+        } else if (currentScrollY > SCROLL_MIN_DOWN) {
+          if (currentScrollY > lastScrollY + SCROLL_DELTA) {
+            // Scrolling DOWN past 80-100px -> smoothly slide upward and hide
+            nav.classList.add('navbar-hidden');
+            // Close any open mega menus when header hides
+            document.querySelectorAll('.nav-mega-item.open').forEach(item => {
+              item.classList.remove('open');
+              const btn = item.querySelector('.nav-mega-trigger');
+              if (btn) btn.setAttribute('aria-expanded', 'false');
+            });
+          } else if (currentScrollY < lastScrollY - SCROLL_DELTA) {
+            // Scrolling UP -> smoothly reveal with translucent blur
+            nav.classList.remove('navbar-hidden');
+          }
+        } else {
+          // Returning to top (< 80px) -> fully visible, restore normal state
+          nav.classList.remove('navbar-hidden');
+        }
+
+        // Translucent backdrop blur state after scrolling past 20px
+        if (currentScrollY > 20) {
+          nav.classList.add('scrolled');
+        } else {
+          nav.classList.remove('scrolled');
+        }
+      });
+
+      lastScrollY = currentScrollY;
+      navScrollTicking = false;
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!navScrollTicking) {
+        window.requestAnimationFrame(handleNavScroll);
+        navScrollTicking = true;
+      }
+    }, { passive: true });
+
+    // Accessibility: when keyboard focus enters navigation, ensure it is revealed
+    document.addEventListener('focusin', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.navbar, .home-navbar')) {
+        document.querySelectorAll('.navbar, .home-navbar').forEach(nav => {
+          nav.classList.remove('navbar-hidden');
+        });
+      }
+    });
+
+    // ================= INTERACTIVE MEGA DROPDOWNS CONTROLLER =================
+    const megaItems = document.querySelectorAll('.nav-mega-item');
+    
+    const closeAllMegaMenus = () => {
+      megaItems.forEach(item => {
+        item.classList.remove('open');
+        const trigger = item.querySelector('.nav-mega-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      });
+    };
+
+    megaItems.forEach(item => {
+      const trigger = item.querySelector('.nav-mega-trigger');
+      if (!trigger) return;
+
+      // Click to toggle
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = item.classList.contains('open');
+        closeAllMegaMenus();
+        
+        // Also close other popups
+        const notifDropdown = document.getElementById('notification-dropdown');
+        const profileDropdown = document.getElementById('profile-dropdown');
+        if (notifDropdown) notifDropdown.classList.remove('active');
+        if (profileDropdown) profileDropdown.classList.remove('active');
+
+        if (!isOpen) {
+          item.classList.add('open');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      // Desktop hover support (smooth UX)
+      let hoverTimeout;
+      item.addEventListener('mouseenter', () => {
+        if (window.innerWidth > 900) {
+          clearTimeout(hoverTimeout);
+          item.classList.add('open');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      item.addEventListener('mouseleave', () => {
+        if (window.innerWidth > 900) {
+          hoverTimeout = setTimeout(() => {
+            item.classList.remove('open');
+            trigger.setAttribute('aria-expanded', 'false');
+          }, 150);
+        }
+      });
+
+      // Close when clicking any menu item inside
+      const menuLinks = item.querySelectorAll('.mega-card');
+      menuLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          closeAllMegaMenus();
+        });
+      });
+    });
+
+    // Global click outside closes mega menus
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.nav-mega-item')) {
+        closeAllMegaMenus();
+      }
+    });
+
+    // Escape key closes mega menus
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllMegaMenus();
+      }
+    });
 
     window.TradeXPSidebar = {
       open: openDrawer,

@@ -675,38 +675,55 @@ document.addEventListener('DOMContentLoaded', () => {
   const markReadBtn = document.getElementById('mark-read-btn');
   const notifBadge = document.getElementById('notif-badge');
 
-  // Toggle Notifications
-  notifTrigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    notifDropdown.classList.toggle('active');
-    profileDropdown.classList.remove('active');
-  });
+  // Toggle Notifications (if present)
+  if (notifTrigger && notifDropdown) {
+    notifTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notifDropdown.classList.toggle('active');
+      if (profileDropdown) profileDropdown.classList.remove('active');
+    });
+  }
 
   // Toggle Profile
-  profileTrigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    profileDropdown.classList.toggle('active');
-    notifDropdown.classList.remove('active');
-  });
+  if (profileTrigger && profileDropdown) {
+    profileTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle('active');
+      if (notifDropdown) notifDropdown.classList.remove('active');
+    });
+  }
+
+  // Header Settings trigger -> Opens Settings modal
+  const headerSettingsTrigger = document.getElementById('header-settings-trigger');
+  if (headerSettingsTrigger) {
+    headerSettingsTrigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (profileDropdown) profileDropdown.classList.remove('active');
+      const settingsModal = document.getElementById('tradexp-settings-modal');
+      if (settingsModal) settingsModal.classList.add('show');
+    });
+  }
 
   // Clear notifications
-  markReadBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (notifBadge) {
-      notifBadge.style.display = 'none';
-    }
-    const unreadItems = notifDropdown.querySelectorAll('.dropdown-item.unread');
-    unreadItems.forEach(item => {
-      item.classList.remove('unread');
-      const dot = item.querySelector('.item-dot');
-      if (dot) dot.remove();
+  if (markReadBtn && notifDropdown) {
+    markReadBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (notifBadge) {
+        notifBadge.style.display = 'none';
+      }
+      const unreadItems = notifDropdown.querySelectorAll('.dropdown-item.unread');
+      unreadItems.forEach(item => {
+        item.classList.remove('unread');
+        const dot = item.querySelector('.item-dot');
+        if (dot) dot.remove();
+      });
     });
-  });
+  }
 
   // Close dropdowns on clicking outside
   document.addEventListener('click', () => {
-    notifDropdown.classList.remove('active');
-    profileDropdown.classList.remove('active');
+    if (notifDropdown) notifDropdown.classList.remove('active');
+    if (profileDropdown) profileDropdown.classList.remove('active');
   });
 
 
