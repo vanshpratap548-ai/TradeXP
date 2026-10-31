@@ -763,7 +763,7 @@ body.tradexp-homepage-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   gap: 10px;
   flex-wrap: wrap;
 }
@@ -771,7 +771,8 @@ body.tradexp-homepage-body {
 .chart-symbol-status {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .active-symbol-title {
@@ -781,31 +782,127 @@ body.tradexp-homepage-body {
   color: var(--home-text-primary);
 }
 
+.chart-spot-price-box {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.chart-spot-val {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--home-text-primary);
+}
+
+.chart-spot-change {
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.chart-spot-change.green { color: var(--home-emerald); }
+.chart-spot-change.red { color: #EF4444; }
+
 .data-feed-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(18, 191, 165, 0.1);
-  color: var(--home-mint-dark);
-  border: 1px solid rgba(18, 191, 165, 0.25);
+  transition: all 0.2s ease;
+}
+
+.data-feed-badge.badge-delayed {
+  background: rgba(245, 158, 11, 0.1);
+  color: #D97706;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.data-feed-badge.badge-eod {
+  background: rgba(105, 86, 245, 0.1);
+  color: var(--home-purple);
+  border: 1px solid rgba(105, 86, 245, 0.25);
+}
+
+.data-feed-badge.badge-demo {
+  background: rgba(14, 165, 233, 0.1);
+  color: #0284C7;
+  border: 1px solid rgba(14, 165, 233, 0.25);
 }
 
 .data-feed-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--home-mint);
-  box-shadow: 0 0 6px var(--home-mint);
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
 }
 
 .chart-actions-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* OHLC Realtime Crosshair Strip */
+.chart-ohlc-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: #F8FAFC;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  color: var(--home-text-secondary);
+  overflow-x: auto;
+}
+
+.ohlc-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ohlc-lbl {
+  color: var(--home-text-muted);
+  font-weight: 700;
+}
+
+.ohlc-val {
+  font-weight: 600;
+  color: var(--home-text-primary);
+}
+
+.ohlc-val.text-green { color: var(--home-emerald); }
+.ohlc-val.text-red { color: #EF4444; }
+
+/* External TV Button */
+.btn-external-tv {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--home-text-muted);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  background: #FFFFFF;
+  transition: all 0.2s ease;
+}
+
+.btn-external-tv:hover {
+  color: var(--home-purple);
+  border-color: rgba(105, 86, 245, 0.3);
+  background: rgba(105, 86, 245, 0.04);
 }
 
 /* Timeframe Selection Buttons */
@@ -860,7 +957,7 @@ body.tradexp-homepage-body {
   transform: translateX(2px);
 }
 
-/* Viewport Containing the Live TradingView Widget */
+/* Viewport Containing the Live TradingView Lightweight Chart */
 .tv-chart-viewport {
   width: 100%;
   height: 380px;
@@ -871,15 +968,10 @@ body.tradexp-homepage-body {
   border: 1px solid rgba(226, 232, 240, 0.85);
 }
 
-.tv-advanced-chart-embed {
+.tv-lightweight-chart-embed {
   width: 100%;
   height: 100%;
-}
-
-.tv-advanced-chart-embed iframe {
-  width: 100% !important;
-  height: 100% !important;
-  border: none !important;
+  position: relative;
 }
 
 /* Loading Overlay */

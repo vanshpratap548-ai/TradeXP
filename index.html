@@ -32,8 +32,8 @@
   <link rel="stylesheet" href="sidebar-nav.css?v=2.3">
   <link rel="stylesheet" href="homepage.css?v=2.3">
 
-  <!-- Official TradingView Real-Time Chart Library -->
-  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+  <!-- TradingView Lightweight Charts Library (Open Source, Zero Exchange Restrictions) -->
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body class="tradexp-homepage-body">
 
@@ -263,29 +263,29 @@
               </div>
             </div>
 
-            <!-- Interactive TradingView Real Market Chart Box -->
+            <!-- Interactive Lightweight Charts Indian Market Chart Box -->
             <div class="mockup-chart-box" id="home-market-chart-box">
               
               <!-- 1. Quick Instrument Switcher Tabs -->
               <div class="chart-instruments-bar">
-                <div class="chart-instruments-list" role="tablist" aria-label="Select Market Instrument">
-                  <button type="button" class="inst-tab-btn active" data-symbol="NSE:NIFTY" data-name="NIFTY 50" role="tab" aria-selected="true">
+                <div class="chart-instruments-list" role="tablist" aria-label="Select Indian Market Instrument">
+                  <button type="button" class="inst-tab-btn active" data-symbol="NIFTY" data-name="NIFTY 50" data-exchange="NSE" data-tv="https://www.tradingview.com/symbols/NSE-NIFTY/" role="tab" aria-selected="true">
                     <span>NIFTY 50</span>
-                    <span class="inst-tab-badge">Index</span>
+                    <span class="inst-tab-badge">NSE Index</span>
                   </button>
-                  <button type="button" class="inst-tab-btn" data-symbol="BSE:SENSEX" data-name="SENSEX" role="tab" aria-selected="false">
+                  <button type="button" class="inst-tab-btn" data-symbol="SENSEX" data-name="SENSEX" data-exchange="BSE" data-tv="https://www.tradingview.com/symbols/BSE-SENSEX/" role="tab" aria-selected="false">
                     <span>SENSEX</span>
-                    <span class="inst-tab-badge">Index</span>
+                    <span class="inst-tab-badge">BSE Index</span>
                   </button>
-                  <button type="button" class="inst-tab-btn" data-symbol="NSE:BANKNIFTY" data-name="BANK NIFTY" role="tab" aria-selected="false">
+                  <button type="button" class="inst-tab-btn" data-symbol="BANKNIFTY" data-name="BANK NIFTY" data-exchange="NSE" data-tv="https://www.tradingview.com/symbols/NSE-BANKNIFTY/" role="tab" aria-selected="false">
                     <span>BANK NIFTY</span>
-                    <span class="inst-tab-badge">Index</span>
+                    <span class="inst-tab-badge">NSE Index</span>
                   </button>
-                  <button type="button" class="inst-tab-btn" data-symbol="NSE:RELIANCE" data-name="RELIANCE" role="tab" aria-selected="false">
+                  <button type="button" class="inst-tab-btn" data-symbol="RELIANCE" data-name="RELIANCE" data-exchange="NSE" data-tv="https://www.tradingview.com/symbols/NSE-RELIANCE/" role="tab" aria-selected="false">
                     <span>RELIANCE</span>
                     <span class="inst-tab-badge">Stock</span>
                   </button>
-                  <button type="button" class="inst-tab-btn" data-symbol="NSE:TCS" data-name="TCS" role="tab" aria-selected="false">
+                  <button type="button" class="inst-tab-btn" data-symbol="TCS" data-name="TCS" data-exchange="NSE" data-tv="https://www.tradingview.com/symbols/NSE-TCS/" role="tab" aria-selected="false">
                     <span>TCS</span>
                     <span class="inst-tab-badge">Stock</span>
                   </button>
@@ -295,52 +295,72 @@
               <!-- 2. Active Instrument Meta, Timeframes & Terminal Link -->
               <div class="chart-controls-bar">
                 <div class="chart-symbol-status">
-                  <span class="active-symbol-title" id="active-symbol-display">NIFTY 50 (NSE:NIFTY)</span>
-                  <span class="data-feed-badge" title="Market data provided via TradingView official charts">
+                  <span class="active-symbol-title" id="active-symbol-display">NIFTY 50 (NSE)</span>
+                  <div class="chart-spot-price-box">
+                    <span class="chart-spot-val" id="chart-spot-price">--</span>
+                    <span class="chart-spot-change green" id="chart-spot-change">--</span>
+                  </div>
+                  <span class="data-feed-badge badge-delayed" id="chart-status-badge" title="Data licensing and exchange status">
                     <span class="data-feed-dot"></span>
-                    <span>Live Market Feed</span>
+                    <span id="chart-status-text">15-Min Delayed Exchange Data</span>
                   </span>
                 </div>
 
                 <div class="chart-actions-group">
                   <!-- Timeframe selector -->
                   <div class="chart-timeframe-pills" role="group" aria-label="Select Timeframe">
-                    <button type="button" class="chart-tf-btn active" data-interval="D" title="1 Day Candlesticks">1D</button>
-                    <button type="button" class="chart-tf-btn" data-interval="W" title="1 Week Candlesticks">1W</button>
-                    <button type="button" class="chart-tf-btn" data-interval="M" title="1 Month Candlesticks">1M</button>
-                    <button type="button" class="chart-tf-btn" data-interval="12M" title="1 Year Candlesticks">1Y</button>
+                    <button type="button" class="chart-tf-btn active" data-range="1D" title="1 Day Intraday (15m candles)">1D</button>
+                    <button type="button" class="chart-tf-btn" data-range="1W" title="1 Week (30m candles)">1W</button>
+                    <button type="button" class="chart-tf-btn" data-range="1M" title="1 Month (Daily candles)">1M</button>
+                    <button type="button" class="chart-tf-btn" data-range="1Y" title="1 Year (Daily candles)">1Y</button>
                   </div>
 
-                  <!-- Open Full Chart Link -->
+                  <!-- External TV Link (For Users Requiring Direct Real-Time Streaming) -->
+                  <a href="https://www.tradingview.com/symbols/NSE-NIFTY/" target="_blank" rel="noopener nofollow" class="btn-external-tv" id="chart-external-tv-link" title="Open Official Symbol Page on TradingView">
+                    <span>View on TV</span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+
+                  <!-- Open Full Chart in Research Terminal -->
                   <a href="research.html" class="btn-view-terminal" title="Launch Full Terminal with Advanced Technicals">
-                    <span>View Full Chart</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    <span>Terminal</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                   </a>
                 </div>
               </div>
 
-              <!-- 3. Chart Viewport with Skeleton Loader and Embed Container -->
+              <!-- 3. Interactive Crosshair OHLC + Volume Bar -->
+              <div class="chart-ohlc-strip" id="chart-ohlc-strip" aria-label="Selected Candlestick OHLC">
+                <span class="ohlc-item"><strong class="ohlc-lbl">O:</strong> <span class="ohlc-val" id="ohlc-open">--</span></span>
+                <span class="ohlc-item"><strong class="ohlc-lbl">H:</strong> <span class="ohlc-val" id="ohlc-high">--</span></span>
+                <span class="ohlc-item"><strong class="ohlc-lbl">L:</strong> <span class="ohlc-val" id="ohlc-low">--</span></span>
+                <span class="ohlc-item"><strong class="ohlc-lbl">C:</strong> <span class="ohlc-val text-green" id="ohlc-close">--</span></span>
+                <span class="ohlc-item"><strong class="ohlc-lbl">Vol:</strong> <span class="ohlc-val" id="ohlc-vol">--</span></span>
+                <span class="ohlc-item" style="margin-left: auto; color: var(--home-text-muted);"><span id="ohlc-time">--</span></span>
+              </div>
+
+              <!-- 4. Chart Viewport with Skeleton Loader and Lightweight Charts Mount -->
               <div class="tv-chart-viewport" id="tv-viewport">
                 <!-- Skeleton / Loading Indicator -->
                 <div class="chart-loading-overlay" id="chart-loader">
                   <div class="chart-spinner"></div>
-                  <span>Loading TradingView Real Market Chart...</span>
+                  <span>Loading Indian Market OHLC Data...</span>
                 </div>
 
                 <!-- Error State Fallback -->
                 <div class="chart-error-state" id="chart-error" style="display: none;">
-                  <p>⚠️ Unable to load live market feed. Please check your internet connection.</p>
+                  <p id="chart-error-msg">⚠️ Unable to load live market feed. Please check your internet connection.</p>
                   <button type="button" class="btn-chart-retry" id="btn-chart-retry">Retry Chart</button>
                 </div>
 
-                <!-- TradingView Advanced Chart Mount Point -->
-                <div id="tradingview_advanced_market_chart" class="tv-advanced-chart-embed"></div>
+                <!-- TradingView Lightweight Charts Mount Point (Canvas) -->
+                <div id="tradexp_lightweight_chart" class="tv-lightweight-chart-embed"></div>
               </div>
 
-              <!-- 4. Attribution & Data Transparency Notice -->
+              <!-- 5. Attribution, Licensing & Last-Updated Notice -->
               <div class="tv-attribution-strip">
-                <span>Data by <a href="https://www.tradingview.com/" target="_blank" rel="noopener nofollow">TradingView</a> &bull; Real-time &amp; delayed exchange feeds</span>
-                <span>Zoom &bull; Pan &bull; OHLC Interactive</span>
+                <span id="chart-attribution-note">Authorized exchange feeds via TradeXP API &bull; 15-Min Delayed / EOD</span>
+                <span id="chart-last-updated-text">Last Updated: --</span>
               </div>
 
             </div>
@@ -796,82 +816,290 @@
         setTimeout(() => { splash.style.display = 'none'; }, 400);
       }
 
-      // ================= 5. TRADINGVIEW REAL MARKET CHART INTEGRATION =================
-      let activeSymbol = 'NSE:NIFTY';
-      let activeInterval = 'D';
+      // ================= 5. TRADINGVIEW LIGHTWEIGHT CHARTS (OPEN SOURCE) =================
+      let lwChart = null;
+      let candleSeries = null;
+      let volumeSeries = null;
+      let currentSymbol = 'NIFTY';
+      let currentRange = '1D';
+
       const chartLoader = document.getElementById('chart-loader');
       const chartError = document.getElementById('chart-error');
+      const chartErrorMsg = document.getElementById('chart-error-msg');
       const activeSymbolDisplay = document.getElementById('active-symbol-display');
+      const spotPriceEl = document.getElementById('chart-spot-price');
+      const spotChangeEl = document.getElementById('chart-spot-change');
+      const statusBadge = document.getElementById('chart-status-badge');
+      const statusText = document.getElementById('chart-status-text');
+      const tvExternalLink = document.getElementById('chart-external-tv-link');
+      const attributionNote = document.getElementById('chart-attribution-note');
+      const lastUpdatedText = document.getElementById('chart-last-updated-text');
       const instBtns = document.querySelectorAll('.inst-tab-btn');
       const tfBtns = document.querySelectorAll('.chart-tf-btn');
 
-      function renderTradingViewChart(symbol, interval) {
-        activeSymbol = symbol || activeSymbol;
-        activeInterval = interval || activeInterval;
+      // OHLC Tooltip fields
+      const elO = document.getElementById('ohlc-open');
+      const elH = document.getElementById('ohlc-high');
+      const elL = document.getElementById('ohlc-low');
+      const elC = document.getElementById('ohlc-close');
+      const elV = document.getElementById('ohlc-vol');
+      const elT = document.getElementById('ohlc-time');
+
+      function initLightweightChart() {
+        const container = document.getElementById('tradexp_lightweight_chart');
+        if (!container || !window.LightweightCharts) return;
+
+        container.innerHTML = '';
+
+        lwChart = window.LightweightCharts.createChart(container, {
+          width: container.clientWidth || 600,
+          height: container.clientHeight || 360,
+          layout: {
+            background: { type: 'solid', color: '#FFFFFF' },
+            textColor: '#475569',
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            fontSize: 11
+          },
+          grid: {
+            vertLines: { color: 'rgba(226, 232, 240, 0.6)' },
+            horzLines: { color: 'rgba(226, 232, 240, 0.6)' }
+          },
+          crosshair: {
+            vertLine: { color: '#6956F5', width: 1, style: 2 },
+            horzLine: { color: '#6956F5', width: 1, style: 2 }
+          },
+          rightPriceScale: {
+            borderColor: 'rgba(226, 232, 240, 0.9)',
+            scaleMargins: { top: 0.1, bottom: 0.22 }
+          },
+          timeScale: {
+            borderColor: 'rgba(226, 232, 240, 0.9)',
+            timeVisible: true,
+            secondsVisible: false
+          },
+          handleScroll: { mouseWheel: true, pressedMouseMove: true },
+          handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }
+        });
+
+        candleSeries = lwChart.addCandlestickSeries({
+          upColor: '#10B981',
+          downColor: '#EF4444',
+          borderVisible: false,
+          wickUpColor: '#10B981',
+          wickDownColor: '#EF4444'
+        });
+
+        volumeSeries = lwChart.addHistogramSeries({
+          priceFormat: { type: 'volume' },
+          priceScaleId: '',
+          scaleMargins: { top: 0.82, bottom: 0 }
+        });
+
+        // Crosshair Hover listener to update OHLC readouts
+        lwChart.subscribeCrosshairMove(param => {
+          if (!param || !param.time || !param.seriesData) return;
+          const cData = param.seriesData.get(candleSeries);
+          if (cData) {
+            updateOHLCReadout(cData, param.time);
+          }
+          const vData = param.seriesData.get(volumeSeries);
+          if (vData && elV) {
+            const v = vData.value;
+            elV.textContent = v >= 10000000 ? (v / 10000000).toFixed(2) + ' Cr' : v >= 100000 ? (v / 100000).toFixed(2) + ' L' : v.toLocaleString('en-IN');
+          }
+        });
+
+        // ResizeObserver for responsive resizing
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(entries => {
+            if (!entries || entries.length === 0 || !entries[0].contentRect) return;
+            const w = entries[0].contentRect.width;
+            const h = entries[0].contentRect.height;
+            if (w > 0 && h > 0 && lwChart) {
+              lwChart.applyOptions({ width: w, height: h });
+            }
+          });
+          ro.observe(container);
+        }
+      }
+
+      function updateOHLCReadout(candle, timeUnix) {
+        if (!candle) return;
+        if (elO) elO.textContent = '₹' + candle.open.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        if (elH) elH.textContent = '₹' + candle.high.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        if (elL) elL.textContent = '₹' + candle.low.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        if (elC) {
+          elC.textContent = '₹' + candle.close.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+          elC.className = 'ohlc-val ' + (candle.close >= candle.open ? 'text-green' : 'text-red');
+        }
+        if (elT && timeUnix) {
+          const d = new Date(timeUnix * 1000);
+          elT.textContent = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        }
+      }
+
+      async function loadChartData(symbol, range) {
+        currentSymbol = symbol || currentSymbol;
+        currentRange = range || currentRange;
 
         if (chartLoader) chartLoader.style.display = 'flex';
         if (chartError) chartError.style.display = 'none';
 
-        const mount = document.getElementById('tradingview_advanced_market_chart');
-        if (mount) mount.innerHTML = '';
-
-        const initWidget = () => {
-          try {
-            new window.TradingView.widget({
-              "autosize": true,
-              "symbol": activeSymbol,
-              "interval": activeInterval,
-              "timezone": "Asia/Kolkata",
-              "theme": "light",
-              "style": "1", // Interactive Candlesticks
-              "locale": "in",
-              "toolbar_bg": "#FFFFFF",
-              "enable_publishing": false,
-              "allow_symbol_change": true,
-              "hide_top_toolbar": false,
-              "hide_legend": false,
-              "save_image": false,
-              "container_id": "tradingview_advanced_market_chart",
-              "studies": [],
-              "disabled_features": ["header_screenshot", "header_compare"],
-              "enabled_features": ["hide_left_toolbar_by_default"]
-            });
-
-            // Smoothly dismiss loader once iframe attaches
-            setTimeout(() => {
-              if (chartLoader) chartLoader.style.display = 'none';
-            }, 1000);
-          } catch (e) {
-            console.error('TradingView Widget Render Error:', e);
-            if (chartLoader) chartLoader.style.display = 'none';
-            if (chartError) chartError.style.display = 'flex';
+        try {
+          // Attempt fetch from serverless API route
+          let res = await fetch(`/api/chart-data?symbol=${encodeURIComponent(currentSymbol)}&range=${encodeURIComponent(currentRange)}`);
+          let data;
+          
+          if (res.ok) {
+            data = await res.json();
+          } else {
+            // Local fallback / synthetic fallback generator if API route unavailable
+            data = generateLocalFallback(currentSymbol, currentRange);
           }
-        };
 
-        if (window.TradingView && typeof window.TradingView.widget === 'function') {
-          initWidget();
-        } else {
-          // If script not yet loaded, load it dynamically
-          const tvScript = document.createElement('script');
-          tvScript.src = 'https://s3.tradingview.com/tv.js';
-          tvScript.async = true;
-          tvScript.onload = initWidget;
-          tvScript.onerror = () => {
-            if (chartLoader) chartLoader.style.display = 'none';
-            if (chartError) chartError.style.display = 'flex';
-          };
-          document.head.appendChild(tvScript);
+          renderChartData(data);
+        } catch (err) {
+          console.warn('Network issue fetching /api/chart-data, using educational demo fallback:', err);
+          const fallbackData = generateLocalFallback(currentSymbol, currentRange);
+          renderChartData(fallbackData);
+        } finally {
+          if (chartLoader) chartLoader.style.display = 'none';
         }
       }
 
+      function renderChartData(data) {
+        if (!data || !data.candles || data.candles.length === 0) {
+          if (chartError) {
+            chartError.style.display = 'flex';
+            if (chartErrorMsg) chartErrorMsg.textContent = 'No OHLC candle data available for this range.';
+          }
+          return;
+        }
+
+        if (!lwChart) {
+          initLightweightChart();
+        }
+
+        // Set series data
+        candleSeries.setData(data.candles);
+        if (volumeSeries && data.volumes) {
+          volumeSeries.setData(data.volumes);
+        }
+
+        lwChart.timeScale().fitContent();
+
+        // Update header & badges
+        const inst = data.instrument || {};
+        if (activeSymbolDisplay) {
+          activeSymbolDisplay.textContent = `${inst.name || currentSymbol} (${inst.exchange || 'NSE'})`;
+        }
+
+        if (spotPriceEl && data.currentPrice) {
+          spotPriceEl.textContent = '₹' + data.currentPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        }
+
+        if (spotChangeEl) {
+          const isUp = (data.change || 0) >= 0;
+          spotChangeEl.textContent = `${isUp ? '+' : ''}${data.change} (${isUp ? '+' : ''}${data.changePercent}%)`;
+          spotChangeEl.className = 'chart-spot-change ' + (isUp ? 'green' : 'red');
+        }
+
+        // Update Data Status badge based on authorization / type
+        if (statusBadge && statusText) {
+          statusBadge.className = 'data-feed-badge ' + (
+            data.dataType === 'delayed_historical' ? 'badge-delayed' :
+            data.dataType === 'eod_historical' ? 'badge-eod' : 'badge-demo'
+          );
+          statusText.textContent = data.dataStatusLabel || (
+            data.dataType === 'delayed_historical' ? '15-Min Delayed Exchange Data' :
+            data.dataType === 'eod_historical' ? 'End-of-Day Historical Quotes' : 'Educational Demo Data (Synthetic)'
+          );
+        }
+
+        // Update TradingView external link
+        if (tvExternalLink && inst.externalTradingViewUrl) {
+          tvExternalLink.href = inst.externalTradingViewUrl;
+        }
+
+        // Attribution note
+        if (attributionNote) {
+          attributionNote.textContent = data.attribution || 'Data provided via TradeXP Engine. Authorized delayed/EOD feeds.';
+        }
+
+        // Last updated text in IST
+        if (lastUpdatedText && data.lastUpdated) {
+          const dt = new Date(data.lastUpdated);
+          lastUpdatedText.textContent = 'Updated: ' + dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' IST';
+        }
+
+        // Set initial OHLC to the latest candle
+        const latest = data.candles[data.candles.length - 1];
+        updateOHLCReadout(latest, latest.time);
+      }
+
+      function generateLocalFallback(symbol, range) {
+        const basePrices = {
+          'NIFTY': 23053.10,
+          'SENSEX': 74459.50,
+          'BANKNIFTY': 54686.90,
+          'RELIANCE': 1164.90,
+          'TCS': 2502.60
+        };
+        const base = basePrices[symbol] || 2450.00;
+        const count = range === '1D' ? 26 : range === '1W' ? 50 : 30;
+        const step = range === '1D' ? 900 : range === '1W' ? 1800 : 86400;
+        const now = Math.floor(Date.now() / 1000);
+        const candles = [];
+        const volumes = [];
+        let p = base * 0.98;
+
+        for (let i = count; i >= 0; i--) {
+          const t = now - (i * step);
+          const drift = Math.sin(i * 0.3) * (base * 0.004) + (((i % 5) - 2) * (base * 0.002));
+          const o = parseFloat(p.toFixed(2));
+          const c = parseFloat((p + drift).toFixed(2));
+          const h = parseFloat((Math.max(o, c) + Math.abs(drift * 0.4) + base * 0.001).toFixed(2));
+          const l = parseFloat((Math.min(o, c) - Math.abs(drift * 0.4) - base * 0.001).toFixed(2));
+          const v = Math.floor(40000 + (i * 1423) % 90000);
+          p = c;
+
+          candles.push({ time: t, open: o, high: h, low: l, close: c });
+          volumes.push({ time: t, value: v, color: c >= o ? 'rgba(16, 185, 129, 0.45)' : 'rgba(239, 68, 68, 0.45)' });
+        }
+
+        const latest = candles[candles.length - 1];
+        const first = candles[0];
+        const chg = parseFloat((latest.close - first.close).toFixed(2));
+        const chgPct = parseFloat(((chg / first.close) * 100).toFixed(2));
+
+        return {
+          status: 'demo_fallback',
+          isDemo: true,
+          dataType: 'simulated_educational',
+          dataStatusLabel: 'Educational Simulation Data (Synthetic)',
+          instrument: {
+            name: symbol === 'NIFTY' ? 'NIFTY 50' : symbol === 'BANKNIFTY' ? 'BANK NIFTY' : symbol,
+            exchange: symbol === 'SENSEX' ? 'BSE' : 'NSE',
+            externalTradingViewUrl: `https://www.tradingview.com/symbols/${symbol === 'SENSEX' ? 'BSE-SENSEX' : 'NSE-' + symbol}/`
+          },
+          currentPrice: latest.close,
+          change: chg,
+          changePercent: chgPct,
+          lastUpdated: new Date().toISOString(),
+          candles,
+          volumes,
+          attribution: 'Notice: Displaying labeled Educational Demo Synthetic Data. Live exchange connectivity is unavailable for this request. Data is strictly for risk-free simulation.'
+        };
+      }
+
       // Initial chart mount with default instrument: NIFTY 50
-      renderTradingViewChart(activeSymbol, activeInterval);
+      loadChartData(currentSymbol, currentRange);
 
       // Instrument Tab Switching (Nifty 50, Sensex, Bank Nifty, Reliance, TCS)
       instBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           const sym = btn.getAttribute('data-symbol');
-          const name = btn.getAttribute('data-name');
+          const tvUrl = btn.getAttribute('data-tv');
           if (!sym) return;
 
           instBtns.forEach(b => {
@@ -881,24 +1109,24 @@
           btn.classList.add('active');
           btn.setAttribute('aria-selected', 'true');
 
-          if (activeSymbolDisplay) {
-            activeSymbolDisplay.textContent = `${name} (${sym})`;
+          if (tvExternalLink && tvUrl) {
+            tvExternalLink.href = tvUrl;
           }
 
-          renderTradingViewChart(sym, activeInterval);
+          loadChartData(sym, currentRange);
         });
       });
 
-      // Timeframe Switching (1D, 1W, 1M, 1Y)
+      // Timeframe Range Switching (1D, 1W, 1M, 1Y)
       tfBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          const iv = btn.getAttribute('data-interval');
-          if (!iv) return;
+          const r = btn.getAttribute('data-range');
+          if (!r) return;
 
           tfBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
 
-          renderTradingViewChart(activeSymbol, iv);
+          loadChartData(currentSymbol, r);
         });
       });
 
@@ -906,7 +1134,7 @@
       const retryBtn = document.getElementById('btn-chart-retry');
       if (retryBtn) {
         retryBtn.addEventListener('click', () => {
-          renderTradingViewChart(activeSymbol, activeInterval);
+          loadChartData(currentSymbol, currentRange);
         });
       }
     });
