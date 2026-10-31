@@ -71,6 +71,70 @@ const SYMBOL_MAP = {
     type: 'EQUITY',
     tvUrl: 'https://www.tradingview.com/symbols/NSE-TCS/',
     basePrice: 3950.00
+  },
+  'INFY': {
+    name: 'INFOSYS LIMITED',
+    ticker: 'INFY.NS',
+    exchange: 'NSE',
+    type: 'EQUITY',
+    tvUrl: 'https://www.tradingview.com/symbols/NSE-INFY/',
+    basePrice: 1840.00
+  },
+  'HDFCBANK': {
+    name: 'HDFC BANK LIMITED',
+    ticker: 'HDFCBANK.NS',
+    exchange: 'NSE',
+    type: 'EQUITY',
+    tvUrl: 'https://www.tradingview.com/symbols/NSE-HDFCBANK/',
+    basePrice: 1680.00
+  },
+  'ICICIBANK': {
+    name: 'ICICI BANK LIMITED',
+    ticker: 'ICICIBANK.NS',
+    exchange: 'NSE',
+    type: 'EQUITY',
+    tvUrl: 'https://www.tradingview.com/symbols/NSE-ICICIBANK/',
+    basePrice: 1240.00
+  },
+  'SBIN': {
+    name: 'STATE BANK OF INDIA',
+    ticker: 'SBIN.NS',
+    exchange: 'NSE',
+    type: 'EQUITY',
+    tvUrl: 'https://www.tradingview.com/symbols/NSE-SBIN/',
+    basePrice: 820.00
+  },
+  'TATAMOTORS': {
+    name: 'TATA MOTORS LIMITED',
+    ticker: 'TATAMOTORS.NS',
+    exchange: 'NSE',
+    type: 'EQUITY',
+    tvUrl: 'https://www.tradingview.com/symbols/NSE-TATAMOTORS/',
+    basePrice: 980.00
+  },
+  'LT': {
+    name: 'LARSEN & TOUBRO LIMITED',
+    ticker: 'LT.NS',
+    exchange: 'NSE',
+    type: 'EQUITY',
+    tvUrl: 'https://www.tradingview.com/symbols/NSE-LT/',
+    basePrice: 3620.00
+  },
+  'ITC': {
+    name: 'ITC LIMITED',
+    ticker: 'ITC.NS',
+    exchange: 'NSE',
+    type: 'EQUITY',
+    tvUrl: 'https://www.tradingview.com/symbols/NSE-ITC/',
+    basePrice: 485.00
+  },
+  'BHARTIARTL': {
+    name: 'BHARTI AIRTEL LIMITED',
+    ticker: 'BHARTIARTL.NS',
+    exchange: 'NSE',
+    type: 'EQUITY',
+    tvUrl: 'https://www.tradingview.com/symbols/NSE-BHARTIARTL/',
+    basePrice: 1620.00
   }
 };
 
@@ -261,3 +325,4 @@ function generateEducationalDemoData(config, rangeConfig) {
 
   return { candles, volumes, change, changePercent };
 }
+

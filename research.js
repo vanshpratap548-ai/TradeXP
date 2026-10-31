@@ -910,6 +910,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
+  const getResponsiveChartHeight = () => {
+    const w = window.innerWidth;
+    if (w <= 640) return 360;
+    if (w <= 991) return 420;
+    return 480;
+  };
+
   const initResearchTvChart = () => {
     const container = document.getElementById('research-tvchart');
     if (!container || typeof LightweightCharts === 'undefined') {
@@ -922,10 +929,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const colors = getChartColors();
+    const chartHeight = container.clientHeight || getResponsiveChartHeight();
 
     researchTvChart = LightweightCharts.createChart(container, {
       width: container.clientWidth || 800,
-      height: 320,
+      height: chartHeight,
       layout: {
         background: { type: 'solid', color: colors.bg },
         textColor: colors.text,
@@ -949,7 +957,8 @@ document.addEventListener('DOMContentLoaded', () => {
         timeVisible: true,
         secondsVisible: false,
       },
-      handleScroll: { mouseWheel: true, pressedMouseMove: true },
+      // Keep wheel event uncaptured so page vertical scrolling is smooth and unblocked on Mac trackpads & mice
+      handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
       handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
     });
 
@@ -1013,8 +1022,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const ro = new ResizeObserver(entries => {
         if (!entries || entries.length === 0 || !entries[0].contentRect) return;
         const w = entries[0].contentRect.width;
+        const h = getResponsiveChartHeight();
         if (w > 0 && researchTvChart) {
-          researchTvChart.applyOptions({ width: w });
+          researchTvChart.applyOptions({ width: w, height: h });
         }
       });
       ro.observe(container);
@@ -1078,13 +1088,85 @@ document.addEventListener('DOMContentLoaded', () => {
     return { candles, volumes, emas };
   };
 
-  const renderResearchTvChart = (symbol, tf = '1D') => {
+  let chartAbortController = null;
+
+  const renderResearchTvChart = async (symbol, tf = '1D') => {
     if (!researchTvChart) {
       initResearchTvChart();
     }
     if (!researchTvChart) return;
 
-    const { candles, volumes, emas } = generateResearchCandles(symbol, tf);
+    const loadingOverlay = document.getElementById('chart-loading-overlay');
+    const loadingText = document.getElementById('chart-loading-text');
+    const statusBadge = document.getElementById('adv-chart-status-badge');
+
+    if (loadingOverlay) {
+      if (loadingText) loadingText.textContent = `Loading ${symbol} (${tf}) Candles...`;
+      loadingOverlay.style.display = 'flex';
+    }
+
+    if (statusBadge) {
+      statusBadge.innerHTML = `<span class="pulse-dot" style="background:#6956F5;"></span>FETCHING MARKET DATA...`;
+    }
+
+    if (chartAbortController) {
+      chartAbortController.abort();
+    }
+    chartAbortController = new AbortController();
+
+    let fetchedData = null;
+    try {
+      const resp = await fetch(`/api/chart-data?symbol=${encodeURIComponent(symbol)}&range=${tf}`, {
+        signal: chartAbortController.signal
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json && json.status === 'success' && Array.isArray(json.candles) && json.candles.length > 0) {
+          fetchedData = json;
+        }
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        console.log('Real-time API fallback to local simulation engine:', e.message);
+      }
+    }
+
+    let candles = [];
+    let volumes = [];
+    let emas = [];
+
+    if (fetchedData && !fetchedData.isDemo) {
+      candles = fetchedData.candles;
+      volumes = fetchedData.volumes || [];
+
+      // Calculate 20 EMA on genuine candles
+      const k = 2 / (20 + 1);
+      let emaVal = candles[0].close;
+      candles.forEach((c, idx) => {
+        emaVal = c.close * k + emaVal * (1 - k);
+        if (idx >= Math.min(15, candles.length - 1)) {
+          emas.push({ time: c.time, value: parseFloat(emaVal.toFixed(2)) });
+        }
+      });
+
+      if (statusBadge) {
+        statusBadge.innerHTML = `<span class="pulse-dot" style="background:#10B981;"></span>${fetchedData.dataStatusLabel || '15-Min Delayed Exchange Feed'}`;
+      }
+    } else {
+      // High-precision synthetic simulation with seed based on symbol
+      const sim = generateResearchCandles(symbol, tf);
+      candles = sim.candles;
+      volumes = sim.volumes;
+      emas = sim.emas;
+
+      if (statusBadge) {
+        statusBadge.innerHTML = `<span class="pulse-dot" style="background:#F59E0B;"></span>SIMULATED DATA (Educational)`;
+      }
+    }
+
+    if (loadingOverlay) {
+      loadingOverlay.style.display = 'none';
+    }
 
     if (researchCandleSeries) {
       researchCandleSeries.setData(candles);
@@ -1093,11 +1175,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const lineData = candles.map(c => ({ time: c.time, value: c.close }));
       researchLineSeries.setData(lineData);
     }
-    if (researchVolumeSeries && isVolVisible) {
-      researchVolumeSeries.setData(volumes);
+    if (researchVolumeSeries) {
+      researchVolumeSeries.setData(isVolVisible ? volumes : []);
     }
-    if (researchEmaSeries && isEmaVisible) {
-      researchEmaSeries.setData(emas);
+    if (researchEmaSeries) {
+      researchEmaSeries.setData(isEmaVisible ? emas : []);
     }
 
     researchTvChart.timeScale().fitContent();
@@ -1114,7 +1196,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (elH) elH.textContent = `₹${last.high.toFixed(2)}`;
       if (elL) elL.textContent = `₹${last.low.toFixed(2)}`;
       if (elC) elC.textContent = `₹${last.close.toFixed(2)}`;
-      if (elV) elV.textContent = '2.85M';
+      if (elV) {
+        const lastVol = volumes.length > 0 ? (volumes[volumes.length - 1]?.value || 2400000) : 2400000;
+        elV.textContent = lastVol >= 1000000 ? `${(lastVol / 1000000).toFixed(2)}M` : `${(lastVol / 1000).toFixed(0)}K`;
+      }
     }
   };
 
@@ -1487,7 +1572,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (filtered.length === 0) {
-      autocompleteBox.innerHTML = '<div style="padding: 12px 18px; font-size: 0.8rem; color: var(--text-dark);">No Indian stocks found</div>';
+      autocompleteBox.innerHTML = `
+        <div class="search-empty-state" style="padding: 16px 20px; text-align: center;">
+          <div style="font-size: 1.25rem; margin-bottom: 4px;">🔍</div>
+          <div style="font-size: 0.86rem; font-weight: 600; color: var(--text-muted);">No Indian stocks found matching "${query}"</div>
+          <div style="font-size: 0.74rem; margin-top: 4px; color: var(--text-dark);">Try: RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, TATAMOTORS</div>
+        </div>
+      `;
       autocompleteBox.style.display = 'block';
       return;
     }
@@ -1520,6 +1611,25 @@ document.addEventListener('DOMContentLoaded', () => {
       const query = e.target.value.trim();
       if (clearBtn) clearBtn.style.display = query ? 'block' : 'none';
       showAutocomplete(query);
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        autocompleteBox.style.display = 'none';
+      } else if (e.key === 'Enter') {
+        const query = searchInput.value.trim().toUpperCase();
+        if (STOCKS_DB[query]) {
+          selectStock(query);
+          searchInput.value = '';
+          if (clearBtn) clearBtn.style.display = 'none';
+          autocompleteBox.style.display = 'none';
+        } else {
+          const firstItem = autocompleteBox.querySelector('.autocomplete-item');
+          if (firstItem) {
+            firstItem.click();
+          }
+        }
+      }
     });
 
     document.addEventListener('click', (e) => {
@@ -1720,9 +1830,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 12. Render TradingView Candlestick Chart
     renderResearchTvChart(symbol, currentActiveTimeframe);
 
-    // Scroll workspace smoothly to top
-    const screenContent = document.getElementById('terminal-screen-content');
-    if (screenContent) screenContent.scrollTop = 0;
+    // Scroll page smoothly so user sees the newly loaded stock and chart
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // SVG bar rendering helper

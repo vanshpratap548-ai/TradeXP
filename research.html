@@ -255,7 +255,7 @@
                 <div class="meta-headline">
                   <span class="stock-sym-text" id="adv-chart-symbol">NSE: RELIANCE</span>
                   <span class="stock-name-sub" id="adv-chart-name">Reliance Industries Ltd.</span>
-                  <span class="stock-live-badge"><span class="pulse-dot"></span>SIMULATED REAL-TIME (15m Delayed)</span>
+                  <span class="stock-live-badge" id="adv-chart-status-badge"><span class="pulse-dot"></span>SIMULATED DATA (Educational)</span>
                 </div>
                 <div class="meta-price-row">
                   <span class="live-price" id="adv-chart-price">₹2,450.60</span>
@@ -294,7 +294,11 @@
 
           <!-- TradingView Lightweight Charts Mount Container -->
           <div class="research-tvchart-wrapper">
-            <div id="research-tvchart" style="width: 100%; height: 320px;"></div>
+            <div id="research-tvchart"></div>
+            <div class="chart-loading-overlay" id="chart-loading-overlay" style="display: none;">
+              <div class="chart-spinner"></div>
+              <span id="chart-loading-text">Loading Market Candles...</span>
+            </div>
           </div>
         </div>
 
