@@ -57,7 +57,7 @@
       drawer.innerHTML = `
         <div class="tradexp-drawer-header">
           <a href="home.html" class="tradexp-drawer-logo">
-            <img src="logo.png" alt="TradeXP Logo" class="tradexp-drawer-brand-img" width="32" height="26">
+            <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-drawer-brand-img" width="36" height="30">
             <span>Trade<span style="color: #12BFA5;">XP</span></span>
           </a>
           <button type="button" class="tradexp-drawer-close" id="tradexp-drawer-close" aria-label="Close Navigation Drawer">&times;</button>

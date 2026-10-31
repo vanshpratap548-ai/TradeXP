@@ -403,10 +403,13 @@ button, input {
 .logo svg,
 .logo img,
 .tradexp-brand-icon {
-  width: 32px;
-  height: 27px;
+  width: 38px;
+  height: 32px;
   object-fit: contain;
-  filter: drop-shadow(0 0 10px rgba(18, 191, 165, 0.45));
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 2px 8px rgba(18, 191, 165, 0.45));
+  image-rendering: -webkit-optimize-contrast;
 }
 
 .nav-menu {

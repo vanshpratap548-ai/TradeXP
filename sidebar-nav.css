@@ -375,19 +375,25 @@
 
 .navbar.tradexp-floating-nav .logo svg,
 .navbar.tradexp-floating-nav .tradexp-brand-icon {
-  width: 32px;
-  height: 27px;
+  width: 38px;
+  height: 32px;
   object-fit: contain;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 8px rgba(18, 191, 165, 0.35));
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 2px 8px rgba(18, 191, 165, 0.4));
+  image-rendering: -webkit-optimize-contrast;
 }
 
 .tradexp-drawer-brand-img {
-  width: 32px;
-  height: 27px;
+  width: 38px;
+  height: 32px;
   object-fit: contain;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 8px rgba(18, 191, 165, 0.35));
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 2px 8px rgba(18, 191, 165, 0.4));
+  image-rendering: -webkit-optimize-contrast;
 }
 
 .navbar.tradexp-floating-nav .logo-text {
