@@ -31,6 +31,9 @@
   <link rel="stylesheet" href="auth.css?v=2.3">
   <link rel="stylesheet" href="sidebar-nav.css?v=2.3">
   <link rel="stylesheet" href="homepage.css?v=2.3">
+
+  <!-- Official TradingView Real-Time Chart Library -->
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 </head>
 <body class="tradexp-homepage-body">
 
@@ -260,69 +263,86 @@
               </div>
             </div>
 
-            <!-- Candlestick Chart Preview Box -->
-            <div class="mockup-chart-box">
-              <div class="chart-box-header">
-                <div class="chart-ticker-meta">
-                  <strong class="ticker-name">RELIANCE</strong>
-                  <span class="ticker-price">₹2,740.00</span>
-                  <span class="ticker-change">+32.40 (+1.20%)</span>
-                </div>
-                <div class="chart-timeframes">
-                  <span class="tf-btn">1D</span>
-                  <span class="tf-btn active">1W</span>
-                  <span class="tf-btn">1M</span>
-                  <span class="tf-btn">1Y</span>
+            <!-- Interactive TradingView Real Market Chart Box -->
+            <div class="mockup-chart-box" id="home-market-chart-box">
+              
+              <!-- 1. Quick Instrument Switcher Tabs -->
+              <div class="chart-instruments-bar">
+                <div class="chart-instruments-list" role="tablist" aria-label="Select Market Instrument">
+                  <button type="button" class="inst-tab-btn active" data-symbol="NSE:NIFTY" data-name="NIFTY 50" role="tab" aria-selected="true">
+                    <span>NIFTY 50</span>
+                    <span class="inst-tab-badge">Index</span>
+                  </button>
+                  <button type="button" class="inst-tab-btn" data-symbol="BSE:SENSEX" data-name="SENSEX" role="tab" aria-selected="false">
+                    <span>SENSEX</span>
+                    <span class="inst-tab-badge">Index</span>
+                  </button>
+                  <button type="button" class="inst-tab-btn" data-symbol="NSE:BANKNIFTY" data-name="BANK NIFTY" role="tab" aria-selected="false">
+                    <span>BANK NIFTY</span>
+                    <span class="inst-tab-badge">Index</span>
+                  </button>
+                  <button type="button" class="inst-tab-btn" data-symbol="NSE:RELIANCE" data-name="RELIANCE" role="tab" aria-selected="false">
+                    <span>RELIANCE</span>
+                    <span class="inst-tab-badge">Stock</span>
+                  </button>
+                  <button type="button" class="inst-tab-btn" data-symbol="NSE:TCS" data-name="TCS" role="tab" aria-selected="false">
+                    <span>TCS</span>
+                    <span class="inst-tab-badge">Stock</span>
+                  </button>
                 </div>
               </div>
-              <!-- Candlestick SVG visualization -->
-              <div class="chart-svg-wrap">
-                <svg viewBox="0 0 460 140" class="candlestick-svg" preserveAspectRatio="none">
-                  <!-- Grid Lines -->
-                  <line x1="0" y1="35" x2="460" y2="35" stroke="rgba(100,116,139,0.12)" stroke-dasharray="4,4"/>
-                  <line x1="0" y1="70" x2="460" y2="70" stroke="rgba(100,116,139,0.12)" stroke-dasharray="4,4"/>
-                  <line x1="0" y1="105" x2="460" y2="105" stroke="rgba(100,116,139,0.12)" stroke-dasharray="4,4"/>
-                  
-                  <!-- Candle 1: Red -->
-                  <line x1="30" y1="65" x2="30" y2="115" stroke="#EF4444" stroke-width="2"/>
-                  <rect x="23" y="75" width="14" height="28" rx="2" fill="#EF4444"/>
-                  
-                  <!-- Candle 2: Green -->
-                  <line x1="75" y1="60" x2="75" y2="108" stroke="#10B981" stroke-width="2"/>
-                  <rect x="68" y="68" width="14" height="30" rx="2" fill="#10B981"/>
-                  
-                  <!-- Candle 3: Green -->
-                  <line x1="120" y1="50" x2="120" y2="95" stroke="#10B981" stroke-width="2"/>
-                  <rect x="113" y="55" width="14" height="28" rx="2" fill="#10B981"/>
-                  
-                  <!-- Candle 4: Red -->
-                  <line x1="165" y1="52" x2="165" y2="100" stroke="#EF4444" stroke-width="2"/>
-                  <rect x="158" y="60" width="14" height="24" rx="2" fill="#EF4444"/>
-                  
-                  <!-- Candle 5: Green -->
-                  <line x1="210" y1="42" x2="210" y2="85" stroke="#10B981" stroke-width="2"/>
-                  <rect x="203" y="48" width="14" height="26" rx="2" fill="#10B981"/>
-                  
-                  <!-- Candle 6: Green -->
-                  <line x1="255" y1="36" x2="255" y2="78" stroke="#10B981" stroke-width="2"/>
-                  <rect x="248" y="40" width="14" height="28" rx="2" fill="#10B981"/>
-                  
-                  <!-- Candle 7: Red -->
-                  <line x1="300" y1="38" x2="300" y2="82" stroke="#EF4444" stroke-width="2"/>
-                  <rect x="293" y="45" width="14" height="22" rx="2" fill="#EF4444"/>
-                  
-                  <!-- Candle 8: Green -->
-                  <line x1="345" y1="25" x2="345" y2="70" stroke="#10B981" stroke-width="2"/>
-                  <rect x="338" y="30" width="14" height="32" rx="2" fill="#10B981"/>
-                  
-                  <!-- Candle 9: Green (Current Spot) -->
-                  <line x1="390" y1="18" x2="390" y2="60" stroke="#10B981" stroke-width="2"/>
-                  <rect x="383" y="22" width="14" height="30" rx="2" fill="#10B981"/>
-                  
-                  <!-- Glow Line Trend -->
-                  <path d="M30 89 Q 120 70, 210 58 T 390 28" fill="none" stroke="#12BFA5" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
+
+              <!-- 2. Active Instrument Meta, Timeframes & Terminal Link -->
+              <div class="chart-controls-bar">
+                <div class="chart-symbol-status">
+                  <span class="active-symbol-title" id="active-symbol-display">NIFTY 50 (NSE:NIFTY)</span>
+                  <span class="data-feed-badge" title="Market data provided via TradingView official charts">
+                    <span class="data-feed-dot"></span>
+                    <span>Live Market Feed</span>
+                  </span>
+                </div>
+
+                <div class="chart-actions-group">
+                  <!-- Timeframe selector -->
+                  <div class="chart-timeframe-pills" role="group" aria-label="Select Timeframe">
+                    <button type="button" class="chart-tf-btn active" data-interval="D" title="1 Day Candlesticks">1D</button>
+                    <button type="button" class="chart-tf-btn" data-interval="W" title="1 Week Candlesticks">1W</button>
+                    <button type="button" class="chart-tf-btn" data-interval="M" title="1 Month Candlesticks">1M</button>
+                    <button type="button" class="chart-tf-btn" data-interval="12M" title="1 Year Candlesticks">1Y</button>
+                  </div>
+
+                  <!-- Open Full Chart Link -->
+                  <a href="research.html" class="btn-view-terminal" title="Launch Full Terminal with Advanced Technicals">
+                    <span>View Full Chart</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+                </div>
               </div>
+
+              <!-- 3. Chart Viewport with Skeleton Loader and Embed Container -->
+              <div class="tv-chart-viewport" id="tv-viewport">
+                <!-- Skeleton / Loading Indicator -->
+                <div class="chart-loading-overlay" id="chart-loader">
+                  <div class="chart-spinner"></div>
+                  <span>Loading TradingView Real Market Chart...</span>
+                </div>
+
+                <!-- Error State Fallback -->
+                <div class="chart-error-state" id="chart-error" style="display: none;">
+                  <p>⚠️ Unable to load live market feed. Please check your internet connection.</p>
+                  <button type="button" class="btn-chart-retry" id="btn-chart-retry">Retry Chart</button>
+                </div>
+
+                <!-- TradingView Advanced Chart Mount Point -->
+                <div id="tradingview_advanced_market_chart" class="tv-advanced-chart-embed"></div>
+              </div>
+
+              <!-- 4. Attribution & Data Transparency Notice -->
+              <div class="tv-attribution-strip">
+                <span>Data by <a href="https://www.tradingview.com/" target="_blank" rel="noopener nofollow">TradingView</a> &bull; Real-time &amp; delayed exchange feeds</span>
+                <span>Zoom &bull; Pan &bull; OHLC Interactive</span>
+              </div>
+
             </div>
 
             <!-- Learning Progress Card -->
@@ -774,6 +794,120 @@
         splash.classList.add('fade-out');
         sessionStorage.setItem('tradexp_splash_seen', '1');
         setTimeout(() => { splash.style.display = 'none'; }, 400);
+      }
+
+      // ================= 5. TRADINGVIEW REAL MARKET CHART INTEGRATION =================
+      let activeSymbol = 'NSE:NIFTY';
+      let activeInterval = 'D';
+      const chartLoader = document.getElementById('chart-loader');
+      const chartError = document.getElementById('chart-error');
+      const activeSymbolDisplay = document.getElementById('active-symbol-display');
+      const instBtns = document.querySelectorAll('.inst-tab-btn');
+      const tfBtns = document.querySelectorAll('.chart-tf-btn');
+
+      function renderTradingViewChart(symbol, interval) {
+        activeSymbol = symbol || activeSymbol;
+        activeInterval = interval || activeInterval;
+
+        if (chartLoader) chartLoader.style.display = 'flex';
+        if (chartError) chartError.style.display = 'none';
+
+        const mount = document.getElementById('tradingview_advanced_market_chart');
+        if (mount) mount.innerHTML = '';
+
+        const initWidget = () => {
+          try {
+            new window.TradingView.widget({
+              "autosize": true,
+              "symbol": activeSymbol,
+              "interval": activeInterval,
+              "timezone": "Asia/Kolkata",
+              "theme": "light",
+              "style": "1", // Interactive Candlesticks
+              "locale": "in",
+              "toolbar_bg": "#FFFFFF",
+              "enable_publishing": false,
+              "allow_symbol_change": true,
+              "hide_top_toolbar": false,
+              "hide_legend": false,
+              "save_image": false,
+              "container_id": "tradingview_advanced_market_chart",
+              "studies": [],
+              "disabled_features": ["header_screenshot", "header_compare"],
+              "enabled_features": ["hide_left_toolbar_by_default"]
+            });
+
+            // Smoothly dismiss loader once iframe attaches
+            setTimeout(() => {
+              if (chartLoader) chartLoader.style.display = 'none';
+            }, 1000);
+          } catch (e) {
+            console.error('TradingView Widget Render Error:', e);
+            if (chartLoader) chartLoader.style.display = 'none';
+            if (chartError) chartError.style.display = 'flex';
+          }
+        };
+
+        if (window.TradingView && typeof window.TradingView.widget === 'function') {
+          initWidget();
+        } else {
+          // If script not yet loaded, load it dynamically
+          const tvScript = document.createElement('script');
+          tvScript.src = 'https://s3.tradingview.com/tv.js';
+          tvScript.async = true;
+          tvScript.onload = initWidget;
+          tvScript.onerror = () => {
+            if (chartLoader) chartLoader.style.display = 'none';
+            if (chartError) chartError.style.display = 'flex';
+          };
+          document.head.appendChild(tvScript);
+        }
+      }
+
+      // Initial chart mount with default instrument: NIFTY 50
+      renderTradingViewChart(activeSymbol, activeInterval);
+
+      // Instrument Tab Switching (Nifty 50, Sensex, Bank Nifty, Reliance, TCS)
+      instBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sym = btn.getAttribute('data-symbol');
+          const name = btn.getAttribute('data-name');
+          if (!sym) return;
+
+          instBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+
+          if (activeSymbolDisplay) {
+            activeSymbolDisplay.textContent = `${name} (${sym})`;
+          }
+
+          renderTradingViewChart(sym, activeInterval);
+        });
+      });
+
+      // Timeframe Switching (1D, 1W, 1M, 1Y)
+      tfBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const iv = btn.getAttribute('data-interval');
+          if (!iv) return;
+
+          tfBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          renderTradingViewChart(activeSymbol, iv);
+        });
+      });
+
+      // Retry Button Handler
+      const retryBtn = document.getElementById('btn-chart-retry');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          renderTradingViewChart(activeSymbol, activeInterval);
+        });
       }
     });
   </script>

@@ -684,75 +684,294 @@ body.tradexp-homepage-body {
   color: var(--home-text-muted);
 }
 
-/* Candlestick Chart Box */
+/* ================================================================
+   INTERACTIVE TRADINGVIEW MARKET CHART IN HERO MOCKUP
+================================================================ */
 .mockup-chart-box {
   background: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 16px;
-  padding: 14px 16px;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 18px;
+  padding: 16px;
   margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+  position: relative;
 }
 
-.chart-box-header {
+/* Instruments Quick Switcher Bar */
+.chart-instruments-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
-.chart-ticker-meta {
+.chart-instruments-list {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.inst-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  color: var(--home-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.inst-tab-btn:hover {
+  background: rgba(105, 86, 245, 0.08);
+  border-color: rgba(105, 86, 245, 0.3);
+  color: var(--home-purple);
+  transform: translateY(-1px);
+}
+
+.inst-tab-btn.active {
+  background: linear-gradient(135deg, var(--home-purple) 0%, var(--home-purple-dark) 100%);
+  border-color: var(--home-purple);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(105, 86, 245, 0.25);
+}
+
+.inst-tab-badge {
+  font-size: 0.65rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.25);
+  font-weight: 800;
+}
+
+.inst-tab-btn:not(.active) .inst-tab-badge {
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--home-text-muted);
+}
+
+/* Active Instrument Meta & Controls Bar */
+.chart-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chart-symbol-status {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.ticker-name {
-  font-size: 0.95rem;
+.active-symbol-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.05rem;
   font-weight: 800;
   color: var(--home-text-primary);
 }
 
-.ticker-price {
-  font-family: 'Outfit', sans-serif;
-  font-size: 1.05rem;
+.data-feed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--home-text-primary);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(18, 191, 165, 0.1);
+  color: var(--home-mint-dark);
+  border: 1px solid rgba(18, 191, 165, 0.25);
 }
 
-.ticker-change {
+.data-feed-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--home-mint);
+  box-shadow: 0 0 6px var(--home-mint);
+}
+
+.chart-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Timeframe Selection Buttons */
+.chart-timeframe-pills {
+  display: flex;
+  background: #F1F5F9;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.chart-tf-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--home-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chart-tf-btn:hover {
+  color: var(--home-purple);
+}
+
+.chart-tf-btn.active {
+  background: #FFFFFF;
+  color: var(--home-purple);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* Link to Full Research Terminal */
+.btn-view-terminal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--home-emerald);
+  color: var(--home-purple);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(105, 86, 245, 0.08);
+  transition: all 0.2s ease;
 }
 
-.chart-timeframes {
+.btn-view-terminal:hover {
+  background: rgba(105, 86, 245, 0.15);
+  transform: translateX(2px);
+}
+
+/* Viewport Containing the Live TradingView Widget */
+.tv-chart-viewport {
+  width: 100%;
+  height: 380px;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+.tv-advanced-chart-embed {
+  width: 100%;
+  height: 100%;
+}
+
+.tv-advanced-chart-embed iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+}
+
+/* Loading Overlay */
+.chart-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.95);
   display: flex;
-  gap: 4px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 10;
+  transition: opacity 0.3s ease;
 }
 
-.tf-btn {
-  font-size: 0.72rem;
+.chart-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(105, 86, 245, 0.15);
+  border-top-color: var(--home-purple);
+  border-radius: 50%;
+  animation: spinChart 0.8s linear infinite;
+}
+
+.chart-loading-overlay span {
+  font-size: 0.84rem;
   font-weight: 600;
-  padding: 3px 7px;
-  border-radius: 6px;
-  color: var(--home-text-muted);
+  color: var(--home-text-secondary);
+}
+
+@keyframes spinChart {
+  to { transform: rotate(360deg); }
+}
+
+/* Error State */
+.chart-error-state {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  gap: 12px;
+  z-index: 10;
+}
+
+.chart-error-state p {
+  font-size: 0.88rem;
+  color: var(--home-text-secondary);
+  max-width: 320px;
+  margin: 0;
+}
+
+.btn-chart-retry {
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: var(--home-purple);
+  color: #FFFFFF;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.tf-btn.active {
-  background: rgba(105, 86, 245, 0.1);
+/* Attribution and Licensing Strip */
+.tv-attribution-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 0.72rem;
+  color: var(--home-text-muted);
+}
+
+.tv-attribution-strip a {
   color: var(--home-purple);
-  font-weight: 700;
+  text-decoration: none;
+  font-weight: 600;
 }
 
-.chart-svg-wrap {
-  width: 100%;
-  height: 120px;
-}
-
-.candlestick-svg {
-  width: 100%;
-  height: 100%;
+.tv-attribution-strip a:hover {
+  text-decoration: underline;
 }
 
 /* Learning Progress Card */
@@ -796,7 +1015,7 @@ body.tradexp-homepage-body {
 /* 3 Floating Mini Feature Cards */
 .floating-pill-card {
   position: absolute;
-  z-index: 5;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -806,6 +1025,8 @@ body.tradexp-homepage-body {
   border-radius: 16px;
   box-shadow: 0 14px 34px rgba(15, 23, 42, 0.1);
   animation: floatPill 5s ease-in-out infinite alternate;
+  pointer-events: none;
+  user-select: none;
 }
 
 .float-top-right {
@@ -1272,6 +1493,17 @@ body.tradexp-homepage-body {
   .floating-pill-card {
     display: none; /* Hide floating badges on narrow mobile to avoid overlap */
   }
+  .tv-chart-viewport {
+    height: 330px;
+  }
+  .mockup-chart-box {
+    padding: 12px;
+  }
+  .chart-controls-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
   .mockup-stats-row {
     grid-template-columns: 1fr;
   }
@@ -1282,3 +1514,4 @@ body.tradexp-homepage-body {
     font-size: 2rem;
   }
 }
+
