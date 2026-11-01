@@ -12,31 +12,49 @@
 */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // --- ISOLATED STORAGE NAMESPACING (GUEST DEMO SANDBOX VS AUTHENTICATED USER) ---
+  const getStoragePrefix = () => {
+    if (window.TradeXPAuth && typeof window.TradeXPAuth.getStorageNamespace === 'function') {
+      return window.TradeXPAuth.getStorageNamespace();
+    }
+    return 'tradexp_guest_';
+  };
+  const getStorageKey = (key) => `${getStoragePrefix()}${key}`;
+  const getPaperItem = (key, fallback) => {
+    const namespaced = localStorage.getItem(getStorageKey(key));
+    if (namespaced !== null) return namespaced;
+    const legacy = localStorage.getItem(key);
+    return legacy !== null ? legacy : fallback;
+  };
+  const setPaperItem = (key, val) => {
+    localStorage.setItem(getStorageKey(key), val);
+  };
+
   // --- STATE VARIABLES ---
   let userXp = parseInt(localStorage.getItem('xp')) || 350;
-  let cashBalance = parseFloat(localStorage.getItem('paper_cash'));
+  let cashBalance = parseFloat(getPaperItem('paper_cash', '1000000.00'));
   if (isNaN(cashBalance)) {
     cashBalance = 1000000.00;
-    localStorage.setItem('paper_cash', cashBalance);
+    setPaperItem('paper_cash', cashBalance);
   }
 
   let positions = [];
   try {
-    positions = JSON.parse(localStorage.getItem('paper_positions')) || [];
+    positions = JSON.parse(getPaperItem('paper_positions', '[]')) || [];
   } catch (e) {
     positions = [];
   }
 
   let pendingOrders = [];
   try {
-    pendingOrders = JSON.parse(localStorage.getItem('paper_pending')) || [];
+    pendingOrders = JSON.parse(getPaperItem('paper_pending', '[]')) || [];
   } catch (e) {
     pendingOrders = [];
   }
 
   let tradeLogs = [];
   try {
-    tradeLogs = JSON.parse(localStorage.getItem('paper_history')) || [];
+    tradeLogs = JSON.parse(getPaperItem('paper_history', '[]')) || [];
   } catch (e) {
     tradeLogs = [];
   }
@@ -555,8 +573,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Margin utilised is the total cost base of open positions
     balanceMarginVal.textContent = `₹${totalPositionsCost.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 
-    localStorage.setItem('paper_positions', JSON.stringify(positions));
-    localStorage.setItem('paper_cash', cashBalance);
+    setPaperItem('paper_positions', JSON.stringify(positions));
+    setPaperItem('paper_cash', cashBalance);
 
     renderTables();
     updateChartPositionOverlay();
@@ -803,7 +821,7 @@ document.addEventListener('DOMContentLoaded', () => {
       timestamp: Date.now()
     };
     tradeLogs.push(newLog);
-    localStorage.setItem('paper_history', JSON.stringify(tradeLogs));
+    setPaperItem('paper_history', JSON.stringify(tradeLogs));
 
     updatePortfolioSummary();
     renderLogs();
@@ -821,7 +839,7 @@ document.addEventListener('DOMContentLoaded', () => {
       style,
       timestamp: Date.now()
     });
-    localStorage.setItem('paper_pending', JSON.stringify(pendingOrders));
+    setPaperItem('paper_pending', JSON.stringify(pendingOrders));
     
     showToast(`Pending ${style.toUpperCase()} ${action} order placed for ${quantity} shares of ${assetId} @ ₹${price.toFixed(2)}`, 'info');
     
@@ -833,7 +851,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (order) {
       showToast(`Cancelled pending ${order.style} ${order.action} order for ${order.quantity} shares of ${order.assetId}`, 'warning');
       pendingOrders.splice(index, 1);
-      localStorage.setItem('paper_pending', JSON.stringify(pendingOrders));
+      setPaperItem('paper_pending', JSON.stringify(pendingOrders));
       updatePortfolioSummary();
     }
   };
@@ -867,7 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
         price: exitPrice,
         timestamp: Date.now()
       });
-      localStorage.setItem('paper_history', JSON.stringify(tradeLogs));
+      setPaperItem('paper_history', JSON.stringify(tradeLogs));
 
       positions.splice(index, 1);
       updatePortfolioSummary();
@@ -922,7 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (triggeredAny) {
       pendingOrders = remainingPending;
-      localStorage.setItem('paper_pending', JSON.stringify(pendingOrders));
+      setPaperItem('paper_pending', JSON.stringify(pendingOrders));
       updatePortfolioSummary();
     }
   };
@@ -1185,12 +1203,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---- State helpers ----
   const getPositions = () => {
-    try { return JSON.parse(localStorage.getItem('paper_positions')) || []; }
+    try { return JSON.parse(getPaperItem('paper_positions', '[]')) || []; }
     catch(e) { return []; }
   };
-  const getCash = () => parseFloat(localStorage.getItem('paper_cash')) || 1000000;
+  const getCash = () => parseFloat(getPaperItem('paper_cash', '1000000.00')) || 1000000;
   const getTradeLogs = () => {
-    try { return JSON.parse(localStorage.getItem('paper_history')) || []; }
+    try { return JSON.parse(getPaperItem('paper_history', '[]')) || []; }
     catch(e) { return []; }
   };
   const getWatchlist = () => {
@@ -1515,9 +1533,9 @@ document.addEventListener('DOMContentLoaded', () => {
       timestamp: Date.now()
     });
 
-    localStorage.setItem('paper_positions', JSON.stringify(positions));
-    localStorage.setItem('paper_cash', cashBalance);
-    localStorage.setItem('paper_history', JSON.stringify(tradeLogs));
+    setPaperItem('paper_positions', JSON.stringify(positions));
+    setPaperItem('paper_cash', cashBalance);
+    setPaperItem('paper_history', JSON.stringify(tradeLogs));
 
     showPortfolioToast(`Sold ${qty} shares of ${assetId} @ ${fmtRs(exitPrice)}`, 'success');
     renderHoldings();

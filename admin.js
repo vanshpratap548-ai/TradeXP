@@ -21,26 +21,56 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ================= 2. SECURE ADMINISTRATOR AUTHENTICATION (PHASE 9) =================
+  // ================= 2. SECURE ADMINISTRATOR AUTHENTICATION (SERVER-ENFORCED) =================
   const authOverlay = document.getElementById('admin-auth-overlay');
   const dashboardContainer = document.getElementById('admin-dashboard-container');
   const btnAdminGoogleAuth = document.getElementById('btn-admin-google-auth');
   const authErrorMsg = document.getElementById('auth-error-msg');
 
-  // Verify administrator status through Supabase/Auth controller
-  function verifyAdminAccess() {
+  // Verify administrator status through serverless JWT endpoint & Supabase
+  async function verifyAdminAccess() {
     const user = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
-    const isAuthorizedAdmin = window.TradeXPAuth ? window.TradeXPAuth.isAdmin() : false;
 
-    if (user && isAuthorizedAdmin) {
+    if (!user || user.isDemo) {
+      if (authOverlay) authOverlay.style.display = 'flex';
+      if (dashboardContainer) dashboardContainer.style.display = 'none';
+      if (authErrorMsg) authErrorMsg.style.display = 'none';
+      return;
+    }
+
+    // Perform server-enforced role verification using signed JWT
+    if (window.TradeXPSupabase && user.accessToken) {
+      try {
+        const serverCheck = await window.TradeXPSupabase.verifyAdminServer(user.accessToken);
+        if (serverCheck && serverCheck.authorized) {
+          if (authOverlay) authOverlay.style.display = 'none';
+          if (dashboardContainer) dashboardContainer.style.display = 'block';
+          initAdminData();
+          return;
+        } else {
+          if (authOverlay) authOverlay.style.display = 'flex';
+          if (dashboardContainer) dashboardContainer.style.display = 'none';
+          if (authErrorMsg) {
+            authErrorMsg.textContent = serverCheck.error || `Access Denied: ${user.email} is not recognized as an administrator.`;
+            authErrorMsg.style.display = 'block';
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn('[TradeXP Admin] Server verification network notice:', err);
+      }
+    }
+
+    // Fallback: check verified Supabase app_metadata
+    const isAuthorizedAdmin = window.TradeXPAuth ? window.TradeXPAuth.isAdmin() : false;
+    if (isAuthorizedAdmin) {
       if (authOverlay) authOverlay.style.display = 'none';
       if (dashboardContainer) dashboardContainer.style.display = 'block';
       initAdminData();
     } else {
       if (authOverlay) authOverlay.style.display = 'flex';
       if (dashboardContainer) dashboardContainer.style.display = 'none';
-
-      if (user && !isAuthorizedAdmin && authErrorMsg) {
+      if (authErrorMsg) {
         authErrorMsg.textContent = `Access Denied: ${user.email || 'Your account'} is not recognized as an administrator.`;
         authErrorMsg.style.display = 'block';
       }

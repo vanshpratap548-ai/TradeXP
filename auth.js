@@ -17,6 +17,25 @@
   const STORAGE_DEMO_KEY = 'tradexp_demo_active';
   const TWO_HOURS_MS = 120 * 60 * 1000;
 
+  function buildUserSession(user, session) {
+    if (!user) return null;
+    const meta = user.user_metadata || {};
+    const appMeta = user.app_metadata || {};
+    const avatar = meta.avatar_url || meta.picture || '';
+    const fullName = meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'Trader');
+    const role = appMeta.role || 'user';
+    return {
+      id: user.id,
+      name: fullName,
+      email: user.email,
+      avatar: avatar,
+      role: role,
+      accessToken: session?.access_token || '',
+      isDemo: false,
+      loginTime: Date.now()
+    };
+  }
+
   const Auth = {
     _initialized: false,
     _authStateListeners: [],
@@ -65,6 +84,13 @@
       if (!user || user.isDemo) return false;
       // Admin verification: must be authenticated and carry verified admin role
       return user.role === 'admin' || (user.app_metadata && user.app_metadata.role === 'admin');
+    },
+
+    getStorageNamespace: function() {
+      const user = this.getCurrentUser();
+      if (!user) return 'tradexp_guest_';
+      if (user.isDemo) return 'tradexp_demo_';
+      return 'tradexp_user_' + user.id + '_';
     },
 
     getRemainingTimeMs: function() {
@@ -126,7 +152,7 @@
     // 4. Exit Demo Mode
     exitDemoMode: function() {
       this.clearSession();
-      // Remove demo-specific cached data
+      // Remove demo-specific cached sandbox data
       try {
         localStorage.removeItem('tradexp_demo_portfolio');
         localStorage.removeItem('tradexp_demo_watchlist');
@@ -137,8 +163,12 @@
 
     // 5. Sign In With Google via Supabase OAuth
     signInWithGoogle: async function(returnUrl) {
+      if (window.TradeXPSupabase) {
+        await window.TradeXPSupabase.ready();
+      }
+
       if (!window.TradeXPSupabase || !window.TradeXPSupabase.isConfigured()) {
-        const errorMsg = 'Supabase environment is not yet configured. Please set SUPABASE_URL and SUPABASE_ANON_KEY in your deployment environment, or explore via Guest Demo Mode.';
+        const errorMsg = 'Supabase environment is not yet configured in Vercel. Please add SUPABASE_URL and SUPABASE_ANON_KEY in Vercel Project Settings > Environment Variables, or explore via Guest Demo Mode.';
         this.showDrawerAlert(errorMsg, 'error');
         return { success: false, error: errorMsg };
       }
@@ -359,10 +389,11 @@
       });
 
       // Name & Avatar sync
-      const nameEls = document.querySelectorAll('#home-user-name, .current-user-display-name, .nav-user-name');
-      const avatarEls = document.querySelectorAll('#home-user-avatar, .user-avatar-circle');
-      const popoverNameEls = document.querySelectorAll('#popover-full-name');
+      const nameEls = document.querySelectorAll('#home-user-name, .current-user-display-name, .nav-user-name, #dashboard-profile-name, #leaderboard-user-name');
+      const avatarEls = document.querySelectorAll('#home-user-avatar, .user-avatar-circle, #dashboard-avatar-circle, #leaderboard-user-avatar, #research-user-avatar');
+      const popoverNameEls = document.querySelectorAll('#popover-full-name, #dropdown-user-name');
       const popoverStatusEls = document.querySelectorAll('.popover-status');
+      const popoverEmailEls = document.querySelectorAll('#popover-user-email, .popover-email');
 
       if (user) {
         const displayName = user.name || (user.email ? user.email.split('@')[0] : 'Trader');
@@ -371,9 +402,17 @@
 
         nameEls.forEach(el => { el.textContent = firstName.toUpperCase(); });
         popoverNameEls.forEach(el => { el.textContent = displayName; });
+        
+        // Email sync
+        popoverEmailEls.forEach(el => {
+          el.textContent = user.email || '';
+          el.style.display = user.email ? 'block' : 'none';
+        });
+
+        // Avatar sync
         avatarEls.forEach(el => {
           if (user.avatar) {
-            el.innerHTML = `<img src="${user.avatar}" alt="${displayName}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+            el.innerHTML = `<img src="${user.avatar}" alt="${displayName}" class="tradexp-avatar-photo" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;">`;
           } else {
             el.textContent = initials;
           }
@@ -383,13 +422,17 @@
           if (isDemo) {
             el.innerHTML = '<span style="color:#F59E0B;">●</span> Demo Sandbox Active';
           } else {
-            el.innerHTML = '<span style="color:#10B981;">●</span> Verified Account';
+            el.innerHTML = `<span style="color:#10B981;">●</span> Verified Google Account`;
           }
         });
       } else {
         nameEls.forEach(el => { el.textContent = 'SIGN IN'; });
         popoverNameEls.forEach(el => { el.textContent = 'Guest Visitor'; });
+        popoverEmailEls.forEach(el => { el.style.display = 'none'; });
         avatarEls.forEach(el => { el.textContent = 'XP'; });
+        popoverStatusEls.forEach(el => {
+          el.innerHTML = '<span style="color:#94A3B8;">●</span> Not Signed In';
+        });
       }
     },
 
@@ -465,48 +508,55 @@
       }
     },
 
-    // 12. Initialization
+    // 12. Setup Universal Logout Button Listeners
+    setupLogoutListeners: function() {
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('#btn-home-logout, #dashboard-logout-link, .logout-item button, [data-action="logout"]');
+        if (target) {
+          e.preventDefault();
+          const isDemo = this.isDemoMode();
+          const msg = isDemo 
+            ? 'Exit the Demo Sandbox and return to homepage?' 
+            : 'Are you sure you want to sign out of TradeXP?';
+          if (confirm(msg)) {
+            this.logout('index.html');
+          }
+        }
+      });
+    },
+
+    // 13. Initialization
     init: async function() {
       if (this._initialized) return;
       this._initialized = true;
 
       // Handle OAuth redirect callback tokens in URL (e.g. #access_token=... or ?code=...)
-      if (window.TradeXPSupabase && window.TradeXPSupabase.isConfigured()) {
+      if (window.TradeXPSupabase) {
+        await window.TradeXPSupabase.ready();
+
         try {
           const session = await window.TradeXPSupabase.getSession();
           if (session && session.user) {
-            const u = session.user;
-            const authenticatedSession = {
-              id: u.id,
-              name: u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Trader',
-              email: u.email,
-              avatar: u.user_metadata?.avatar_url || '',
-              role: u.app_metadata?.role || 'user',
-              isDemo: false,
-              loginTime: Date.now()
-            };
+            const authenticatedSession = buildUserSession(session.user, session);
             localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(authenticatedSession));
             localStorage.removeItem(STORAGE_DEMO_KEY);
+            if (window.TradeXPSupabase.cleanOAuthUrlParams) {
+              window.TradeXPSupabase.cleanOAuthUrlParams();
+            }
           }
         } catch (err) {
           console.warn('[TradeXP Auth] Session handshake note:', err);
         }
 
-        // Listen for Supabase auth changes
+        // Listen for Supabase auth changes (SIGN IN, REFRESH, INITIAL SESSION, SIGN OUT)
         window.TradeXPSupabase.onAuthStateChange((event, session) => {
-          if (event === 'SIGNED_IN' && session && session.user) {
-            const u = session.user;
-            const newSession = {
-              id: u.id,
-              name: u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Trader',
-              email: u.email,
-              avatar: u.user_metadata?.avatar_url || '',
-              role: u.app_metadata?.role || 'user',
-              isDemo: false,
-              loginTime: Date.now()
-            };
+          if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session && session.user) {
+            const newSession = buildUserSession(session.user, session);
             localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(newSession));
             localStorage.removeItem(STORAGE_DEMO_KEY);
+            if (window.TradeXPSupabase.cleanOAuthUrlParams) {
+              window.TradeXPSupabase.cleanOAuthUrlParams();
+            }
             this.renderNavAuthStates();
             this.syncUserAcrossDom();
           } else if (event === 'SIGNED_OUT') {
@@ -519,6 +569,7 @@
 
       this.renderNavAuthStates();
       this.syncUserAcrossDom();
+      this.setupLogoutListeners();
 
       // Set live clock and session timer interval
       setInterval(() => {

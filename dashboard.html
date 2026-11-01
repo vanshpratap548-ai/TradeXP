@@ -23,10 +23,11 @@
   <link rel="stylesheet" href="arena.css?v=2.5">
   <link rel="stylesheet" href="sidebar-nav.css?v=2.5">
 
-  <!-- Supabase JS Client & TradeXP Auth -->
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=2.5"></script>
-  <script src="auth.js?v=2.5"></script>
+  <script src="supabase-config.js?v=2.6"></script>
+  <script src="auth.js?v=2.6"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       if (window.TradeXPAuth && !window.TradeXPAuth.isLoggedIn()) {
@@ -239,6 +240,7 @@
           <div class="profile-dropdown glass-panel" id="profile-dropdown" role="menu">
             <div class="profile-dropdown-header">
               <p class="dropdown-user-name" id="dropdown-user-name">Guest Trader</p>
+              <p class="dropdown-user-email popover-email" id="popover-user-email" style="display:none; font-size: 0.74rem; color: #64748B; margin: 2px 0 4px; word-break: break-all;"></p>
               <p class="dropdown-user-level">Level 1: Rookie Trader</p>
             </div>
             <ul class="profile-dropdown-links">

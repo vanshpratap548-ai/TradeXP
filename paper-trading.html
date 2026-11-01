@@ -27,10 +27,11 @@
 
   <!-- TradingView Lightweight Charts Official CDN -->
   <script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
-  <!-- Supabase JS Client & TradeXP Auth -->
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=2.5"></script>
-  <script src="auth.js?v=2.5"></script>
+  <script src="supabase-config.js?v=2.6"></script>
+  <script src="auth.js?v=2.6"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       if (window.TradeXPAuth && !window.TradeXPAuth.isLoggedIn()) {
