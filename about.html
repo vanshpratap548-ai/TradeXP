@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About TradeXP — Independent Student-Led Indian FinTech Learning Platform</title>
+  <meta name="description" content="Learn about TradeXP: an independent, student-led Indian financial education project helping beginners understand stock markets through interactive lessons and risk-free simulation.">
+
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css?v=2.4">
+  <link rel="stylesheet" href="auth.css?v=2.3">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.3">
+  <link rel="stylesheet" href="homepage.css?v=3.0">
+</head>
+<body class="tradexp-homepage-body">
+
+  <!-- Ambient Radiant Glow Background Elements -->
+  <div class="home-ambient-glows" aria-hidden="true">
+    <div class="ambient-orb orb-purple"></div>
+    <div class="ambient-orb orb-mint"></div>
+    <div class="ambient-orb orb-sky"></div>
+  </div>
+
+  <!-- ================= FLOATING NAVBAR ================= -->
+  <header class="home-floating-header" id="home-header">
+    <div class="home-header-inner container">
+      
+      <!-- Left: Logo & Brand -->
+      <a href="index.html" class="home-brand" aria-label="TradeXP Homepage">
+        <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="34" height="28">
+        <span class="home-brand-text">Trade<span class="brand-accent">XP</span></span>
+      </a>
+
+      <!-- Subtle Vertical Divider after Logo -->
+      <div class="nav-vertical-divider" aria-hidden="true"></div>
+
+      <!-- Center: Navigation Links -->
+      <nav class="home-nav-center" aria-label="Main Navigation">
+        <!-- 1. Home -->
+        <a href="index.html" class="home-nav-item">
+          <svg class="nav-icon nav-icon-purple" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+          </svg>
+          <span>Home</span>
+        </a>
+
+        <!-- 2. Learn -->
+        <a href="dashboard.html" class="home-nav-item nav-learn">
+          <svg class="nav-icon nav-icon-violet" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>Learn</span>
+        </a>
+
+        <!-- 3. Markets -->
+        <a href="research.html" class="home-nav-item nav-markets">
+          <svg class="nav-icon nav-icon-teal" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Markets</span>
+        </a>
+
+        <!-- 4. Practice -->
+        <a href="paper-trading.html" class="home-nav-item nav-practice">
+          <svg class="nav-icon nav-icon-purple" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4m-2-2v4m7-1h.01m3-2h.01"></path>
+          </svg>
+          <span>Practice</span>
+        </a>
+
+        <!-- 5. Tools -->
+        <a href="hub.html" class="home-nav-item nav-tools">
+          <svg class="nav-icon nav-icon-cyan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span>Tools</span>
+        </a>
+
+        <!-- 6. About Us (Active) -->
+        <a href="about.html" class="home-nav-item active">
+          <svg class="nav-icon nav-icon-blue" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>About</span>
+        </a>
+      </nav>
+
+      <!-- Subtle Vertical Divider before Right Controls -->
+      <div class="nav-vertical-divider" aria-hidden="true"></div>
+
+      <!-- Right: Header Actions -->
+      <div class="home-nav-right">
+        <!-- Search -->
+        <a href="research.html" class="home-icon-btn search-circular-btn" title="Search Indian Stocks" aria-label="Search markets and stocks">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </a>
+
+        <!-- Session Timer Pill -->
+        <div class="home-session-pill" id="home-session-pill" title="Active Guest Session">
+          <svg class="session-stopwatch-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="5" x2="12" y2="2"></line>
+            <path d="M5 3L2 6"></path>
+            <path d="M22 6L19 3"></path>
+          </svg>
+          <span class="session-timer-text"><span class="guest-countdown-timer" id="hero-countdown-timer">00:00:00</span></span>
+        </div>
+
+        <!-- User Profile Chip -->
+        <div class="home-user-chip-wrapper" id="home-user-chip-wrapper">
+          <div class="home-user-chip" id="home-user-chip" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" title="Account Menu">
+            <div class="user-avatar-circle" id="home-user-avatar">VP</div>
+            <span class="user-name-text" id="home-user-name">VANSH</span>
+            <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          
+          <div class="home-user-popover" id="home-user-popover" role="menu">
+            <div class="popover-user-info">
+              <div class="popover-name" id="popover-full-name">Vansh Pratap</div>
+              <div class="popover-status">🟢 Guest Session Active</div>
+            </div>
+            <div class="popover-divider"></div>
+            <a href="dashboard.html" class="popover-item" role="menuitem"><span>🎓</span> Interactive Academy</a>
+            <a href="paper-trading.html" class="popover-item" role="menuitem"><span>💼</span> Paper Simulator</a>
+            <a href="research.html" class="popover-item" role="menuitem"><span>📊</span> Market Research</a>
+            <a href="ai.html" class="popover-item" role="menuitem"><span>🤖</span> AI Mentor Tutor</a>
+          </div>
+        </div>
+
+        <!-- Mobile Hamburger Button -->
+        <button type="button" class="home-hamburger-btn tradexp-hamburger-btn" id="home-hamburger-btn" aria-label="Toggle mobile menu" data-tradexp-drawer-trigger>
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= SUBPAGE CONTENT WRAPPER ================= -->
+  <main class="subpage-wrapper">
+    <div class="container">
+
+      <!-- Hero Header -->
+      <section class="subpage-hero">
+        <div class="subpage-badge">
+          <span>🎓</span>
+          <span>Independent Student-Led Project</span>
+        </div>
+        <h1 class="subpage-title">Democratizing Financial Literacy for Indian Learners</h1>
+        <p class="subpage-lead">
+          TradeXP is an educational platform created to bridge the divide between theoretical market textbooks and practical execution — offering interactive lessons, AI tutoring, and 100% risk-free simulated trading.
+        </p>
+      </section>
+
+      <!-- SECTION 1: OUR STORY (Exact #story anchor) -->
+      <section class="about-section-block" id="story">
+        <div class="about-card">
+          <div class="about-header-meta">
+            <span class="section-num-tag tag-purple">01 • OUR STORY</span>
+          </div>
+          <h2 class="about-card-title">Why We Created TradeXP</h2>
+          <div class="about-prose">
+            <p>
+              Millions of young Indians enter the stock market each year inspired by economic growth and financial independence. However, traditional financial education is often dense, formula-heavy, and detached from how the market actually functions during market hours. Beginners frequently learn through costly mistakes with their hard-earned money or fall prey to unverified tips and speculative social media channels.
+            </p>
+            <div class="about-highlight-box">
+              <p>
+                "We realized that learning about markets shouldn't require risking your hard-earned savings. Students and first-time investors deserve a safe, interactive playground where mistakes are free learning opportunities."
+              </p>
+            </div>
+            <p>
+              TradeXP began as an ambitious student project to solve this challenge. By combining bite-sized micro-lessons, familiar Indian corporate examples (such as Reliance, TCS, and HDFC Bank), and a simulated trading terminal with ₹10 Lakh in virtual capital, we created a comprehensive learning journey where anyone can master concepts from candlesticks to fundamental valuation ratios without risking a single rupee.
+            </p>
+            <p>
+              Today, TradeXP remains an independent, non-commercial educational initiative developed and maintained by students passionate about software engineering, UX design, and Indian financial literacy.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: MISSION & VISION (Exact #mission-vision anchor) -->
+      <section class="about-section-block" id="mission-vision">
+        <div class="about-card">
+          <div class="about-header-meta">
+            <span class="section-num-tag tag-teal">02 • MISSION &amp; VISION</span>
+          </div>
+          <h2 class="about-card-title">Making Financial Learning Practical &amp; Inclusive</h2>
+          <div class="about-prose">
+            <p>
+              Our mission is to empower everyday Indian learners with the knowledge, analytical tools, and behavioral discipline needed to navigate capital markets responsibly.
+            </p>
+          </div>
+
+          <div class="pillars-grid">
+            <!-- Pillar 1 -->
+            <div class="pillar-box">
+              <div class="pillar-icon-badge icon-purple-bg" aria-hidden="true">💡</div>
+              <h3 class="pillar-heading">Accessible &amp; Intuitive</h3>
+              <p class="pillar-desc">
+                Breaking down complex financial concepts like P/E multiples, ROCE, and market depth into plain English and intuitive visual metaphors.
+              </p>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div class="pillar-box">
+              <div class="pillar-icon-badge icon-teal-bg" aria-hidden="true">🛡️</div>
+              <h3 class="pillar-heading">Zero Capital Risk</h3>
+              <p class="pillar-desc">
+                Providing a realistic ₹10,00,000 virtual sandbox to test theories, understand order types, and experience market dynamics before risking live capital.
+              </p>
+            </div>
+
+            <!-- Pillar 3 -->
+            <div class="pillar-box">
+              <div class="pillar-icon-badge icon-blue-bg" aria-hidden="true">🎯</div>
+              <h3 class="pillar-heading">Discipline Over Hype</h3>
+              <p class="pillar-desc">
+                Instilling fundamental valuation principles, risk-to-reward management, and behavioral restraint instead of promoting speculative gambling.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: FOUNDER & TEAM (Exact #team anchor) -->
+      <section class="about-section-block" id="team">
+        <div class="about-card">
+          <div class="about-header-meta">
+            <span class="section-num-tag tag-blue">03 • FOUNDER &amp; TEAM</span>
+          </div>
+          <h2 class="about-card-title">Meet the Creator Behind TradeXP</h2>
+          
+          <div class="profile-card-flex">
+            <!-- Photo Frame using genuine founder.jpg -->
+            <div class="profile-avatar-frame">
+              <img src="founder.jpg" alt="Vansh Pratap - Founder of TradeXP" class="profile-photo-img" width="170" height="170" loading="lazy">
+            </div>
+
+            <div class="profile-details">
+              <span class="profile-role-pill">Student Founder &amp; Lead Developer</span>
+              <h3 class="profile-name">Vansh Pratap</h3>
+              <p class="profile-subheading">Computer Science &amp; Engineering Student • Developer &amp; FinTech Enthusiast</p>
+              <p class="profile-bio">
+                Vansh is an engineering undergraduate with a deep passion for building responsive web applications, financial visualization tools, and interactive educational software. He designed and engineered TradeXP from the ground up to solve the steep learning curve faced by college peers and beginners starting out in the Indian stock markets.
+              </p>
+              <div class="profile-links-row">
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="profile-link-btn" title="GitHub Profile">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+                  <span>GitHub</span>
+                </a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="profile-link-btn" title="LinkedIn Profile">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                  <span>LinkedIn</span>
+                </a>
+                <a href="contact.html" class="profile-link-btn" title="Contact Founder">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                  <span>Contact</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: PROJECT MENTOR & FACULTY GUIDE (Exact #mentor anchor) -->
+      <section class="about-section-block" id="mentor">
+        <div class="about-card">
+          <div class="about-header-meta">
+            <span class="section-num-tag tag-amber">04 • ACADEMIC GUIDANCE</span>
+          </div>
+          <h2 class="about-card-title">Project Mentor &amp; Faculty Guide</h2>
+          
+          <div class="profile-card-flex">
+            <!-- Mentor Photo Container (Supports professor's photo with fallback styled avatar) -->
+            <div class="profile-avatar-frame" id="mentor-photo-container">
+              <img src="mentor.jpg" alt="Project Mentor and Faculty Guide" class="profile-photo-img" id="mentor-photo" onerror="this.style.display='none'; document.getElementById('mentor-avatar-fallback').style.display='flex';" width="170" height="170" loading="lazy">
+              <div class="profile-avatar-placeholder" id="mentor-avatar-fallback" style="display: none;">
+                <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+                <span style="font-size: 0.76rem; font-weight: 700; margin-top: 6px; letter-spacing: 0.05em;">FACULTY</span>
+              </div>
+            </div>
+
+            <div class="profile-details">
+              <span class="profile-role-pill" style="background: rgba(245, 158, 11, 0.12); color: #B45309; border-color: rgba(245, 158, 11, 0.3);">
+                Project Mentor &amp; Faculty Guide
+              </span>
+              <!-- Editable Placeholders explicitly wired with IDs -->
+              <h3 class="profile-name" id="mentor-name">Faculty Mentor &amp; Academic Guide</h3>
+              <p class="profile-subheading" id="mentor-designation">
+                Department of Computer Science &amp; Engineering / Academic Faculty Advisor
+              </p>
+              <p class="profile-bio" id="mentor-bio">
+                Providing structural review, project supervision, and academic mentorship to ensure TradeXP adheres to rigorous educational standards, simulation integrity, and high-quality software engineering practices.
+              </p>
+              <div class="about-highlight-box" style="margin: 12px 0 0; padding: 12px 18px; border-left-color: #F59E0B; background: rgba(245, 158, 11, 0.06);">
+                <p style="font-size: 0.88rem; color: var(--text-muted) !important;">
+                  <strong>Note:</strong> TradeXP is carried out under academic mentorship as an educational software capstone and research exploration.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: WHAT WE'RE BUILDING (Exact #roadmap anchor) -->
+      <section class="about-section-block" id="roadmap">
+        <div class="about-card">
+          <div class="about-header-meta">
+            <span class="section-num-tag tag-purple">05 • WHAT WE'RE BUILDING</span>
+          </div>
+          <h2 class="about-card-title">Live Features &amp; Project Roadmap</h2>
+          <div class="about-prose">
+            <p>
+              We believe in total transparency. Here is a clear breakdown of the functional modules live on TradeXP today alongside our upcoming academic roadmap.
+            </p>
+          </div>
+
+          <div class="roadmap-split-grid">
+            
+            <!-- Live Features Box -->
+            <div class="roadmap-col-box">
+              <div class="roadmap-col-header">
+                <span class="roadmap-col-title">
+                  <span style="color: #10B981;">●</span> Live on TradeXP Today
+                </span>
+                <span class="status-badge-live">AVAILABLE</span>
+              </div>
+              <ul class="roadmap-features-list">
+                <li class="roadmap-feature-item">
+                  <div class="feature-check-icon">✓</div>
+                  <div class="feature-info">
+                    <strong>Interactive Learning Academy</strong>
+                    <p>Modular lessons covering candlestick anatomy, support/resistance, and fundamental analysis.</p>
+                  </div>
+                </li>
+                <li class="roadmap-feature-item">
+                  <div class="feature-check-icon">✓</div>
+                  <div class="feature-info">
+                    <strong>Virtual Paper Simulator</strong>
+                    <p>₹10,00,000 sandbox trading account with market orders, limit orders, and live portfolio tracking.</p>
+                  </div>
+                </li>
+                <li class="roadmap-feature-item">
+                  <div class="feature-check-icon">✓</div>
+                  <div class="feature-info">
+                    <strong>Market Research Terminal</strong>
+                    <p>Top Indian companies (Reliance, TCS, HDFC, SBI) with TradingView charts and valuation metrics.</p>
+                  </div>
+                </li>
+                <li class="roadmap-feature-item">
+                  <div class="feature-check-icon">✓</div>
+                  <div class="feature-info">
+                    <strong>AI Learning Assistant</strong>
+                    <p>Contextual AI tutor that clarifies stock market questions, financial acronyms, and trading ideas.</p>
+                  </div>
+                </li>
+                <li class="roadmap-feature-item">
+                  <div class="feature-check-icon">✓</div>
+                  <div class="feature-info">
+                    <strong>Interactive Assessments</strong>
+                    <p>Gamified quizzes with instant feedback, XP progression, and conceptual reinforcement.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Roadmap Features Box -->
+            <div class="roadmap-col-box">
+              <div class="roadmap-col-header">
+                <span class="roadmap-col-title">
+                  <span style="color: #F59E0B;">⏳</span> Upcoming Roadmap
+                </span>
+                <span class="status-badge-planned">IN DEVELOPMENT</span>
+              </div>
+              <ul class="roadmap-features-list">
+                <li class="roadmap-feature-item">
+                  <div class="feature-clock-icon">⏳</div>
+                  <div class="feature-info">
+                    <strong>Options Payoff Visualizer</strong>
+                    <p>Interactive profit &amp; loss payoff curves for call and put strategies across NIFTY and BANK NIFTY.</p>
+                  </div>
+                </li>
+                <li class="roadmap-feature-item">
+                  <div class="feature-clock-icon">⏳</div>
+                  <div class="feature-info">
+                    <strong>Peer Trading Rooms</strong>
+                    <p>Private classroom rooms where students can practice trading against friends on a simulated leaderboard.</p>
+                  </div>
+                </li>
+                <li class="roadmap-feature-item">
+                  <div class="feature-clock-icon">⏳</div>
+                  <div class="feature-info">
+                    <strong>Vernacular Hindi Learning</strong>
+                    <p>Hindi and regional language modules to expand financial literacy into tier-2 and tier-3 communities.</p>
+                  </div>
+                </li>
+                <li class="roadmap-feature-item">
+                  <div class="feature-clock-icon">⏳</div>
+                  <div class="feature-info">
+                    <strong>Advanced Behavioral Analytics</strong>
+                    <p>Personalized trading journal detailing win/loss ratio, average risk-to-reward, and emotional discipline metrics.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= STANDARDIZED 4-COLUMN FOOTER ================= -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      
+      <!-- Top 4-Column Grid -->
+      <div class="footer-grid">
+        
+        <!-- Column 1: TradeXP Brand, Description, Made in India, Socials -->
+        <div class="footer-brand">
+          <a href="index.html" class="footer-brand-logo" aria-label="TradeXP Home">
+            <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="38" height="32">
+            <span>Trade<span style="color: #12BFA5;">XP</span></span>
+          </a>
+          <p class="footer-brand-desc">
+            An Indian financial education platform helping beginners learn about markets and practice trading through interactive tools.
+          </p>
+          <div class="footer-made-in-india-pill">
+            <span class="flag-icon" aria-hidden="true">🇮🇳</span>
+            <span>Made in India</span>
+          </div>
+          <div class="footer-social-strip" aria-label="TradeXP Social Communities">
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-youtube" aria-label="YouTube" title="YouTube">
+              <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-linkedin" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+            </a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-github" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-instagram" aria-label="Instagram" title="Instagram">
+              <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Platform & Learning -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            <span>Platform &amp; Learning</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="paper-trading.html">
+                <span>Trading Simulator</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="dashboard.html">
+                <span>Learning Academy</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="ai.html">
+                <span>AI Learning Assistant</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="research.html">
+                <span>Market Research</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="hub.html">
+                <span>Stock Market Basics</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="assessment.html">
+                <span>Quizzes &amp; Assessments</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 3: About TradeXP -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>About TradeXP</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="about.html">
+                <span>About Us</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#mission-vision">
+                <span>Our Mission &amp; Vision</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#team">
+                <span>Meet Our Team</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#mentor">
+                <span>Project Mentor</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#roadmap">
+                <span>Product Roadmap</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Support & Trust -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+            <span>Support &amp; Trust</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="contact.html">
+                <span>Contact Us</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="contact.html?type=feedback">
+                <span>Feedback &amp; Suggestions</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="privacy.html">
+                <span>Privacy Policy</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="terms.html">
+                <span>Terms of Use</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="risk-disclosure.html">
+                <span>Risk Disclosure</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Educational Notice & Risk Disclaimer Card (Task 5 - Exact Reference Format) -->
+      <div class="footer-educational-card">
+        <div class="educational-badge-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+        <div class="educational-card-text">
+          <strong>Educational Platform Only</strong>
+          <span class="educational-divider">|</span>
+          <span>TradeXP is an educational platform, not a SEBI-registered broker or investment adviser. Trading simulations use virtual funds and do not involve real securities transactions. Content is provided for educational purposes and is not personalized investment advice.</span>
+        </div>
+      </div>
+
+      <!-- Bottom Bar (Task 6 - Exact Copyright & Made in India) -->
+      <div class="footer-bottom-flex">
+        <div class="footer-copyright-text">
+          &copy; 2026 TradeXP. All rights reserved.
+        </div>
+        <div class="footer-made-with">
+          Made with <span style="color: #EF4444;" aria-label="love">❤️</span> in India 🇮🇳
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Header Scripts -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. User profile chip dropdown toggle
+      const userChip = document.getElementById('home-user-chip');
+      const userPopover = document.getElementById('home-user-popover');
+      
+      if (userChip && userPopover) {
+        userChip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = userPopover.classList.contains('show');
+          userPopover.classList.toggle('show', !isOpen);
+          userChip.classList.toggle('active', !isOpen);
+          userChip.setAttribute('aria-expanded', !isOpen);
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!userChip.contains(e.target) && !userPopover.contains(e.target)) {
+            userPopover.classList.remove('show');
+            userChip.classList.remove('active');
+            userChip.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // 2. User info auto-sync from TradeXPAuth
+      if (window.TradeXPAuth) {
+        const u = window.TradeXPAuth.getCurrentUser();
+        if (u && u.name) {
+          const userNameEl = document.getElementById('home-user-name');
+          const userAvatarEl = document.getElementById('home-user-avatar');
+          const popoverFullNameEl = document.getElementById('popover-full-name');
+          const firstName = u.name.split(' ')[0] || 'VANSH';
+          const initials = u.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'VP';
+          
+          if (userNameEl) userNameEl.textContent = firstName.toUpperCase();
+          if (userAvatarEl) userAvatarEl.textContent = initials;
+          if (popoverFullNameEl) popoverFullNameEl.textContent = u.name;
+        }
+      }
+
+      // 3. Floating header glass scroll effect
+      const header = document.getElementById('home-header');
+      if (header) {
+        window.addEventListener('scroll', () => {
+          if (window.scrollY > 20) {
+            header.classList.add('is-scrolled');
+          } else {
+            header.classList.remove('is-scrolled');
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
