@@ -467,6 +467,36 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     localStorage.setItem('assessment_history', JSON.stringify(assessmentHistory));
 
+    // Non-blocking sync to Supabase quiz_attempts and learning_progress
+    try {
+      const user = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
+      if (user && !user.isDemo && user.accessToken) {
+        const client = window.TradeXPSupabase ? window.TradeXPSupabase.getClient() : null;
+        if (client) {
+          client.from('quiz_attempts').insert([{
+            user_id: user.id,
+            course_id: currentCourseId || 'stock-market-basics',
+            module_id: moduleId,
+            score: correctCount,
+            total_questions: totalQuestions,
+            passed: passed,
+            missed_topics: missedTopics
+          }]).then(() => {});
+
+          client.from('user_learning_progress').upsert({
+            user_id: user.id,
+            course_id: currentCourseId || 'stock-market-basics',
+            module_id: moduleId,
+            completed: true,
+            quiz_passed: passed,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id,course_id,module_id' }).then(() => {});
+        }
+      }
+    } catch (e) {
+      // Non-blocking
+    }
+
     // 4. Update Topic-wise performance
     let topicPerf = {};
     try {

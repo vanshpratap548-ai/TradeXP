@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Content Management Portal - TradeXP Academy</title>
-  <meta name="description" content="Authorized administrator portal to manage courses, modules, assessment questions, YouTube video resources, and review student analytics.">
+  <title>Owner Administrator Portal - TradeXP</title>
+  <meta name="description" content="Server-authorized administrator control portal to monitor user metrics, live sessions, quiz completion, paper trading execution, and platform health.">
   <script>
     (function() {
       try {
@@ -17,10 +17,10 @@
   <script src="theme.js"></script>
   <link rel="icon" type="image/png" href="favicon.png?v=2">
   <link rel="shortcut icon" href="favicon.ico?v=2">
-  <link rel="stylesheet" href="style.css?v=2.5">
-  <link rel="stylesheet" href="sidebar-nav.css?v=2.5">
-  <link rel="stylesheet" href="auth.css?v=2.5">
-  <link rel="stylesheet" href="admin.css?v=2.5">
+  <link rel="stylesheet" href="style.css?v=2.6">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.6">
+  <link rel="stylesheet" href="auth.css?v=2.6">
+  <link rel="stylesheet" href="admin.css?v=2.6">
 
   <!-- Supabase Dynamic Config & JS Client -->
   <script src="/api/auth-config?format=js"></script>
@@ -40,12 +40,14 @@
         </a>
         <span class="nav-pipe"></span>
         <div class="admin-badge-group">
-          <span class="admin-pill">ADMIN PORTAL</span>
-          <span class="admin-status-indicator">● System Active</span>
+          <span class="admin-pill">OWNER PORTAL</span>
+          <span class="admin-status-indicator" id="admin-connection-indicator">● Connecting to Supabase...</span>
         </div>
       </div>
 
-      <div class="nav-right">
+      <div class="nav-right" style="display: flex; align-items: center; gap: 14px;">
+        <span id="admin-user-display" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); display: none;"></span>
+
         <!-- Theme Toggle -->
         <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
           <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -76,11 +78,11 @@
     <div class="admin-auth-card glass-panel">
       <div class="auth-icon-circle">🔐</div>
       <h2 class="auth-card-title">Administrator Verification</h2>
-      <p class="auth-card-sub" id="admin-auth-desc">Access to the curriculum management console is strictly restricted to verified administrators.</p>
+      <p class="auth-card-sub" id="admin-auth-desc">Access to the TradeXP Owner Control Portal requires server-verified administrator authorization.</p>
 
       <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 20px;">
         <button type="button" class="btn btn-primary" id="btn-admin-google-auth" style="width: 100%; justify-content: center; padding: 14px; border-radius: 12px; font-size: 0.95rem; font-weight: 700;">
-          <span>Sign In as Administrator</span>
+          <span>Sign In with Owner Account</span>
         </button>
 
         <div id="auth-error-msg" class="auth-error-msg" style="display: none; padding: 12px; border-radius: 10px; font-size: 0.88rem; background: rgba(239, 68, 68, 0.15); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.3);">
@@ -100,279 +102,491 @@
     <!-- Admin Header -->
     <header class="admin-page-header">
       <div>
-        <h1 class="admin-main-title">Curriculum &amp; Content Management</h1>
-        <p class="admin-sub-title">Configure courses, modules, assessment question banks, and free Learning Hub video resources.</p>
+        <h1 class="admin-main-title">Owner Administration Console</h1>
+        <p class="admin-sub-title">Monitor registered students, live active sessions, curriculum completion, and server health.</p>
       </div>
 
-      <!-- Quick Metrics Strip -->
-      <div class="admin-quick-stats">
-        <div class="quick-stat-card">
-          <span class="stat-lbl">Active Courses</span>
-          <span class="stat-num" id="admin-stat-courses">6</span>
-        </div>
-        <div class="quick-stat-card">
-          <span class="stat-lbl">Total Modules</span>
-          <span class="stat-num" id="admin-stat-modules">25</span>
-        </div>
-        <div class="quick-stat-card">
-          <span class="stat-lbl">Video Resources</span>
-          <span class="stat-num" id="admin-stat-videos">18</span>
-        </div>
-        <div class="quick-stat-card">
-          <span class="stat-lbl">Assessments Passed</span>
-          <span class="stat-num" id="admin-stat-passed" style="color: var(--primary);">0</span>
-        </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button type="button" class="btn btn-secondary" id="btn-admin-refresh" style="padding: 10px 18px;">
+          🔄 Refresh Metrics
+        </button>
       </div>
     </header>
 
-    <!-- Admin Navigation Tabs -->
+    <!-- Admin Navigation Tabs (8 Core Sections) -->
     <div class="admin-tabs-nav">
-      <button type="button" class="admin-tab-btn active" data-tab="courses-tab">
-        📚 Courses &amp; Modules
+      <button type="button" class="admin-tab-btn active" data-tab="overview-tab">
+        📊 Overview &amp; KPIs
       </button>
-      <button type="button" class="admin-tab-btn" data-tab="videos-tab">
-        🎬 Free Video Hub Manager
+      <button type="button" class="admin-tab-btn" data-tab="users-tab">
+        👥 Registered Users
       </button>
-      <button type="button" class="admin-tab-btn" data-tab="assessments-tab">
-        📝 Question Bank &amp; Grading
+      <button type="button" class="admin-tab-btn" data-tab="live-activity-tab">
+        ⚡ Live Activity
       </button>
-      <button type="button" class="admin-tab-btn" data-tab="ai-generator-tab">
-        🤖 AI Lesson Drafter
+      <button type="button" class="admin-tab-btn" data-tab="learning-tab">
+        🎓 Learning Analytics
       </button>
-      <button type="button" class="admin-tab-btn" data-tab="analytics-tab">
-        📊 Student Analytics Log
+      <button type="button" class="admin-tab-btn" data-tab="paper-trading-tab">
+        📈 Paper Trading
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="feedback-tab">
+        💬 Feedback &amp; Reports
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="curriculum-tab">
+        📚 Curriculum &amp; Content
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="system-health-tab">
+        🛡️ System Health
       </button>
     </div>
 
-    <!-- TAB 1: COURSES & MODULES -->
-    <section class="admin-tab-content active" id="courses-tab">
+    <!-- TAB 1: OVERVIEW & REAL-TIME KPIS -->
+    <section class="admin-tab-content active" id="overview-tab">
+      
+      <!-- KPI Cards Strip -->
+      <div class="admin-kpi-grid">
+        <div class="kpi-card-premium">
+          <div class="kpi-top">
+            <span class="kpi-title">Registered Users</span>
+            <span class="kpi-icon-badge">👥</span>
+          </div>
+          <div class="kpi-value" id="kpi-total-users">--</div>
+          <span class="kpi-subtext">Supabase verified profiles</span>
+        </div>
+
+        <div class="kpi-card-premium">
+          <div class="kpi-top">
+            <span class="kpi-title">Active Today</span>
+            <span class="kpi-icon-badge">📅</span>
+          </div>
+          <div class="kpi-value" id="kpi-active-today" style="color: var(--primary);">--</div>
+          <span class="kpi-subtext">Users logged in last 24h</span>
+        </div>
+
+        <div class="kpi-card-premium">
+          <div class="kpi-top">
+            <span class="kpi-title">Online Right Now</span>
+            <span class="kpi-icon-badge">⚡</span>
+          </div>
+          <div class="kpi-value" id="kpi-online-now" style="color: #10B981;">--</div>
+          <span class="kpi-subtext">Active heartbeats (&lt; 2 min)</span>
+        </div>
+
+        <div class="kpi-card-premium">
+          <div class="kpi-top">
+            <span class="kpi-title">Paper Orders</span>
+            <span class="kpi-icon-badge">📈</span>
+          </div>
+          <div class="kpi-value" id="kpi-total-orders">--</div>
+          <span class="kpi-subtext">Virtual trades executed</span>
+        </div>
+
+        <div class="kpi-card-premium">
+          <div class="kpi-top">
+            <span class="kpi-title">Quiz Attempts</span>
+            <span class="kpi-icon-badge">📝</span>
+          </div>
+          <div class="kpi-value" id="kpi-total-quizzes">--</div>
+          <span class="kpi-subtext">Assessments completed</span>
+        </div>
+
+        <div class="kpi-card-premium">
+          <div class="kpi-top">
+            <span class="kpi-title">Avg Quiz Accuracy</span>
+            <span class="kpi-icon-badge">🎯</span>
+          </div>
+          <div class="kpi-value" id="kpi-avg-accuracy" style="color: var(--secondary);">--%</div>
+          <span class="kpi-subtext">Passing benchmark: &ge; 80%</span>
+        </div>
+      </div>
+
+      <!-- Overview Quick Activity Feed -->
+      <div class="admin-panel glass-panel" style="margin-top: 24px;">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Real-Time Platform Status</h2>
+            <p class="panel-sub">Live health state of Supabase Auth, PostgreSQL tables, and Vercel serverless APIs.</p>
+          </div>
+          <span class="status-pill online" id="overview-db-status">Checking Database...</span>
+        </div>
+
+        <div class="health-status-grid" id="overview-summary-strip">
+          <div class="health-item-card">
+            <div class="health-item-header">
+              <span class="health-name">Google OAuth</span>
+              <span class="status-pill online">Active</span>
+            </div>
+            <p class="health-sub">Redirect callback &amp; session persistence configured via Supabase Auth.</p>
+          </div>
+          <div class="health-item-card">
+            <div class="health-item-header">
+              <span class="health-name">Real-Time Heartbeat</span>
+              <span class="status-pill online">60s Ping</span>
+            </div>
+            <p class="health-sub">Client sessions emit heartbeat telemetry to /api/track/ping.</p>
+          </div>
+          <div class="health-item-card">
+            <div class="health-item-header">
+              <span class="health-name">Paper Trading Feed</span>
+              <span class="status-pill online">15-Min Delayed</span>
+            </div>
+            <p class="health-sub">Relative serverless route /api/chart-data providing clean candlestick feeds.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: REGISTERED USERS -->
+    <section class="admin-tab-content" id="users-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Registered Students &amp; Profiles</h2>
+            <p class="panel-sub">Accounts created via Google OAuth with XP, streak, and activity records.</p>
+          </div>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="admin-toolbar-group">
+            <input type="text" class="admin-search-input" id="users-search-input" placeholder="Search by name or email...">
+            <select id="users-role-filter" class="hub-select">
+              <option value="all">All Roles</option>
+              <option value="admin">Admins Only</option>
+              <option value="user">Students Only</option>
+            </select>
+          </div>
+          <span style="font-size: 0.85rem; color: var(--text-muted);" id="users-count-label">0 users</span>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-data-table" id="admin-users-table">
+            <thead>
+              <tr>
+                <th>User / Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>XP Points</th>
+                <th>Streak</th>
+                <th>Registered</th>
+                <th>Last Active</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">Loading user records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE ACTIVITY -->
+    <section class="admin-tab-content" id="live-activity-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Live Active User Sessions</h2>
+            <p class="panel-sub">Real-time heartbeats recorded by active browser tabs in the last 15 minutes.</p>
+          </div>
+          <span class="status-pill online" id="live-pings-count-badge">0 Live Tabs</span>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-data-table" id="admin-live-table">
+            <thead>
+              <tr>
+                <th>User / Session</th>
+                <th>Current Page</th>
+                <th>Tab State</th>
+                <th>Last Ping</th>
+              </tr>
+            </thead>
+            <tbody id="admin-live-tbody">
+              <tr>
+                <td colspan="4" style="text-align: center; padding: 30px; color: var(--text-muted);">No live sessions detected in the last 15 minutes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LEARNING ANALYTICS -->
+    <section class="admin-tab-content" id="learning-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Curriculum Progress &amp; Assessment Performance</h2>
+            <p class="panel-sub">Aggregate student performance on 7-question smart module assessments.</p>
+          </div>
+        </div>
+
+        <div class="analytics-aggregates-row">
+          <div class="agg-card">
+            <span class="agg-lbl">Total Attempts</span>
+            <span class="agg-val" id="learn-total-attempts">0</span>
+          </div>
+          <div class="agg-card">
+            <span class="agg-lbl">Average Score</span>
+            <span class="agg-val" id="learn-avg-score" style="color: var(--primary);">0%</span>
+          </div>
+          <div class="agg-card">
+            <span class="agg-lbl">Pass Rate (&ge; 80%)</span>
+            <span class="agg-val" id="learn-pass-rate" style="color: #10B981;">0%</span>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin: 24px 0 12px;">Recent Quiz Submissions</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>User ID</th>
+                <th>Course / Module</th>
+                <th>Score</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="admin-quiz-tbody">
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 30px; color: var(--text-muted);">No quiz submissions found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PAPER TRADING ANALYTICS -->
+    <section class="admin-tab-content" id="paper-trading-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Virtual Paper Trading Order Flow</h2>
+            <p class="panel-sub">Simulated orders executed across top Indian listed equities.</p>
+          </div>
+        </div>
+
+        <div class="analytics-aggregates-row">
+          <div class="agg-card">
+            <span class="agg-lbl">Total Orders Executed</span>
+            <span class="agg-val" id="paper-total-orders">0</span>
+          </div>
+          <div class="agg-card">
+            <span class="agg-lbl">Buy Orders</span>
+            <span class="agg-val" id="paper-buy-orders" style="color: #10B981;">0</span>
+          </div>
+          <div class="agg-card">
+            <span class="agg-lbl">Sell Orders</span>
+            <span class="agg-val" id="paper-sell-orders" style="color: #EF4444;">0</span>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin: 24px 0 12px;">Recent Executed Orders</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Symbol</th>
+                <th>Action</th>
+                <th>Type</th>
+                <th>Quantity</th>
+                <th>Price (₹)</th>
+                <th>Total Value (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">No paper orders executed yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: FEEDBACK & BUG REPORTS -->
+    <section class="admin-tab-content" id="feedback-tab">
+      <div class="admin-panel glass-panel">
+        <div class="panel-header-row">
+          <div>
+            <h2 class="panel-title">Student Feedback &amp; Issue Inbox</h2>
+            <p class="panel-sub">Feedback submitted by learners regarding courses, simulation tools, or bug reports.</p>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Submitted</th>
+                <th>Category</th>
+                <th>User / Email</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-feedback-tbody">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">No feedback submissions in inbox.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: CURRICULUM & CONTENT (PRESERVED CONTENT MANAGER) -->
+    <section class="admin-tab-content" id="curriculum-tab">
       <div class="admin-panel glass-panel">
         <div class="panel-header-row">
           <div>
             <h2 class="panel-title">Active Academy Courses (6)</h2>
             <p class="panel-sub">Manage course structures, learning outcomes, and module sequences.</p>
           </div>
-          <button type="button" class="btn btn-primary" id="btn-add-course">
-            + New Course
-          </button>
         </div>
 
         <div class="admin-courses-list" id="admin-courses-list">
           <!-- Dynamically populated from COURSES_DB -->
         </div>
-      </div>
-    </section>
 
-    <!-- TAB 2: VIDEOS HUB MANAGER -->
-    <section class="admin-tab-content" id="videos-tab">
-      <div class="admin-panel glass-panel">
-        <div class="panel-header-row">
-          <div>
-            <h2 class="panel-title">Learning Hub Video Curations</h2>
-            <p class="panel-sub">Add verified YouTube financial education resources with category tags and difficulty levels.</p>
-          </div>
-          <button type="button" class="btn btn-primary" id="btn-toggle-add-video-form">
-            + Add YouTube Resource
-          </button>
-        </div>
-
-        <!-- Add Video Form (Collapsible) -->
-        <form class="add-video-form glass-panel" id="add-video-form" style="display: none; margin-bottom: 24px;">
-          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Add New Educational Video</h3>
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="new-video-url">YouTube URL or Video ID</label>
-              <input type="text" id="new-video-url" placeholder="https://www.youtube.com/watch?v=... or 8kJm6hZfP70" required>
+        <!-- Video Resources Manager -->
+        <div style="margin-top: 40px; border-top: 1px solid var(--border-glass); padding-top: 24px;">
+          <div class="panel-header-row">
+            <div>
+              <h2 class="panel-title">Learning Hub Video Curations</h2>
+              <p class="panel-sub">Verified YouTube financial education resources.</p>
             </div>
-            <div class="form-group">
-              <label for="new-video-title">Video Title</label>
-              <input type="text" id="new-video-title" placeholder="e.g. Candlestick Patterns Masterclass" required>
-            </div>
-            <div class="form-group">
-              <label for="new-video-creator">Creator / Channel Name</label>
-              <input type="text" id="new-video-creator" placeholder="e.g. Zerodha Varsity, SEBI, NISM" required>
-            </div>
-            <div class="form-group">
-              <label for="new-video-category">Topic Category</label>
-              <select id="new-video-category">
-                <option value="Stock Market for Beginners">Stock Market for Beginners</option>
-                <option value="Technical Analysis">Technical Analysis</option>
-                <option value="Fundamental Analysis">Fundamental Analysis</option>
-                <option value="Financial Statements">Financial Statements</option>
-                <option value="Personal Finance">Personal Finance</option>
-                <option value="Investing & Portfolio Management">Investing &amp; Portfolio Management</option>
-                <option value="Trading Psychology">Trading Psychology</option>
-                <option value="Risk Management">Risk Management</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="new-video-level">Difficulty Level</label>
-              <select id="new-video-level">
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="new-video-lang">Language</label>
-              <select id="new-video-lang">
-                <option value="English">English</option>
-                <option value="Hindi">Hindi</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="new-video-duration">Duration (MM:SS)</label>
-              <input type="text" id="new-video-duration" placeholder="e.g. 18:30" required>
-            </div>
-            <div class="form-group" style="grid-column: 1 / -1;">
-              <label for="new-video-desc">Short Learning Description</label>
-              <textarea id="new-video-desc" rows="2" placeholder="Explain the key educational takeaways from this video..."></textarea>
-            </div>
-          </div>
-          <div style="display: flex; gap: 10px; margin-top: 16px;">
-            <button type="submit" class="btn btn-primary">Save to Learning Hub</button>
-            <button type="button" class="btn btn-secondary" id="btn-cancel-add-video">Cancel</button>
-          </div>
-        </form>
-
-        <!-- Video Resource Items Table -->
-        <div class="admin-table-wrap">
-          <table class="admin-data-table" id="admin-videos-table">
-            <thead>
-              <tr>
-                <th>Thumbnail</th>
-                <th>Title</th>
-                <th>Channel</th>
-                <th>Category</th>
-                <th>Level</th>
-                <th>Duration</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="admin-videos-tbody">
-              <!-- Dynamically populated from LEARNING_HUB_DB -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: ASSESSMENTS QUESTION BANK -->
-    <section class="admin-tab-content" id="assessments-tab">
-      <div class="admin-panel glass-panel">
-        <div class="panel-header-row">
-          <div>
-            <h2 class="panel-title">End-of-Module Question Bank</h2>
-            <p class="panel-sub">Inspect the 7-question smart assessments (5 MCQs, 1 Numerical, 1 Visual Chart) for each module.</p>
-          </div>
-          <div class="module-selector-wrap">
-            <label for="admin-select-assessment-module" style="font-size: 0.85rem; font-weight: 700; margin-right: 8px;">Select Module:</label>
-            <select id="admin-select-assessment-module" class="hub-select">
-              <option value="stock_m1">Module 1: Equities &amp; Shares</option>
-              <option value="stock_m2">Module 2: Market Ecosystem &amp; Participants</option>
-              <option value="stock_m3">Module 3: Stock Prices &amp; Candlesticks</option>
-              <option value="stock_m4">Module 4: Corporate Actions &amp; Returns</option>
-              <option value="stock_m5">Module 5: Safe Investing &amp; Compounding</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="assessment-questions-preview-list" id="assessment-questions-preview-list">
-          <!-- Dynamically populated from MODULES_ASSESSMENT_DB -->
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: AI LESSON DRAFTER -->
-    <section class="admin-tab-content" id="ai-generator-tab">
-      <div class="admin-panel glass-panel">
-        <div class="panel-header-row">
-          <div>
-            <h2 class="panel-title">AI Lesson Draft Generator</h2>
-            <p class="panel-sub">Synthesize verified concepts from SEBI, NISM, and Zerodha Varsity into structured, Duolingo-style lesson drafts.</p>
-          </div>
-        </div>
-
-        <div class="ai-drafter-grid">
-          <div class="ai-drafter-form-col">
-            <div class="form-group">
-              <label for="ai-source-topic">Financial Topic / Title</label>
-              <input type="text" id="ai-source-topic" placeholder="e.g. Free Cash Flow vs Net Profit, or Bid-Ask Slippage" value="Free Cash Flow vs Net Profit">
-            </div>
-            <div class="form-group">
-              <label for="ai-target-course">Target Course</label>
-              <select id="ai-target-course">
-                <option value="Financial Statements & Ratio Analysis">Financial Statements & Ratio Analysis</option>
-                <option value="Stock Market Fundamentals">Stock Market Fundamentals</option>
-                <option value="Technical Analysis & Candlestick Patterns">Technical Analysis & Candlestick Patterns</option>
-                <option value="Fundamental Analysis & Company Valuation">Fundamental Analysis & Company Valuation</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="ai-source-link">Reference Source URL / Citation</label>
-              <input type="text" id="ai-source-link" placeholder="https://investor.sebi.gov.in/ or Zerodha Varsity" value="https://zerodha.com/varsity/chapter/cash-flow-statement/">
-            </div>
-            <button type="button" class="btn btn-primary" id="btn-generate-ai-draft" style="width: 100%; margin-top: 10px;">
-              ✨ Generate Structured Lesson Draft
+            <button type="button" class="btn btn-primary" id="btn-toggle-add-video-form">
+              + Add YouTube Resource
             </button>
           </div>
 
-          <div class="ai-drafter-output-col">
-            <div class="output-preview-box" id="ai-draft-output">
-              <div style="text-align: center; color: var(--text-muted); padding: 40px 0;">
-                Click "Generate Structured Lesson Draft" to synthesize an approved lesson template with Learning Objectives, Core Concept, Real-World Indian Example, Interactive Exercise Idea, and Knowledge Check.
+          <!-- Add Video Form -->
+          <form class="add-video-form glass-panel" id="add-video-form" style="display: none; margin-bottom: 24px;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Add New Educational Video</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="new-video-url">YouTube URL or Video ID</label>
+                <input type="text" id="new-video-url" placeholder="https://www.youtube.com/watch?v=... or 8kJm6hZfP70" required>
+              </div>
+              <div class="form-group">
+                <label for="new-video-title">Video Title</label>
+                <input type="text" id="new-video-title" placeholder="e.g. Candlestick Patterns Masterclass" required>
+              </div>
+              <div class="form-group">
+                <label for="new-video-creator">Creator / Channel Name</label>
+                <input type="text" id="new-video-creator" placeholder="e.g. Zerodha Varsity, SEBI" required>
+              </div>
+              <div class="form-group">
+                <label for="new-video-category">Category</label>
+                <select id="new-video-category">
+                  <option value="Stock Market for Beginners">Stock Market for Beginners</option>
+                  <option value="Technical Analysis">Technical Analysis</option>
+                  <option value="Fundamental Analysis">Fundamental Analysis</option>
+                  <option value="Personal Finance">Personal Finance</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="new-video-level">Difficulty Level</label>
+                <select id="new-video-level">
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="new-video-duration">Duration (MM:SS)</label>
+                <input type="text" id="new-video-duration" placeholder="e.g. 18:30" required>
               </div>
             </div>
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+              <button type="submit" class="btn btn-primary">Save Video</button>
+              <button type="button" class="btn btn-secondary" id="btn-cancel-add-video">Cancel</button>
+            </div>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-data-table" id="admin-videos-table">
+              <thead>
+                <tr>
+                  <th>Thumbnail</th>
+                  <th>Title</th>
+                  <th>Channel</th>
+                  <th>Category</th>
+                  <th>Level</th>
+                  <th>Duration</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-videos-tbody"></tbody>
+            </table>
           </div>
         </div>
+
       </div>
     </section>
 
-    <!-- TAB 5: STUDENT ANALYTICS LOG -->
-    <section class="admin-tab-content" id="analytics-tab">
+    <!-- TAB 8: SYSTEM HEALTH & ENVIRONMENT -->
+    <section class="admin-tab-content" id="system-health-tab">
       <div class="admin-panel glass-panel">
         <div class="panel-header-row">
           <div>
-            <h2 class="panel-title">Student Assessment &amp; Learning Progress Log</h2>
-            <p class="panel-sub">Real-time local attempt records, pass rates, and topic weakness aggregations.</p>
-          </div>
-          <button type="button" class="btn btn-secondary" id="btn-clear-analytics-log">
-            Clear Attempt Log
-          </button>
-        </div>
-
-        <div class="analytics-aggregates-row">
-          <div class="agg-card">
-            <span class="agg-lbl">Total Assessment Attempts</span>
-            <span class="agg-val" id="agg-total-attempts">0</span>
-          </div>
-          <div class="agg-card">
-            <span class="agg-lbl">Average Score Accuracy</span>
-            <span class="agg-val" id="agg-avg-accuracy" style="color: var(--primary);">0%</span>
-          </div>
-          <div class="agg-card">
-            <span class="agg-lbl">Pass Rate (>= 80%)</span>
-            <span class="agg-val" id="agg-pass-rate" style="color: var(--secondary);">0%</span>
+            <h2 class="panel-title">System Infrastructure &amp; Security Diagnostics</h2>
+            <p class="panel-sub">Verified environment variables, API endpoints, and schema status.</p>
           </div>
         </div>
 
-        <h3 style="font-size: 1.05rem; font-weight: 700; margin: 24px 0 12px;">Recent Assessment Attempts</h3>
-        <div class="admin-table-wrap">
-          <table class="admin-data-table" id="admin-attempts-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Module Name</th>
-                <th>Score</th>
-                <th>Percentage</th>
-                <th>Status</th>
-                <th>Topics Missed</th>
-              </tr>
-            </thead>
-            <tbody id="admin-attempts-tbody">
-              <!-- Dynamically populated from localStorage assessment_history -->
-            </tbody>
-          </table>
+        <div class="health-status-grid">
+          <div class="health-item-card">
+            <div class="health-item-header">
+              <span class="health-name">SUPABASE_URL</span>
+              <span class="status-pill" id="health-env-url">Checking...</span>
+            </div>
+            <p class="health-sub">Provides database host and Auth service connectivity.</p>
+          </div>
+
+          <div class="health-item-card">
+            <div class="health-item-header">
+              <span class="health-name">SUPABASE_ANON_KEY</span>
+              <span class="status-pill" id="health-env-key">Checking...</span>
+            </div>
+            <p class="health-sub">Public publishable key for client-side OAuth and RLS queries.</p>
+          </div>
+
+          <div class="health-item-card">
+            <div class="health-item-header">
+              <span class="health-name">SUPABASE_SERVICE_ROLE_KEY</span>
+              <span class="status-pill" id="health-env-service">Checking...</span>
+            </div>
+            <p class="health-sub">Optional private backend key for serverless admin aggregations.</p>
+          </div>
+
+          <div class="health-item-card">
+            <div class="health-item-header">
+              <span class="health-name">ADMIN_EMAILS</span>
+              <span class="status-pill" id="health-env-admins">Checking...</span>
+            </div>
+            <p class="health-sub">Verified owner email whitelist configured in Vercel environment.</p>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; padding: 20px; border-radius: 12px; background: rgba(0, 0, 0, 0.15); border: 1px solid var(--border-glass);">
+          <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 8px;">Database Migration Status</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;" id="db-migration-summary">
+            Checking PostgreSQL schema tables (profiles, portfolios, paper_orders, user_activity_pings)...
+          </p>
+          <div style="margin-top: 12px;">
+            <span style="font-size: 0.82rem; font-family: monospace; background: rgba(0,0,0,0.25); padding: 4px 8px; border-radius: 6px;">
+              Schema File: TradeXP/supabase-schema.sql
+            </span>
+          </div>
         </div>
       </div>
     </section>

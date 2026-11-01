@@ -535,6 +535,21 @@
             localStorage.setItem('tradexp_contact_submissions', JSON.stringify(submissions));
           } catch (err) {}
 
+          // Also submit to TradeXP Feedback API for Owner Admin Inbox
+          try {
+            const cat = subjectVal.toLowerCase().includes('bug') ? 'bug' 
+              : (subjectVal.toLowerCase().includes('feedback') ? 'course_feedback' : 'general');
+            fetch('/api/feedback', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                category: cat,
+                message: `[From ${name} - ${subjectVal}] ${message}`,
+                userEmail: email
+              })
+            }).catch(() => {});
+          } catch (e) {}
+
           // Prepare mailto link for direct client transmission
           const mailtoSubject = encodeURIComponent(`[TradeXP ${subjectVal}] Message from ${name}`);
           const mailtoBody = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nInquiry Type: ${subjectVal}\n\nMessage:\n${message}\n\n--\nSent via TradeXP Contact Form`);

@@ -575,6 +575,52 @@
       setInterval(() => {
         this.syncUserAcrossDom();
       }, 1000);
+
+      // Start periodic 60-second real-time activity heartbeat ping
+      this.initHeartbeat();
+    },
+
+    // 14. Real-Time Activity Tracking
+    initHeartbeat: function() {
+      const sendPing = () => {
+        const user = this.getCurrentUser();
+        if (!user || user.isDemo) return;
+        if (document.visibilityState !== 'visible') return;
+
+        let sessId = sessionStorage.getItem('tradexp_session_id');
+        if (!sessId) {
+          sessId = 'sess_' + Math.random().toString(36).slice(2, 10);
+          sessionStorage.setItem('tradexp_session_id', sessId);
+        }
+
+        const payload = {
+          sessionId: sessId,
+          currentPage: window.location.pathname || '/',
+          isActiveTab: document.visibilityState === 'visible'
+        };
+
+        fetch('/api/track/ping', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': user.accessToken ? `Bearer ${user.accessToken}` : ''
+          },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      };
+
+      // Send initial ping after short settle period
+      setTimeout(sendPing, 3000);
+
+      // Repeat every 60 seconds
+      setInterval(sendPing, 60000);
+
+      // Trigger when returning to tab
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          sendPing();
+        }
+      });
     }
   };
 

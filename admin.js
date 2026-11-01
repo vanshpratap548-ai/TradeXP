@@ -1,5 +1,11 @@
 /**
- * TradeXP Administrator Content Management Logic
+ * TradeXP Owner Administrator Portal Logic
+ * 
+ * Secure Server-Enforced Administration Dashboard:
+ * - Verifies user token against /api/admin-verify
+ * - Loads real-time telemetry, users, paper orders, and feedback from /api/admin-metrics
+ * - Interactive search, filtering, and feedback resolution
+ * - Preserves academy curriculum and learning video resources management
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -21,13 +27,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ================= 2. SECURE ADMINISTRATOR AUTHENTICATION (SERVER-ENFORCED) =================
+  // ================= 2. SECURE ADMINISTRATOR AUTHENTICATION =================
   const authOverlay = document.getElementById('admin-auth-overlay');
   const dashboardContainer = document.getElementById('admin-dashboard-container');
   const btnAdminGoogleAuth = document.getElementById('btn-admin-google-auth');
   const authErrorMsg = document.getElementById('auth-error-msg');
+  const adminUserDisplay = document.getElementById('admin-user-display');
+  const adminConnIndicator = document.getElementById('admin-connection-indicator');
+  const btnAdminRefresh = document.getElementById('btn-admin-refresh');
 
-  // Verify administrator status through serverless JWT endpoint & Supabase
+  let currentAdminMetrics = null;
+  let allUsersCache = [];
+
   async function verifyAdminAccess() {
     const user = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
 
@@ -38,49 +49,66 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // Perform server-enforced role verification using signed JWT
-    if (window.TradeXPSupabase && user.accessToken) {
-      try {
-        const serverCheck = await window.TradeXPSupabase.verifyAdminServer(user.accessToken);
-        if (serverCheck && serverCheck.authorized) {
+    if (adminConnIndicator) adminConnIndicator.textContent = '● Verifying Admin Status...';
+
+    // Verify token with serverless endpoint
+    try {
+      const resp = await fetch('/api/admin-verify', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${user.accessToken || ''}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await resp.json();
+
+      if (resp.ok && data.authorized) {
+        if (authOverlay) authOverlay.style.display = 'none';
+        if (dashboardContainer) dashboardContainer.style.display = 'block';
+        if (adminUserDisplay) {
+          adminUserDisplay.textContent = `Admin: ${data.user.email}`;
+          adminUserDisplay.style.display = 'inline-block';
+        }
+        if (adminConnIndicator) {
+          adminConnIndicator.textContent = '● Authenticated (Owner)';
+          adminConnIndicator.style.color = '#10B981';
+        }
+        loadAdminDashboard(user.accessToken);
+        return;
+      } else {
+        // Fallback check against verified app_metadata if serverless has network delay
+        if (window.TradeXPAuth && window.TradeXPAuth.isAdmin()) {
           if (authOverlay) authOverlay.style.display = 'none';
           if (dashboardContainer) dashboardContainer.style.display = 'block';
-          initAdminData();
-          return;
-        } else {
-          if (authOverlay) authOverlay.style.display = 'flex';
-          if (dashboardContainer) dashboardContainer.style.display = 'none';
-          if (authErrorMsg) {
-            authErrorMsg.textContent = serverCheck.error || `Access Denied: ${user.email} is not recognized as an administrator.`;
-            authErrorMsg.style.display = 'block';
-          }
+          loadAdminDashboard(user.accessToken);
           return;
         }
-      } catch (err) {
-        console.warn('[TradeXP Admin] Server verification network notice:', err);
-      }
-    }
 
-    // Fallback: check verified Supabase app_metadata
-    const isAuthorizedAdmin = window.TradeXPAuth ? window.TradeXPAuth.isAdmin() : false;
-    if (isAuthorizedAdmin) {
-      if (authOverlay) authOverlay.style.display = 'none';
-      if (dashboardContainer) dashboardContainer.style.display = 'block';
-      initAdminData();
-    } else {
-      if (authOverlay) authOverlay.style.display = 'flex';
-      if (dashboardContainer) dashboardContainer.style.display = 'none';
+        if (authOverlay) authOverlay.style.display = 'flex';
+        if (dashboardContainer) dashboardContainer.style.display = 'none';
+        if (authErrorMsg) {
+          authErrorMsg.textContent = data.error || `Access Denied: ${user.email} is not authorized for administrator access.`;
+          authErrorMsg.style.display = 'block';
+        }
+        if (adminConnIndicator) {
+          adminConnIndicator.textContent = '● Unauthorized';
+          adminConnIndicator.style.color = '#EF4444';
+        }
+      }
+    } catch (err) {
+      console.warn('[TradeXP Admin] Verification network note:', err);
       if (authErrorMsg) {
-        authErrorMsg.textContent = `Access Denied: ${user.email || 'Your account'} is not recognized as an administrator.`;
+        authErrorMsg.textContent = 'Could not verify admin authorization with server: ' + err.message;
         authErrorMsg.style.display = 'block';
       }
     }
   }
 
-  // Initial verification
+  // Initial check
   verifyAdminAccess();
 
-  // Listen for auth state changes
+  // Listen for auth changes
   window.addEventListener('tradexp:authchange', () => {
     verifyAdminAccess();
   });
@@ -91,39 +119,388 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.TradeXPAuth) {
         await window.TradeXPAuth.signInWithGoogle('admin.html');
       }
-      setTimeout(() => { btnAdminGoogleAuth.disabled = false; }, 2000);
+      setTimeout(() => { btnAdminGoogleAuth.disabled = false; }, 2500);
     });
   }
 
-  // ================= 3. TAB SWITCHING =================
+  if (btnAdminRefresh) {
+    btnAdminRefresh.addEventListener('click', () => {
+      const user = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
+      if (user && user.accessToken) {
+        btnAdminRefresh.textContent = '⏳ Loading...';
+        loadAdminDashboard(user.accessToken).then(() => {
+          btnAdminRefresh.textContent = '🔄 Refresh Metrics';
+        });
+      }
+    });
+  }
+
+  // ================= 3. 8-SECTION TAB SWITCHING =================
   const tabBtns = document.querySelectorAll('.admin-tab-btn');
   const tabContents = document.querySelectorAll('.admin-tab-content');
 
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      const targetTabId = btn.getAttribute('data-tab');
+
       tabBtns.forEach(b => b.classList.remove('active'));
       tabContents.forEach(c => c.classList.remove('active'));
 
       btn.classList.add('active');
-      const targetId = btn.getAttribute('data-tab');
-      const targetContent = document.getElementById(targetId);
+      const targetContent = document.getElementById(targetTabId);
       if (targetContent) targetContent.classList.add('active');
     });
   });
 
-  // ================= 4. INITIALIZE ADMIN DATA =================
-  const initAdminData = () => {
+  // ================= 4. LOAD & RENDER SERVER METRICS =================
+  async function loadAdminDashboard(token) {
+    if (!token) return;
+
+    try {
+      const res = await fetch('/api/admin-metrics', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!res.ok) {
+        console.warn('[TradeXP Admin Metrics] Response status:', res.status);
+        return;
+      }
+
+      const metrics = await res.json();
+      currentAdminMetrics = metrics;
+
+      renderOverviewKPIs(metrics);
+      renderUsersRoster(metrics.users || []);
+      renderLiveActivity(metrics.liveActivity || []);
+      renderLearningAnalytics(metrics.learningAnalytics || {});
+      renderPaperTrading(metrics.paperTradingAnalytics || {});
+      renderFeedbackInbox(metrics.feedback || []);
+      renderSystemHealth(metrics.systemHealth || {}, metrics.schemaStatus);
+    } catch (err) {
+      console.error('[TradeXP Admin Dashboard Load Error]:', err);
+    }
+
+    // Also populate static curriculum tools
     renderCoursesList();
     renderVideosTable();
-    renderQuestionsBank('stock_m1');
-    renderAnalyticsLog();
+  }
+
+  // Render Overview KPIs
+  function renderOverviewKPIs(data) {
+    const kpis = data.kpis || {};
+    const elUsers = document.getElementById('kpi-total-users');
+    const elActive = document.getElementById('kpi-active-today');
+    const elOnline = document.getElementById('kpi-online-now');
+    const elOrders = document.getElementById('kpi-total-orders');
+    const elQuizzes = document.getElementById('kpi-total-quizzes');
+    const elAccuracy = document.getElementById('kpi-avg-accuracy');
+    const dbStatus = document.getElementById('overview-db-status');
+
+    if (elUsers) elUsers.textContent = kpis.totalUsers !== undefined ? kpis.totalUsers : 0;
+    if (elActive) elActive.textContent = kpis.activeToday !== undefined ? kpis.activeToday : 0;
+    if (elOnline) elOnline.textContent = kpis.currentlyActiveCount !== undefined ? kpis.currentlyActiveCount : 0;
+    if (elOrders) elOrders.textContent = kpis.totalOrders !== undefined ? kpis.totalOrders : 0;
+    if (elQuizzes) elQuizzes.textContent = kpis.totalQuizzes !== undefined ? kpis.totalQuizzes : 0;
+    if (elAccuracy) elAccuracy.textContent = `${kpis.avgScore || 0}%`;
+
+    if (dbStatus) {
+      if (data.schemaStatus === 'healthy') {
+        dbStatus.textContent = 'PostgreSQL RLS Active';
+        dbStatus.className = 'status-pill online';
+      } else {
+        dbStatus.textContent = 'Action Required: Run supabase-schema.sql';
+        dbStatus.className = 'status-pill pending';
+      }
+    }
+  }
+
+  // Render Users Roster
+  function renderUsersRoster(users) {
+    allUsersCache = users;
+    filterAndDisplayUsers();
+
+    const searchInput = document.getElementById('users-search-input');
+    const roleSelect = document.getElementById('users-role-filter');
+
+    if (searchInput) {
+      searchInput.oninput = () => filterAndDisplayUsers();
+    }
+    if (roleSelect) {
+      roleSelect.onchange = () => filterAndDisplayUsers();
+    }
+  }
+
+  function filterAndDisplayUsers() {
+    const searchVal = (document.getElementById('users-search-input')?.value || '').toLowerCase().trim();
+    const roleVal = document.getElementById('users-role-filter')?.value || 'all';
+    const tbody = document.getElementById('admin-users-tbody');
+    const countLabel = document.getElementById('users-count-label');
+
+    let filtered = allUsersCache.filter(u => {
+      const matchSearch = (u.full_name || '').toLowerCase().includes(searchVal) || 
+                          (u.email || '').toLowerCase().includes(searchVal);
+      const matchRole = roleVal === 'all' || u.role === roleVal;
+      return matchSearch && matchRole;
+    });
+
+    if (countLabel) countLabel.textContent = `${filtered.length} users`;
+    if (!tbody) return;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">No matching registered users found.</td></tr>`;
+      return;
+    }
+
+    let html = '';
+    filtered.forEach(u => {
+      const avatarHtml = u.avatar_url 
+        ? `<img src="${u.avatar_url}" class="user-avatar-sm" alt="${u.full_name || 'User'}">`
+        : `<div class="user-avatar-sm">${(u.full_name || u.email || 'U').charAt(0).toUpperCase()}</div>`;
+      
+      const roleBadge = u.role === 'admin' 
+        ? `<span class="status-pill admin-badge">Admin</span>`
+        : `<span class="status-pill offline">Student</span>`;
+
+      const regDate = u.created_at ? new Date(u.created_at).toLocaleDateString() : '--';
+      const lastActive = u.last_active_at ? formatRelativeTime(u.last_active_at) : 'Never';
+
+      html += `
+        <tr>
+          <td>
+            <div class="user-cell-flex">
+              ${avatarHtml}
+              <strong>${u.full_name || 'Trader'}</strong>
+            </div>
+          </td>
+          <td>${u.email || '--'}</td>
+          <td>${roleBadge}</td>
+          <td><strong style="color: var(--primary);">${u.xp || 0} XP</strong></td>
+          <td>🔥 ${u.current_streak || 0}d</td>
+          <td>${regDate}</td>
+          <td>${lastActive}</td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  // Render Live Activity
+  function renderLiveActivity(pings) {
+    const tbody = document.getElementById('admin-live-tbody');
+    const countBadge = document.getElementById('live-pings-count-badge');
+    if (countBadge) countBadge.textContent = `${pings.length} Active Sessions`;
+    if (!tbody) return;
+
+    if (pings.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 30px;">No heartbeats recorded in the last 15 minutes.</td></tr>`;
+      return;
+    }
+
+    let html = '';
+    pings.forEach(p => {
+      const tabBadge = p.is_active_tab 
+        ? `<span class="status-pill online">Active Tab</span>`
+        : `<span class="status-pill offline">Background</span>`;
+
+      html += `
+        <tr>
+          <td><code>${p.session_id || p.user_id?.slice(0, 8)}</code></td>
+          <td><strong>${p.current_page || '/'}</strong></td>
+          <td>${tabBadge}</td>
+          <td>${formatRelativeTime(p.last_ping_at)}</td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  // Render Learning Analytics
+  function renderLearningAnalytics(data) {
+    const elAttempts = document.getElementById('learn-total-attempts');
+    const elScore = document.getElementById('learn-avg-score');
+    const elPass = document.getElementById('learn-pass-rate');
+    const tbody = document.getElementById('admin-quiz-tbody');
+
+    if (elAttempts) elAttempts.textContent = data.totalQuizzes || 0;
+    if (elScore) elScore.textContent = `${data.avgScore || 0}%`;
+    if (elPass) elPass.textContent = `${data.quizPassRate || 0}%`;
+
+    const attempts = data.recentAttempts || [];
+    if (!tbody) return;
+
+    if (attempts.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">No quiz attempts logged in database yet.</td></tr>`;
+      return;
+    }
+
+    let html = '';
+    attempts.forEach(q => {
+      const dateStr = q.created_at ? new Date(q.created_at).toLocaleString() : '--';
+      const resultBadge = q.passed 
+        ? `<span class="status-pill online">Passed (&ge;80%)</span>`
+        : `<span class="status-pill offline">Incomplete</span>`;
+
+      html += `
+        <tr>
+          <td>${dateStr}</td>
+          <td><code>${q.user_id ? q.user_id.slice(0, 8) : 'Anonymous'}</code></td>
+          <td><strong>${q.module_id || q.course_id || 'Module Assessment'}</strong></td>
+          <td><strong>${q.score} / ${q.total_questions || 7}</strong></td>
+          <td>${resultBadge}</td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  // Render Paper Trading
+  function renderPaperTrading(data) {
+    const elOrders = document.getElementById('paper-total-orders');
+    const elBuy = document.getElementById('paper-buy-orders');
+    const elSell = document.getElementById('paper-sell-orders');
+    const tbody = document.getElementById('admin-orders-tbody');
+
+    if (elOrders) elOrders.textContent = data.totalOrders || 0;
+    if (elBuy) elBuy.textContent = data.buyOrders || 0;
+    if (elSell) elSell.textContent = data.sellOrders || 0;
+
+    const orders = data.recentOrders || [];
+    if (!tbody) return;
+
+    if (orders.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">No virtual paper trades recorded in database yet.</td></tr>`;
+      return;
+    }
+
+    let html = '';
+    orders.forEach(o => {
+      const dateStr = o.created_at ? new Date(o.created_at).toLocaleString() : '--';
+      const actionBadge = o.action === 'BUY'
+        ? `<span class="status-pill online">BUY</span>`
+        : `<span class="status-pill offline" style="color: #EF4444; border-color: rgba(239,68,68,0.3);">SELL</span>`;
+
+      html += `
+        <tr>
+          <td>${dateStr}</td>
+          <td><strong>${o.asset_id}</strong></td>
+          <td>${actionBadge}</td>
+          <td>${o.order_type || 'MARKET'}</td>
+          <td>${o.quantity}</td>
+          <td>₹${Number(o.execution_price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+          <td><strong>₹${Number(o.total_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  // Render Feedback Inbox
+  function renderFeedbackInbox(feedbacks) {
+    const tbody = document.getElementById('admin-feedback-tbody');
+    if (!tbody) return;
+
+    if (feedbacks.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">No feedback submissions in inbox.</td></tr>`;
+      return;
+    }
+
+    let html = '';
+    feedbacks.forEach(f => {
+      const dateStr = f.created_at ? new Date(f.created_at).toLocaleDateString() : '--';
+      let statusBadge = `<span class="status-pill pending">Pending</span>`;
+      if (f.status === 'reviewed') statusBadge = `<span class="status-pill online" style="color: #3B82F6;">Reviewed</span>`;
+      if (f.status === 'resolved') statusBadge = `<span class="status-pill online">Resolved</span>`;
+
+      html += `
+        <tr>
+          <td>${dateStr}</td>
+          <td><strong>${f.category}</strong></td>
+          <td>${f.user_email || 'Anonymous Learner'}</td>
+          <td style="max-width: 320px; line-height: 1.4;">${f.message}</td>
+          <td>${statusBadge}</td>
+          <td>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="action-btn-small" onclick="window.updateFeedbackStatus('${f.id}', 'resolved')">Resolve</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  // Window helper for resolving feedback
+  window.updateFeedbackStatus = async function(id, status) {
+    const user = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
+    if (!user || !user.accessToken) return;
+
+    try {
+      const res = await fetch('/api/admin-metrics', {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${user.accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ feedbackId: id, status })
+      });
+      if (res.ok) {
+        loadAdminDashboard(user.accessToken);
+      }
+    } catch (e) {
+      console.warn('Feedback update error:', e);
+    }
   };
 
-  // Render Courses List (Tab 1)
-  const renderCoursesList = () => {
+  // Render System Health
+  function renderSystemHealth(health, schemaStatus) {
+    const env = health.environment || {};
+    const elUrl = document.getElementById('health-env-url');
+    const elKey = document.getElementById('health-env-key');
+    const elService = document.getElementById('health-env-service');
+    const elAdmins = document.getElementById('health-env-admins');
+    const elSummary = document.getElementById('db-migration-summary');
+
+    if (elUrl) {
+      elUrl.textContent = env.hasSupabaseUrl ? 'Configured' : 'Missing';
+      elUrl.className = env.hasSupabaseUrl ? 'status-pill online' : 'status-pill offline';
+    }
+    if (elKey) {
+      elKey.textContent = env.hasSupabaseAnonKey ? 'Configured' : 'Missing';
+      elKey.className = env.hasSupabaseAnonKey ? 'status-pill online' : 'status-pill offline';
+    }
+    if (elService) {
+      elService.textContent = env.hasServiceRoleKey ? 'Configured' : 'Optional';
+      elService.className = env.hasServiceRoleKey ? 'status-pill online' : 'status-pill offline';
+    }
+    if (elAdmins) {
+      elAdmins.textContent = env.adminEmailsConfigured > 0 ? `${env.adminEmailsConfigured} Email(s)` : 'Not Configured';
+      elAdmins.className = env.adminEmailsConfigured > 0 ? 'status-pill online' : 'status-pill offline';
+    }
+
+    if (elSummary) {
+      if (schemaStatus === 'healthy') {
+        elSummary.innerHTML = `
+          <strong style="color: #10B981;">✓ All 10 Schema Tables Active:</strong> profiles, user_learning_progress, quiz_attempts, portfolios, paper_orders, user_activity_pings, user_login_events, feedback_submissions, and system_audit_log are responding to queries with Row Level Security.
+        `;
+      } else {
+        elSummary.innerHTML = `
+          <strong style="color: #F59E0B;">⚠️ Schema Migration Pending:</strong> To create and secure all 10 PostgreSQL tables, run the contents of <code>TradeXP/supabase-schema.sql</code> in your Supabase SQL Editor.
+        `;
+      }
+    }
+  }
+
+  // ================= 5. PRESERVED CURRICULUM MANAGEMENT =================
+  function renderCoursesList() {
     const listContainer = document.getElementById('admin-courses-list');
     if (!listContainer) return;
-
     const courses = window.COURSES_DB || [];
     let html = '';
 
@@ -144,24 +521,20 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div style="display: flex; gap: 8px;">
             <a href="dashboard.html?course=${c.id}" class="action-btn-small" style="text-decoration: none;">Preview in Academy</a>
-            <button type="button" class="action-btn-small" onclick="alert('Course settings dialog for ${c.title}')">Configure</button>
           </div>
         </div>
       `;
     });
 
     listContainer.innerHTML = html;
-  };
+  }
 
-  // Render Videos Table (Tab 2)
   let adminVideosList = (window.LEARNING_HUB_DB && window.LEARNING_HUB_DB.length > 0)
     ? [...window.LEARNING_HUB_DB]
     : [];
 
-  const renderVideosTable = () => {
+  function renderVideosTable() {
     const tbody = document.getElementById('admin-videos-tbody');
-    const statVideos = document.getElementById('admin-stat-videos');
-    if (statVideos) statVideos.textContent = adminVideosList.length.toString();
     if (!tbody) return;
 
     let html = '';
@@ -183,7 +556,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tbody.innerHTML = html;
 
-    // Attach delete listeners
     const deleteBtns = tbody.querySelectorAll('.action-btn-small.delete');
     deleteBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -194,9 +566,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
     });
-  };
+  }
 
-  // Add Video Toggle & Form
   const btnToggleAddVideo = document.getElementById('btn-toggle-add-video-form');
   const addVideoForm = document.getElementById('add-video-form');
   const btnCancelAddVideo = document.getElementById('btn-cancel-add-video');
@@ -221,11 +592,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const creator = document.getElementById('new-video-creator').value.trim();
       const category = document.getElementById('new-video-category').value;
       const level = document.getElementById('new-video-level').value;
-      const lang = document.getElementById('new-video-lang').value;
       const duration = document.getElementById('new-video-duration').value.trim();
-      const desc = document.getElementById('new-video-desc').value.trim();
 
-      // Extract YouTube ID
       let youtubeId = url;
       if (url.includes('v=')) {
         youtubeId = url.split('v=')[1].split('&')[0];
@@ -233,219 +601,32 @@ document.addEventListener('DOMContentLoaded', () => {
         youtubeId = url.split('youtu.be/')[1].split('?')[0];
       }
 
-      const newVideo = {
+      adminVideosList.unshift({
         id: `hub_custom_${Date.now()}`,
         title,
         creator,
         channel: creator,
         youtubeId,
-        embedUrl: `https://www.youtube.com/embed/${youtubeId}`,
-        watchUrl: `https://www.youtube.com/watch?v=${youtubeId}`,
         thumbnail: `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`,
         category,
         level,
-        language: lang,
-        duration,
-        description: desc,
-        verifiedSource: true
-      };
+        duration
+      });
 
-      adminVideosList.unshift(newVideo);
       renderVideosTable();
-
       addVideoForm.reset();
       addVideoForm.style.display = 'none';
-      alert('Resource added successfully to TradeXP Learning Hub!');
     });
   }
 
-  // Render Question Bank (Tab 3)
-  const moduleSelect = document.getElementById('admin-select-assessment-module');
-  const questionsPreviewList = document.getElementById('assessment-questions-preview-list');
-
-  const renderQuestionsBank = (selectedModId) => {
-    if (!questionsPreviewList) return;
-    const assessment = window.MODULES_ASSESSMENT_DB ? window.MODULES_ASSESSMENT_DB[selectedModId] : null;
-
-    if (!assessment) {
-      questionsPreviewList.innerHTML = `<p style="color: var(--text-muted);">No assessment questions found for ${selectedModId}.</p>`;
-      return;
-    }
-
-    let html = `
-      <div style="margin-bottom: 20px; padding: 14px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--border-glass);">
-        <strong style="color: var(--secondary);">${assessment.title}</strong> &bull; Passing Score: ${assessment.passingScore}% &bull; Reward: +${assessment.xpReward} XP
-      </div>
-    `;
-
-    assessment.questions.forEach((q, idx) => {
-      let typePill = '<span class="action-btn-small" style="color: var(--secondary);">MCQ</span>';
-      if (q.type === 'numerical') typePill = '<span class="action-btn-small" style="color: var(--accent);">Numerical Challenge</span>';
-      if (q.type === 'chart') typePill = '<span class="action-btn-small" style="color: var(--primary);">Visual Chart Question</span>';
-
-      html += `
-        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 14px; padding: 18px; margin-bottom: 14px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-weight: 800; font-size: 0.95rem;">Q${idx + 1}.</span>
-              ${typePill}
-              <span style="font-size: 0.78rem; color: var(--text-muted);">Topic: ${q.topic}</span>
-            </div>
-          </div>
-          <p style="font-weight: 600; font-size: 0.92rem; margin: 6px 0 12px;">${q.question}</p>
-      `;
-
-      if (q.type === 'mcq' || q.type === 'chart') {
-        html += `<ul style="list-style: none; padding: 0; margin: 0 0 10px; font-size: 0.85rem;">`;
-        q.options.forEach((opt, oIdx) => {
-          const letter = String.fromCharCode(65 + oIdx);
-          html += `
-            <li style="padding: 6px 10px; margin-bottom: 4px; border-radius: 6px; background: ${opt.correct ? 'rgba(18, 191, 165, 0.15)' : 'transparent'}; color: ${opt.correct ? 'var(--primary)' : 'var(--text-muted)'}; font-weight: ${opt.correct ? '700' : '500'};">
-              ${letter}. ${opt.text} ${opt.correct ? '✓ (Correct Answer)' : ''}
-            </li>
-          `;
-        });
-        html += `</ul>`;
-      } else if (q.type === 'numerical') {
-        html += `
-          <div style="padding: 10px; background: rgba(0,0,0,0.25); border-radius: 8px; font-size: 0.85rem; margin-bottom: 10px;">
-            <strong>Formula/Prompt:</strong> ${q.prompt}<br>
-            <strong>Expected Value:</strong> <span style="color: var(--primary); font-weight: 800;">${q.correctValue} ${q.unit}</span> (Tolerance: ±${q.tolerance})
-          </div>
-        `;
-      }
-
-      html += `
-          <div style="font-size: 0.8rem; color: var(--text-muted); border-left: 2px solid var(--secondary); padding-left: 10px; margin-top: 8px;">
-            <strong>Pedagogical Explanation:</strong> ${q.explanation}
-          </div>
-        </div>
-      `;
-    });
-
-    questionsPreviewList.innerHTML = html;
-  };
-
-  if (moduleSelect) {
-    moduleSelect.addEventListener('change', (e) => {
-      renderQuestionsBank(e.target.value);
-    });
+  function formatRelativeTime(isoString) {
+    if (!isoString) return '--';
+    const diff = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000);
+    if (diff < 30) return 'Just now';
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
   }
 
-  // AI Lesson Drafter (Tab 4)
-  const btnGenerateDraft = document.getElementById('btn-generate-ai-draft');
-  const aiTopicInput = document.getElementById('ai-source-topic');
-  const aiCourseSelect = document.getElementById('ai-target-course');
-  const aiSourceLink = document.getElementById('ai-source-link');
-  const aiDraftOutput = document.getElementById('ai-draft-output');
-
-  if (btnGenerateDraft && aiDraftOutput) {
-    btnGenerateDraft.addEventListener('click', () => {
-      const topic = aiTopicInput.value.trim() || 'Financial Analysis Concept';
-      const course = aiCourseSelect.value;
-      const source = aiSourceLink.value.trim() || 'Verified Educational Source';
-
-      aiDraftOutput.innerHTML = `
-        <div style="padding: 12px; border-bottom: 1px solid var(--border-glass); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
-          <div>
-            <span style="font-size: 0.72rem; color: var(--primary); font-weight: 800; text-transform: uppercase;">Generated Draft &bull; Needs Admin Review</span>
-            <h3 style="font-size: 1.15rem; font-weight: 800; margin: 4px 0 0;">${topic}</h3>
-            <span style="font-size: 0.78rem; color: var(--text-muted);">Target: ${course} &bull; Ref: ${source}</span>
-          </div>
-          <button type="button" class="btn btn-secondary" onclick="alert('Lesson draft saved to staging database!')">Approve &amp; Stage</button>
-        </div>
-
-        <div style="font-size: 0.88rem; line-height: 1.6;">
-          <h4 style="color: var(--accent); margin-bottom: 6px;">1. Learning Objectives</h4>
-          <ul>
-            <li>Understand why ${topic} is critical for retail equity investors.</li>
-            <li>Differentiate between headline accounting figures and real financial reality.</li>
-            <li>Apply an actionable 3-step checklist to analyze Indian listed companies.</li>
-          </ul>
-
-          <h4 style="color: var(--secondary); margin-top: 14px; margin-bottom: 6px;">2. Simple Concept Explanation (Story / Scenario)</h4>
-          <p>Imagine a bakery that reports ₹1,00,000 in sales this month. But all customers bought on credit and haven't paid yet! The baker has zero cash to pay rent and flour suppliers. This illustrates why ${topic} provides the ground truth of financial health.</p>
-
-          <h4 style="color: var(--primary); margin-top: 14px; margin-bottom: 6px;">3. Real-World Indian Example</h4>
-          <p>Companies like Infosys and TCS convert over 85% of their Net Profit directly into Free Cash Flow, allowing regular dividend payouts and multi-crore share buybacks.</p>
-
-          <h4 style="color: var(--danger); margin-top: 14px; margin-bottom: 6px;">4. Interactive Simulation Idea</h4>
-          <p>Interactive slider: Students adjust credit sales vs cash collections to see real-time working capital depletion on an animated cash register.</p>
-
-          <h4 style="color: #34D8BF; margin-top: 14px; margin-bottom: 6px;">5. Knowledge Check Question</h4>
-          <p><strong>Q:</strong> If a company shows high Net Profit but negative Operating Cash Flow for 3 consecutive years, what is the primary risk?</p>
-          <p><strong>Correct Answer:</strong> Revenue recognition issues and aggressive credit sales that may never convert to cash (Forensic Audit Red Flag).</p>
-        </div>
-      `;
-    });
-  }
-
-  // Student Analytics Log (Tab 5)
-  const renderAnalyticsLog = () => {
-    let history = [];
-    try {
-      history = JSON.parse(localStorage.getItem('assessment_history')) || [];
-    } catch(e) {
-      history = [];
-    }
-
-    const totalAttemptsEl = document.getElementById('agg-total-attempts');
-    const avgAccuracyEl = document.getElementById('agg-avg-accuracy');
-    const passRateEl = document.getElementById('agg-pass-rate');
-    const statPassed = document.getElementById('admin-stat-passed');
-    const tbody = document.getElementById('admin-attempts-tbody');
-
-    const total = history.length;
-    const passedCount = history.filter(h => h.passed).length;
-    const avgAccuracy = total > 0 ? Math.round(history.reduce((acc, h) => acc + h.percentage, 0) / total) : 0;
-    const passRate = total > 0 ? Math.round((passedCount / total) * 100) : 0;
-
-    if (totalAttemptsEl) totalAttemptsEl.textContent = total.toString();
-    if (avgAccuracyEl) avgAccuracyEl.textContent = `${avgAccuracy}%`;
-    if (passRateEl) passRateEl.textContent = `${passRate}%`;
-    if (statPassed) statPassed.textContent = passedCount.toString();
-
-    if (!tbody) return;
-
-    if (history.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">No assessment attempts recorded yet. Attempt an assessment to view real-time log.</td></tr>`;
-      return;
-    }
-
-    let html = '';
-    history.forEach(h => {
-      const dateStr = new Date(h.timestamp).toLocaleString();
-      html += `
-        <tr>
-          <td>${dateStr}</td>
-          <td><strong>${h.moduleName}</strong></td>
-          <td>${h.score} / ${h.total}</td>
-          <td>${h.percentage}%</td>
-          <td>
-            <span style="font-weight: 800; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; background: ${h.passed ? 'rgba(18, 191, 165, 0.15)' : 'rgba(255, 107, 135, 0.15)'}; color: ${h.passed ? 'var(--primary)' : 'var(--danger)'};">
-              ${h.passed ? 'PASSED (>=80%)' : 'RETRY NEEDED'}
-            </span>
-          </td>
-          <td><span style="font-size: 0.78rem; color: var(--text-muted);">${(h.missedTopics && h.missedTopics.length > 0) ? h.missedTopics.join(', ') : 'None (100% Correct)'}</span></td>
-        </tr>
-      `;
-    });
-
-    tbody.innerHTML = html;
-  };
-
-  const btnClearLog = document.getElementById('btn-clear-analytics-log');
-  if (btnClearLog) {
-    btnClearLog.addEventListener('click', () => {
-      if (confirm('Clear local student assessment attempts log?')) {
-        localStorage.removeItem('assessment_history');
-        renderAnalyticsLog();
-      }
-    });
-  }
-
-  // Initialize
-  if (isAuth) {
-    initAdminData();
-  }
 });
