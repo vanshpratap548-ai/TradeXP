@@ -94,11 +94,11 @@
       <!-- Center: Navigation Links -->
       <nav class="home-nav-center" aria-label="Main Navigation">
         <a href="index.html" class="home-nav-item active">Home</a>
-        <a href="dashboard.html" class="home-nav-item">Learn</a>
-        <a href="research.html" class="home-nav-item">Markets</a>
-        <a href="paper-trading.html" class="home-nav-item">Practice</a>
-        <a href="hub.html" class="home-nav-item">Tools</a>
-        <a href="#explore-tradexp" class="home-nav-item">Community</a>
+        <a href="dashboard.html" class="home-nav-item nav-learn">Learn</a>
+        <a href="research.html" class="home-nav-item nav-markets">Markets</a>
+        <a href="paper-trading.html" class="home-nav-item nav-practice">Practice</a>
+        <a href="hub.html" class="home-nav-item nav-tools">Tools</a>
+        <a href="#explore-tradexp" class="home-nav-item nav-community">Community</a>
       </nav>
 
       <!-- Right: Header Actions -->
@@ -156,7 +156,7 @@
         </div>
 
         <!-- Mobile Hamburger Button -->
-        <button type="button" class="home-hamburger-btn" id="home-hamburger-btn" aria-label="Toggle mobile menu">
+        <button type="button" class="home-hamburger-btn tradexp-hamburger-btn" id="home-hamburger-btn" aria-label="Toggle mobile menu" data-tradexp-drawer-trigger>
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -680,6 +680,7 @@
   <!-- Scripts -->
   <script src="auth.js?v=2.3"></script>
   <script src="app.js?v=2.3"></script>
+  <script src="sidebar-nav.js?v=2.3"></script>
   
   <script>
     document.addEventListener('DOMContentLoaded', () => {
