@@ -383,32 +383,40 @@ document.addEventListener('DOMContentLoaded', () => {
     updateTicker();
     updateChartPositionOverlay();
 
-    // 2. Only attempt local FastAPI server if user is on localhost
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (!isLocal) return;
-
+    // 2. Fetch exchange-delayed or historical candle data from Vercel Serverless API
     try {
-      const ticker = stock.tickerYf || `${stockId}.NS`;
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 600);
-      const res = await fetch(`http://localhost:8000/api/chart-data/${ticker}`, { signal: controller.signal });
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const res = await fetch(`/api/chart-data?symbol=${encodeURIComponent(stockId)}&range=1D`, { signal: controller.signal });
       clearTimeout(timeoutId);
       if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          currentCandles = data;
-          latestCandle = { ...data[data.length - 1] };
+        const payload = await res.json();
+        const candles = payload.candles || (Array.isArray(payload) ? payload : null);
+        if (Array.isArray(candles) && candles.length > 0) {
+          currentCandles = candles;
+          latestCandle = { ...candles[candles.length - 1] };
           stock.currentPrice = latestCandle.close;
           if (paperCandleSeries) {
             paperCandleSeries.setData(currentCandles);
             if (paperTvChart) paperTvChart.timeScale().fitContent();
+          }
+          // Update data feed indicator if available
+          const feedLabel = document.getElementById('market-feed-status-label');
+          if (feedLabel) {
+            feedLabel.textContent = payload.dataStatusLabel || '15-Min Delayed NSE Feed';
+            feedLabel.className = 'feed-status-badge live-feed';
           }
           updateTicker();
           updateChartPositionOverlay();
         }
       }
     } catch (e) {
-      // Local server offline; instant simulation candles are already active
+      // Serverless API offline or rate-limited; instant educational simulation candles remain active
+      const feedLabel = document.getElementById('market-feed-status-label');
+      if (feedLabel) {
+        feedLabel.textContent = 'Simulated Sandbox Feed';
+        feedLabel.className = 'feed-status-badge demo-feed';
+      }
     }
   };
 
@@ -826,8 +834,44 @@ document.addEventListener('DOMContentLoaded', () => {
     updatePortfolioSummary();
     renderLogs();
     
+    // Non-blocking sync to Supabase paper_orders if authenticated
+    syncPaperOrderToSupabase(newLog);
+
     // Add XP reward for executing orders to incentivize learning
     awardTradeXp(10);
+  };
+
+  const syncPaperOrderToSupabase = async (log) => {
+    try {
+      const user = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
+      if (!user || user.isDemo || !user.accessToken) return;
+      const client = window.TradeXPSupabase ? window.TradeXPSupabase.getClient() : null;
+      if (client) {
+        await client.from('paper_orders').insert([{
+          user_id: user.id,
+          asset_id: log.assetId,
+          action: log.action,
+          order_type: (log.style || 'MARKET').toUpperCase(),
+          quantity: log.quantity,
+          execution_price: log.price,
+          total_amount: Number((log.quantity * log.price).toFixed(2)),
+          status: 'EXECUTED'
+        }]);
+
+        // Also update portfolio snapshot
+        await client.from('portfolios').upsert({
+          user_id: user.id,
+          cash_balance: Number(cashBalance.toFixed(2)),
+          positions: positions,
+          trade_history: tradeLogs.slice(0, 30),
+          is_sandbox: true,
+          currency: 'INR_VIRTUAL',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+      }
+    } catch (e) {
+      // Non-blocking fallback
+    }
   };
 
   const addPendingOrder = (action, assetId, quantity, price, style) => {

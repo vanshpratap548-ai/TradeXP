@@ -27,7 +27,7 @@
 
     // Current page path detection
     const currentPath = window.location.pathname.toLowerCase();
-    const isHome = currentPath.endsWith('home.html') || currentPath.endsWith('/home');
+    const isHome = currentPath.endsWith('index.html') || currentPath === '/' || currentPath === '' || currentPath.endsWith('home.html');
     const isLearn = currentPath.endsWith('dashboard.html') || currentPath.endsWith('/dashboard') || currentPath.includes('lesson.html') || currentPath.includes('assessment.html');
     const isHub = currentPath.endsWith('hub.html') || currentPath.endsWith('/hub');
     const isMarkets = currentPath.endsWith('research.html') || currentPath.endsWith('/research');
@@ -56,7 +56,7 @@
 
       drawer.innerHTML = `
         <div class="tradexp-drawer-header">
-          <a href="home.html" class="tradexp-drawer-logo">
+          <a href="index.html" class="tradexp-drawer-logo">
             <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-drawer-brand-img" width="36" height="30">
             <span>Trade<span style="color: #12BFA5;">XP</span></span>
           </a>
@@ -77,7 +77,7 @@
             <div class="tradexp-menu-heading">Main Navigation</div>
             <ul class="tradexp-drawer-menu">
               <li>
-                <a href="home.html" class="tradexp-menu-link ${isHome ? 'active' : ''}">
+                <a href="index.html" class="tradexp-menu-link ${isHome ? 'active' : ''}">
                   <span class="tradexp-menu-icon">🏠</span>
                   <span>Home</span>
                 </a>

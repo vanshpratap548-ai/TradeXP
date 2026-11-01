@@ -339,21 +339,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tvChart) tvChart.timeScale().fitContent();
     }
 
-    // 2. Only check local FastAPI server if user is actually running on localhost / 127.0.0.1
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (!isLocal) return;
-
+    // 2. Fetch exchange-delayed candle data from Vercel Serverless API
     try {
+      const cleanSymbol = ticker.replace('.NS', '').replace('^', '');
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 600);
-      const response = await fetch(`http://localhost:8000/api/chart-data/${ticker}`, {
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const response = await fetch(`/api/chart-data?symbol=${encodeURIComponent(cleanSymbol)}&range=1D`, {
         headers: { 'Accept': 'application/json' },
         signal: controller.signal
       });
       clearTimeout(timeoutId);
 
       if (response.ok) {
-        const data = await response.json();
+        const payload = await response.json();
+        const data = payload.candles || (Array.isArray(payload) ? payload : null);
         if (Array.isArray(data) && data.length > 0 && candlestickSeries) {
           candlestickSeries.setData(data);
           latestCandle = { ...data[data.length - 1] };
@@ -364,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     } catch (err) {
-      // Local FastAPI server offline; offline simulated stream is already active and running
+      // Serverless API offline or rate-limited; fallback educational simulation stream remains active
     }
   };
 
