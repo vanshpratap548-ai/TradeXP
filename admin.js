@@ -21,35 +21,47 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ================= 2. AUTHENTICATION LOCK =================
+  // ================= 2. SECURE ADMINISTRATOR AUTHENTICATION (PHASE 9) =================
   const authOverlay = document.getElementById('admin-auth-overlay');
   const dashboardContainer = document.getElementById('admin-dashboard-container');
-  const loginForm = document.getElementById('admin-login-form');
-  const passcodeInput = document.getElementById('admin-passcode-input');
+  const btnAdminGoogleAuth = document.getElementById('btn-admin-google-auth');
   const authErrorMsg = document.getElementById('auth-error-msg');
 
-  // Check if session is already authenticated
-  const isAuth = sessionStorage.getItem('tradexp_admin_auth') === 'true';
-  if (isAuth) {
-    if (authOverlay) authOverlay.style.display = 'none';
-    if (dashboardContainer) dashboardContainer.style.display = 'block';
+  // Verify administrator status through Supabase/Auth controller
+  function verifyAdminAccess() {
+    const user = window.TradeXPAuth ? window.TradeXPAuth.getCurrentUser() : null;
+    const isAuthorizedAdmin = window.TradeXPAuth ? window.TradeXPAuth.isAdmin() : false;
+
+    if (user && isAuthorizedAdmin) {
+      if (authOverlay) authOverlay.style.display = 'none';
+      if (dashboardContainer) dashboardContainer.style.display = 'block';
+      initAdminData();
+    } else {
+      if (authOverlay) authOverlay.style.display = 'flex';
+      if (dashboardContainer) dashboardContainer.style.display = 'none';
+
+      if (user && !isAuthorizedAdmin && authErrorMsg) {
+        authErrorMsg.textContent = `Access Denied: ${user.email || 'Your account'} is not recognized as an administrator.`;
+        authErrorMsg.style.display = 'block';
+      }
+    }
   }
 
-  if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const code = passcodeInput.value.trim();
+  // Initial verification
+  verifyAdminAccess();
 
-      // Passcode: tradexp2026 or admin
-      if (code === 'tradexp2026' || code === 'admin') {
-        sessionStorage.setItem('tradexp_admin_auth', 'true');
-        authOverlay.style.display = 'none';
-        dashboardContainer.style.display = 'block';
-        initAdminData();
-      } else {
-        if (authErrorMsg) authErrorMsg.style.display = 'block';
-        passcodeInput.value = '';
+  // Listen for auth state changes
+  window.addEventListener('tradexp:authchange', () => {
+    verifyAdminAccess();
+  });
+
+  if (btnAdminGoogleAuth) {
+    btnAdminGoogleAuth.addEventListener('click', async () => {
+      btnAdminGoogleAuth.disabled = true;
+      if (window.TradeXPAuth) {
+        await window.TradeXPAuth.signInWithGoogle('admin.html');
       }
+      setTimeout(() => { btnAdminGoogleAuth.disabled = false; }, 2000);
     });
   }
 

@@ -17,10 +17,23 @@
   <script src="theme.js"></script>
   <link rel="icon" type="image/png" href="favicon.png?v=2">
   <link rel="shortcut icon" href="favicon.ico?v=2">
-  <link rel="stylesheet" href="style.css?v=2.2">
-  <link rel="stylesheet" href="dashboard.css?v=2.2">
-  <link rel="stylesheet" href="arena.css?v=2.2">
-  <link rel="stylesheet" href="sidebar-nav.css?v=2.2">
+  <link rel="stylesheet" href="style.css?v=2.5">
+  <link rel="stylesheet" href="auth.css?v=2.5">
+  <link rel="stylesheet" href="dashboard.css?v=2.5">
+  <link rel="stylesheet" href="arena.css?v=2.5">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.5">
+
+  <!-- Supabase JS Client & TradeXP Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=2.5"></script>
+  <script src="auth.js?v=2.5"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.TradeXPAuth && !window.TradeXPAuth.isLoggedIn()) {
+        window.TradeXPAuth.requireAuth('Personal Dashboard & Learning Academy');
+      }
+    });
+  </script>
 </head>
 <body class="dashboard-body">
 
@@ -285,7 +298,7 @@
               </div>
               <div class="welcome-stat-pill">
                 <span class="pill-label">Rank Status</span>
-                <span class="pill-value rank-highlight" id="vansh-rank-pill">#15</span>
+                <span class="pill-value rank-highlight" id="user-rank-pill">#15</span>
               </div>
               <div class="welcome-stat-pill streak-pill">
                 <span class="pill-label">Daily Streak</span>
@@ -296,11 +309,11 @@
           
           <div class="level-progress-block">
             <div class="level-progress-header">
-              <span class="current-xp-span" id="vansh-xp-text">350 / 1000 XP</span>
+              <span class="current-xp-span" id="user-xp-text">350 / 1000 XP</span>
               <span class="next-level-span">Level 2: Intermediate</span>
             </div>
             <div class="progress-bar-track">
-              <div class="progress-bar-fill" id="vansh-level-progress-bar" style="width: 35%;"></div>
+              <div class="progress-bar-fill" id="user-level-progress-bar" style="width: 35%;"></div>
             </div>
             <p class="xp-needed-text" id="xp-needed-text">Earn 650 XP more to level up!</p>
           </div>
@@ -1210,11 +1223,11 @@
               <div class="leaderboard-row-divider">•••</div>
               
               <!-- Current User Row -->
-              <div class="leaderboard-row current-user-row" id="vansh-leaderboard-row">
-                <span class="rank-col rank-num-span" id="vansh-rank-num">15</span>
+              <div class="leaderboard-row current-user-row" id="user-leaderboard-row">
+                <span class="rank-col rank-num-span" id="user-rank-num">15</span>
                 <span class="user-col"><span class="avatar-sm user-av" id="leaderboard-user-avatar">GT</span> <span id="leaderboard-user-name">Trader (You)</span></span>
                 <span class="level-col">Lvl 1</span>
-                <span class="xp-col xp-num-span" id="vansh-xp-num">350</span>
+                <span class="xp-col xp-num-span" id="user-xp-num">350</span>
               </div>
             </div>
           </div>

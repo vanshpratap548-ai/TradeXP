@@ -35,23 +35,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const levelVal = calculateLevel(userXp);
     const rankVal = calculateRank(userXp);
 
-    const vanshXpText = document.getElementById('vansh-xp-text');
-    const vanshXpNum = document.getElementById('vansh-xp-num');
-    const vanshLevelProgressBar = document.getElementById('vansh-level-progress-bar');
+    const userXpText = document.getElementById('user-xp-text');
+    const userXpNum = document.getElementById('user-xp-num');
+    const userLevelProgressBar = document.getElementById('user-level-progress-bar');
     const xpNeededText = document.getElementById('xp-needed-text');
-    const vanshRankPill = document.getElementById('vansh-rank-pill');
-    const vanshRankNum = document.getElementById('vansh-rank-num');
+    const userRankPill = document.getElementById('user-rank-pill');
+    const userRankNum = document.getElementById('user-rank-num');
     const claimRewardBtn = document.getElementById('claim-reward-btn');
     const thursdayChartBar = document.getElementById('thursday-chart-bar');
     const calToday = document.getElementById('cal-today');
     const calTodayDot = document.getElementById('cal-today-dot');
 
-    if (vanshXpText) vanshXpText.textContent = `${userXp} / 1000 XP`;
-    if (vanshXpNum) vanshXpNum.textContent = userXp;
-    if (vanshLevelProgressBar) vanshLevelProgressBar.style.width = `${(userXp % 1000) / 10}%`;
+    if (userXpText) userXpText.textContent = `${userXp} / 1000 XP`;
+    if (userXpNum) userXpNum.textContent = userXp;
+    if (userLevelProgressBar) userLevelProgressBar.style.width = `${(userXp % 1000) / 10}%`;
     if (xpNeededText) xpNeededText.textContent = `Earn ${1000 - (userXp % 1000)} XP more to level up!`;
-    if (vanshRankPill) vanshRankPill.textContent = `#${rankVal}`;
-    if (vanshRankNum) vanshRankNum.textContent = rankVal;
+    if (userRankPill) userRankPill.textContent = `#${rankVal}`;
+    if (userRankNum) userRankNum.textContent = rankVal;
 
     const levelLabel = levelVal > 1 ? `Level ${levelVal}: Intermediate` : `Level 1: Rookie Trader`;
     const profileLevelLabel = document.querySelector('.dropdown-user-level');
@@ -617,11 +617,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     
-    // Update Vansh Row in Leaderboard
-    const vanshRow = document.getElementById('vansh-leaderboard-row');
-    if (vanshRow) {
-      const rNum = vanshRow.querySelector('.rank-num-span');
-      const xNum = vanshRow.querySelector('.xp-num-span');
+    // Update Current User Row in Leaderboard
+    const currentUserRow = document.getElementById('user-leaderboard-row');
+    if (currentUserRow) {
+      const rNum = currentUserRow.querySelector('.rank-num-span');
+      const xNum = currentUserRow.querySelector('.xp-num-span');
       if (rNum) rNum.textContent = rankVal;
       if (xNum) xNum.textContent = userXp;
     }
@@ -836,11 +836,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const courseProgressPercentage = document.getElementById('course-progress-percentage');
   const module2RadialText = document.getElementById('module-2-radial-text');
   
-  const vanshXpText = document.getElementById('vansh-xp-text');
-  const vanshXpNum = document.getElementById('vansh-xp-num');
-  const vanshRankPill = document.getElementById('vansh-rank-pill');
-  const vanshRankNum = document.getElementById('vansh-rank-num');
-  const vanshLevelProgressBar = document.getElementById('vansh-level-progress-bar');
+  const userXpText = document.getElementById('user-xp-text');
+  const userXpNum = document.getElementById('user-xp-num');
+  const userRankPill = document.getElementById('user-rank-pill');
+  const userRankNum = document.getElementById('user-rank-num');
+  const userLevelProgressBar = document.getElementById('user-level-progress-bar');
   const xpNeededText = document.getElementById('xp-needed-text');
   
   const activityFeedList = document.getElementById('activity-feed-list');
@@ -904,13 +904,13 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('daily_mission_claimed', 'true');
 
     // 3. Trigger visual feedback row glow
-    const vanshRow = document.getElementById('vansh-leaderboard-row');
-    if (vanshRow) {
-      vanshRow.classList.add('feed-addition-animation');
-      vanshRow.style.boxShadow = '0 0 20px rgba(139, 92, 246, 0.4)';
+    const currentUserRow = document.getElementById('user-leaderboard-row');
+    if (currentUserRow) {
+      currentUserRow.classList.add('feed-addition-animation');
+      currentUserRow.style.boxShadow = '0 0 20px rgba(139, 92, 246, 0.4)';
       setTimeout(() => {
-        vanshRow.style.boxShadow = 'none';
-        vanshRow.classList.remove('feed-addition-animation');
+        currentUserRow.style.boxShadow = 'none';
+        currentUserRow.classList.remove('feed-addition-animation');
       }, 1500);
     }
 
@@ -973,7 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inviteBtn.addEventListener('click', () => {
       showToast('Invite code copied to clipboard! Send to friends to earn 100 XP.', 'info');
       if (navigator.clipboard) {
-        navigator.clipboard.writeText('TRADEXP-VANSH-STREAK');
+        navigator.clipboard.writeText('TRADEXP-TRADER-STREAK');
       }
     });
   }

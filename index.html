@@ -27,10 +27,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="style.css?v=2.3">
-  <link rel="stylesheet" href="auth.css?v=2.3">
-  <link rel="stylesheet" href="sidebar-nav.css?v=2.3">
-  <link rel="stylesheet" href="homepage.css?v=3.0">
+  <link rel="stylesheet" href="style.css?v=2.5">
+  <link rel="stylesheet" href="auth.css?v=2.5">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.5">
+  <link rel="stylesheet" href="homepage.css?v=3.1">
+
+  <!-- Supabase JS Client & TradeXP Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=2.5"></script>
+  <script src="auth.js?v=2.5"></script>
 
   <!-- TradingView Lightweight Charts Library (Open Source, Zero Exchange Restrictions) -->
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
@@ -44,40 +49,62 @@
     <div class="ambient-orb orb-sky"></div>
   </div>
 
-  <!-- ================= 5. TRADEXP OPENING LOGO ANIMATION ================= -->
+  <!-- ================= 5. TRADEXP PREMIUM ANIMATED STARTUP SCREEN (PHASE 2) ================= -->
   <div id="tradexp-splash-screen" class="tradexp-splash-overlay" aria-hidden="true">
+    <div class="splash-ambient-mesh" aria-hidden="true">
+      <div class="splash-orb orb-1"></div>
+      <div class="splash-orb orb-2"></div>
+    </div>
     <div class="splash-content">
       <div class="splash-logo-glow"></div>
       <div class="splash-logo-mark">
-        <img src="logo.png?v=2" alt="TradeXP Logo" class="splash-logo-img" style="width: 72px; height: 60px; object-fit: contain; filter: drop-shadow(0 4px 16px rgba(18, 191, 165, 0.5));">
+        <img src="logo.png?v=2" alt="TradeXP Logo" class="splash-logo-img">
       </div>
-      <div class="splash-brand-text">Trade<span style="color: #12BFA5;">XP</span></div>
+      <div class="splash-brand-text">Trade<span class="brand-accent">XP</span></div>
       
-      <!-- Small animated candlestick element -->
-      <div class="splash-candlestick-strip">
+      <!-- Subtle Candlestick Visual Accents -->
+      <div class="splash-candlestick-strip" aria-hidden="true">
         <span class="splash-candle red" style="height: 18px; animation-delay: 0.1s;"></span>
         <span class="splash-candle green" style="height: 28px; animation-delay: 0.2s;"></span>
         <span class="splash-candle red" style="height: 14px; animation-delay: 0.3s;"></span>
         <span class="splash-candle green" style="height: 38px; animation-delay: 0.4s;"></span>
-        <span class="splash-candle green" style="height: 48px; animation-delay: 0.5s;"></span>
+        <span class="splash-candle green" style="height: 46px; animation-delay: 0.5s;"></span>
       </div>
       
-      <p class="splash-tagline">Learn &bull; Practice &bull; Trade Smarter</p>
+      <!-- Exact Tagline Required by Phase 2 -->
+      <p class="splash-tagline">Learn. Practice. Grow.</p>
+
+      <!-- 3-Second Precision Progress Tracker -->
+      <div class="splash-progress-track" aria-hidden="true">
+        <div class="splash-progress-fill"></div>
+      </div>
     </div>
   </div>
   <script>
     (function() {
       var splash = document.getElementById('tradexp-splash-screen');
       if (!splash) return;
-      if (sessionStorage.getItem('tradexp_splash_seen')) {
+
+      // 1. Immediate Bypass for OAuth Callbacks (Phase 2 Rule: Never delay OAuth)
+      var h = window.location.hash || '';
+      var s = window.location.search || '';
+      if (h.includes('access_token=') || h.includes('refresh_token=') || s.includes('code=') || s.includes('error=')) {
         splash.style.display = 'none';
         return;
       }
+
+      // 2. Do not repeat splash on route changes (Phase 2 Rule)
+      if (sessionStorage.getItem('tradexp_splash_shown')) {
+        splash.style.display = 'none';
+        return;
+      }
+
+      // 3. Precision ~3-second Brand Animation
       setTimeout(function() {
         splash.classList.add('fade-out');
-        sessionStorage.setItem('tradexp_splash_seen', '1');
+        sessionStorage.setItem('tradexp_splash_shown', '1');
         setTimeout(function() { splash.style.display = 'none'; }, 400);
-      }, 700);
+      }, 2800);
     })();
   </script>
 
@@ -186,33 +213,33 @@
         <!-- User Profile Chip with Cyan/Blue Avatar Circle, Name & Dropdown Arrow -->
         <div class="home-user-chip-wrapper" id="home-user-chip-wrapper">
           <div class="home-user-chip" id="home-user-chip" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" title="Account Menu">
-            <div class="user-avatar-circle" id="home-user-avatar">VP</div>
-            <span class="user-name-text" id="home-user-name">VANSH</span>
+            <div class="user-avatar-circle" id="home-user-avatar">XP</div>
+            <span class="user-name-text" id="home-user-name">SIGN IN</span>
             <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           
           <!-- User Dropdown Popover Menu -->
           <div class="home-user-popover" id="home-user-popover" role="menu">
             <div class="popover-user-info">
-              <div class="popover-name" id="popover-full-name">Vansh Pratap</div>
-              <div class="popover-status">🟢 Guest Session Active</div>
+              <div class="popover-name" id="popover-full-name">Guest Visitor</div>
+              <div class="popover-status">Not Signed In</div>
             </div>
             <div class="popover-divider"></div>
-            <a href="dashboard.html" class="popover-item" role="menuitem">
+            <a href="dashboard.html" class="popover-item auth-protected-link" data-feature="Interactive Academy" role="menuitem">
               <span>🎓</span> Interactive Academy
             </a>
-            <a href="paper-trading.html" class="popover-item" role="menuitem">
+            <a href="paper-trading.html" class="popover-item auth-protected-link" data-feature="Paper Simulator" role="menuitem">
               <span>💼</span> Paper Simulator
             </a>
-            <a href="home.html" class="popover-item" role="menuitem">
+            <a href="research.html" class="popover-item auth-protected-link" data-feature="Market Research" role="menuitem">
               <span>📊</span> Financial Workspace
             </a>
-            <a href="ai.html" class="popover-item" role="menuitem">
+            <a href="ai.html" class="popover-item auth-protected-link" data-feature="AI Mentor" role="menuitem">
               <span>🤖</span> AI Mentor Tutor
             </a>
             <div class="popover-divider"></div>
             <button type="button" class="popover-item logout-item" id="btn-home-logout" role="menuitem">
-              <span>🚪</span> Exit Session
+              <span>🚪</span> Sign Out
             </button>
           </div>
         </div>
@@ -239,25 +266,25 @@
           <span class="badge-text">India's Trading Learning Platform</span>
         </div>
 
-        <!-- Main Headline -->
+        <!-- Main Headline (Phase 3 Spec) -->
         <h1 class="hero-main-title">
-          Your Trading Journey <br>
-          <span class="title-gradient-accent">Starts Here</span>
+          Learn Markets. Practice Smarter. <br>
+          <span class="title-gradient-accent">Grow Your Knowledge.</span>
         </h1>
 
-        <!-- Supporting text -->
+        <!-- Supporting text (Phase 3 Spec) -->
         <p class="hero-lead-text">
-          Learn &bull; Analyse &bull; Practice &bull; Trade (Virtually) — All in one place for beginners to advanced traders.
+          Explore financial markets, build practical skills, and learn through interactive experiences.
         </p>
 
-        <!-- Two main buttons -->
-        <div class="hero-action-buttons">
-          <a href="dashboard.html" class="btn-hero-primary" id="btn-hero-guest">
-            <span>Continue as Guest</span>
+        <!-- Two main buttons (Phase 3 Spec) -->
+        <div class="hero-action-buttons" id="hero-auth-cta-container">
+          <button type="button" class="btn-hero-primary" id="btn-hero-start-learning">
+            <span>Start Learning</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-          </a>
+          </button>
           <a href="#explore-tradexp" class="btn-hero-secondary">
-            <span>Explore Platform</span>
+            <span>Explore TradeXP</span>
           </a>
         </div>
 
@@ -801,21 +828,27 @@
         }
       });
 
-      // 2. User profile chip dropdown toggle
+      // 2. User profile chip dropdown toggle or login drawer trigger
       const userChip = document.getElementById('home-user-chip');
       const userPopover = document.getElementById('home-user-popover');
       
-      if (userChip && userPopover) {
+      if (userChip) {
         userChip.addEventListener('click', (e) => {
           e.stopPropagation();
-          const isOpen = userPopover.classList.contains('show');
-          userPopover.classList.toggle('show', !isOpen);
-          userChip.classList.toggle('active', !isOpen);
-          userChip.setAttribute('aria-expanded', !isOpen);
+          if (window.TradeXPAuth && !window.TradeXPAuth.isLoggedIn()) {
+            window.TradeXPAuth.openLoginDrawer({ featureName: 'TradeXP Account Portal' });
+            return;
+          }
+          if (userPopover) {
+            const isOpen = userPopover.classList.contains('show');
+            userPopover.classList.toggle('show', !isOpen);
+            userChip.classList.toggle('active', !isOpen);
+            userChip.setAttribute('aria-expanded', !isOpen);
+          }
         });
 
         document.addEventListener('click', (e) => {
-          if (!userChip.contains(e.target) && !userPopover.contains(e.target)) {
+          if (userPopover && !userChip.contains(e.target) && !userPopover.contains(e.target)) {
             userPopover.classList.remove('show');
             userChip.classList.remove('active');
             userChip.setAttribute('aria-expanded', 'false');
@@ -825,36 +858,39 @@
 
       // 3. User info auto-sync from TradeXPAuth
       if (window.TradeXPAuth) {
-        const u = window.TradeXPAuth.getCurrentUser();
-        if (u && u.name) {
-          const userNameEl = document.getElementById('home-user-name');
-          const userAvatarEl = document.getElementById('home-user-avatar');
-          const popoverFullNameEl = document.getElementById('popover-full-name');
-          const firstName = u.name.split(' ')[0] || 'VANSH';
-          const initials = u.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'VP';
-          
-          if (userNameEl) userNameEl.textContent = firstName.toUpperCase();
-          if (userAvatarEl) userAvatarEl.textContent = initials;
-          if (popoverFullNameEl) popoverFullNameEl.textContent = u.name;
-        }
+        window.TradeXPAuth.syncUserAcrossDom();
 
         // Logout handler
         const btnLogout = document.getElementById('btn-home-logout');
         if (btnLogout) {
-          btnLogout.addEventListener('click', () => {
-            if (confirm('Are you sure you want to exit your guest session?')) {
+          btnLogout.addEventListener('click', (e) => {
+            e.preventDefault();
+            const msg = window.TradeXPAuth.isDemoMode() 
+              ? 'Are you sure you want to exit the Demo Sandbox?' 
+              : 'Are you sure you want to sign out of TradeXP?';
+            if (confirm(msg)) {
               window.TradeXPAuth.logout();
             }
           });
         }
-      }
 
-      // 4. Secondary safety dismiss for splash screen
-      const splash = document.getElementById('tradexp-splash-screen');
-      if (splash) {
-        splash.classList.add('fade-out');
-        sessionStorage.setItem('tradexp_splash_seen', '1');
-        setTimeout(() => { splash.style.display = 'none'; }, 400);
+        // Intercept protected feature links for unauthenticated users (Phase 4)
+        document.querySelectorAll('.auth-protected-link, .explore-card-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            if (!window.TradeXPAuth.isLoggedIn()) {
+              e.preventDefault();
+              const feature = btn.getAttribute('data-feature') || btn.textContent.trim() || 'Protected Module';
+              const targetUrl = btn.getAttribute('href') || 'dashboard.html';
+              window.TradeXPAuth.openLoginDrawer({ featureName: feature, returnUrl: targetUrl });
+            }
+          });
+        });
+
+        // Auto-open login drawer if url param ?auth=1
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('auth') === '1' && !window.TradeXPAuth.isLoggedIn()) {
+          window.TradeXPAuth.openLoginDrawer({ featureName: 'TradeXP Student Portal' });
+        }
       }
 
       // ================= 5. TRADINGVIEW LIGHTWEIGHT CHARTS (OPEN SOURCE) =================

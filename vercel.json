@@ -2,36 +2,26 @@
   "version": 2,
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [
-    {
-      "source": "/signup",
-      "destination": "/index.html?guest=1",
-      "permanent": false
-    },
+  "rewrites": [
     {
       "source": "/login",
-      "destination": "/index.html?guest=1",
-      "permanent": false
+      "destination": "/login.html"
     },
     {
-      "source": "/login.html",
-      "destination": "/index.html?guest=1",
-      "permanent": false
-    },
-    {
-      "source": "/signup.html",
-      "destination": "/index.html?guest=1",
-      "permanent": false
+      "source": "/signup",
+      "destination": "/login.html"
     },
     {
       "source": "/register",
-      "destination": "/index.html?guest=1",
-      "permanent": false
+      "destination": "/login.html"
     },
     {
       "source": "/signin",
-      "destination": "/index.html?guest=1",
-      "permanent": false
+      "destination": "/login.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
     }
   ],
   "headers": [

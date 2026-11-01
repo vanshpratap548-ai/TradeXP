@@ -1,12 +1,11 @@
 /* 
 ================================================================
-   TRADEXP UNIFIED GUEST AUTHENTICATION & SESSION CONTROLLER
-   - Single Application-Level GuestSessionProvider
-   - Sliding Guest Login Modal with Animated Candlestick
-   - Absolute 120-minute (2-Hour) session with live timer
-   - Never resets or extends on refresh
-   - Cross-tab synchronization via storage events
-   - Universal DOM synchronizer (Names, Avatars, Timers, Clock, Date)
+   TRADEXP SECURE AUTHENTICATION & SESSION CONTROLLER
+   - Supabase Auth as single source of truth (Google OAuth)
+   - Isolated Guest Demo Mode (clearly labeled, namespaced sandbox)
+   - Slide-in Right Login Panel (Desktop) & Bottom Sheet (Mobile)
+   - Route Protection Guard with Attempted Feature Context
+   - Universal DOM Synchronization (Navbar, Profiles, Timers)
    - Global API: window.TradeXPAuth
 ================================================================
 */
@@ -15,41 +14,57 @@
   'use strict';
 
   const STORAGE_SESSION_KEY = 'tradexp_session';
-  const TWO_HOURS_MS = 120 * 60 * 1000; // Exactly 120 Minutes = 7,200,000 ms
+  const STORAGE_DEMO_KEY = 'tradexp_demo_active';
+  const TWO_HOURS_MS = 120 * 60 * 1000;
 
   const Auth = {
+    _initialized: false,
+    _authStateListeners: [],
+
     // 1. Session Retrieval & Validation
     getCurrentUser: function() {
       try {
         const raw = localStorage.getItem(STORAGE_SESSION_KEY);
         if (!raw) return null;
         const session = JSON.parse(raw);
-        if (!session || !session.name) return null;
+        if (!session) return null;
 
-        // Discard any non-guest or invalid legacy format
-        if (session.role !== 'guest' || !session.expiresAt) {
-          localStorage.removeItem(STORAGE_SESSION_KEY);
-          return null;
+        // If Demo mode session, verify expiration
+        if (session.isDemo) {
+          const now = Date.now();
+          if (session.expiresAt && now >= session.expiresAt) {
+            this.clearSession();
+            return null;
+          }
+          return session;
         }
 
-        const now = Date.now();
-        // Check absolute 120-minute expiry
-        if (now >= session.expiresAt) {
-          localStorage.removeItem(STORAGE_SESSION_KEY);
-          window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: null }));
-          return null;
+        // Authenticated Supabase session
+        if (session.id && session.email) {
+          return session;
         }
 
-        // Return valid active guest session
-        return session;
+        return null;
       } catch (e) {
-        localStorage.removeItem(STORAGE_SESSION_KEY);
+        this.clearSession();
         return null;
       }
     },
 
     isLoggedIn: function() {
       return Boolean(this.getCurrentUser());
+    },
+
+    isDemoMode: function() {
+      const user = this.getCurrentUser();
+      return Boolean(user && user.isDemo);
+    },
+
+    isAdmin: function() {
+      const user = this.getCurrentUser();
+      if (!user || user.isDemo) return false;
+      // Admin verification: must be authenticated and carry verified admin role
+      return user.role === 'admin' || (user.app_metadata && user.app_metadata.role === 'admin');
     },
 
     getRemainingTimeMs: function() {
@@ -65,558 +80,460 @@
       const hours = Math.floor(totalSeconds / 3600);
       const minutes = Math.floor((totalSeconds % 3600) / 60);
       const seconds = totalSeconds % 60;
-
       const pad = (n) => String(n).padStart(2, '0');
       return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
     },
 
-    getLiveClockString: function() {
-      const now = new Date();
-      return now.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      });
+    // 2. Clear Session State
+    clearSession: function() {
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+      localStorage.removeItem(STORAGE_DEMO_KEY);
+      sessionStorage.removeItem('tradexp_admin_auth');
+      window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: null }));
     },
 
-    getLocalDateString: function() {
-      const now = new Date();
-      return now.toLocaleDateString('en-US', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
-      });
-    },
-
-    // 2. Guest Login Action
-    loginAsGuest: function(name, options = { redirect: true }) {
-      const cleanName = (name || '').trim();
-      if (!cleanName || cleanName.length < 2) {
-        return { 
-          success: false, 
-          error: 'Please enter your name (at least 2 characters) to explore the markets.' 
-        };
-      }
-
+    // 3. Start Isolated Guest Demo Mode
+    startDemoMode: function(options = { redirect: true, returnUrl: 'dashboard.html' }) {
       const now = Date.now();
-      const guestSession = {
-        id: 'guest_' + now,
-        name: cleanName,
+      const demoSession = {
+        id: 'demo_' + now,
+        name: 'Demo Trader',
+        email: 'demo@tradexp.app',
+        avatar: '',
         role: 'guest',
+        isDemo: true,
         loginTime: now,
-        expiresAt: now + TWO_HOURS_MS, // Absolute expiry: exactly 120 minutes
-        xp: parseInt(localStorage.getItem('xp')) || 350,
-        streak: parseInt(localStorage.getItem('streak')) || 3
+        expiresAt: now + TWO_HOURS_MS,
+        xp: 150,
+        streak: 1
       };
 
-      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(guestSession));
+      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(demoSession));
+      localStorage.setItem(STORAGE_DEMO_KEY, 'true');
 
-      // Broadcast auth change event to all tabs and listeners
-      window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: guestSession }));
-
-      // Render updated UI on current page
+      window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: demoSession }));
       this.renderNavAuthStates();
       this.syncUserAcrossDom();
-      this.closeGuestModal();
+      this.closeLoginDrawer();
 
       if (options.redirect) {
-        const currentPath = window.location.pathname.toLowerCase();
-        if (currentPath.includes('dashboard.html') || currentPath.endsWith('/dashboard')) {
-          window.location.reload();
-        } else if (currentPath.includes('home.html') || currentPath.endsWith('/home')) {
-          window.location.reload();
-        } else {
-          // Standard guest login navigates to the Dashboard
-          window.location.href = 'dashboard.html';
-        }
+        window.location.href = options.returnUrl || 'dashboard.html';
       }
 
-      return { success: true, user: guestSession };
+      return { success: true, user: demoSession };
     },
 
-    // 3. Logout Action
-    logout: function(redirectUrl) {
-      localStorage.removeItem(STORAGE_SESSION_KEY);
-      window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: null }));
+    // 4. Exit Demo Mode
+    exitDemoMode: function() {
+      this.clearSession();
+      // Remove demo-specific cached data
+      try {
+        localStorage.removeItem('tradexp_demo_portfolio');
+        localStorage.removeItem('tradexp_demo_watchlist');
+      } catch (e) {}
 
-      const currentPath = window.location.pathname.toLowerCase();
-      const isIndex = currentPath.endsWith('index.html') || currentPath.endsWith('/') || currentPath === '';
+      window.location.href = 'index.html';
+    },
 
-      if (isIndex) {
-        this.renderNavAuthStates();
-        this.syncUserAcrossDom();
-      } else {
-        window.location.href = redirectUrl || 'index.html';
+    // 5. Sign In With Google via Supabase OAuth
+    signInWithGoogle: async function(returnUrl) {
+      if (!window.TradeXPSupabase || !window.TradeXPSupabase.isConfigured()) {
+        const errorMsg = 'Supabase environment is not yet configured. Please set SUPABASE_URL and SUPABASE_ANON_KEY in your deployment environment, or explore via Guest Demo Mode.';
+        this.showDrawerAlert(errorMsg, 'error');
+        return { success: false, error: errorMsg };
       }
+
+      const redirectTarget = returnUrl || window.location.pathname;
+      return await window.TradeXPSupabase.signInWithGoogle(redirectTarget);
     },
 
-    // 4. Sliding Guest Login Modal Injection
-    injectGuestModal: function() {
-      if (document.getElementById('tradexp-guest-modal-backdrop')) return;
+    // 6. Complete Logout
+    logout: async function(redirectUrl) {
+      if (window.TradeXPSupabase) {
+        await window.TradeXPSupabase.signOut();
+      }
+      this.clearSession();
+      window.location.href = redirectUrl || 'index.html';
+    },
 
-      const modalMarkup = `
-        <div id="tradexp-guest-modal-backdrop" class="tradexp-guest-backdrop">
-          <div class="tradexp-guest-card" role="dialog" aria-modal="true" aria-labelledby="tradexp-guest-title">
-            <button type="button" class="tradexp-guest-close" id="tradexp-guest-close-btn" aria-label="Close modal">&times;</button>
+    // 7. Premium Slide-In Authentication Drawer
+    injectLoginDrawer: function() {
+      if (document.getElementById('tradexp-auth-drawer-root')) return;
+
+      const drawerHtml = `
+        <div id="tradexp-auth-drawer-root" class="auth-drawer-backdrop" aria-hidden="true">
+          <div class="auth-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="auth-drawer-title">
             
-            <!-- Subtle Animated Candlestick Illustration -->
-            <div class="guest-candlestick-strip" aria-hidden="true">
-              <div class="guest-candle green candle-1">
-                <span class="candle-wick top"></span>
-                <span class="candle-body"></span>
-                <span class="candle-wick bottom"></span>
+            <!-- Close Button -->
+            <button type="button" class="auth-drawer-close-btn" id="auth-drawer-close" aria-label="Close login panel">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+
+            <!-- Brand Header -->
+            <div class="auth-drawer-header">
+              <div class="auth-drawer-logo-badge">
+                <img src="logo.png?v=2" alt="TradeXP Logo" width="40" height="34" class="tradexp-brand-icon">
               </div>
-              <div class="guest-candle red candle-2">
-                <span class="candle-wick top"></span>
-                <span class="candle-body"></span>
-                <span class="candle-wick bottom"></span>
-              </div>
-              <div class="guest-candle green candle-3">
-                <span class="candle-wick top"></span>
-                <span class="candle-body"></span>
-                <span class="candle-wick bottom"></span>
-              </div>
-              <div class="guest-candle green candle-4">
-                <span class="candle-wick top"></span>
-                <span class="candle-body"></span>
-                <span class="candle-wick bottom"></span>
+              <h2 class="auth-drawer-title" id="auth-drawer-title">Welcome to Trade<span style="color: #12BFA5;">XP</span></h2>
+              <p class="auth-drawer-subtitle">Your financial learning journey starts here.</p>
+            </div>
+
+            <!-- Protected Feature Context Banner (Shown when redirected from a feature) -->
+            <div id="auth-drawer-context" class="auth-feature-context hidden">
+              <div class="feature-context-icon">🔒</div>
+              <div class="feature-context-text">
+                <strong id="auth-feature-name">Protected Feature</strong>
+                <span>Please sign in or launch the Demo Sandbox to access this module.</span>
               </div>
             </div>
 
-            <div class="tradexp-guest-badge">
-              <span class="guest-pulse-dot"></span>
-              <span>Zero-Risk Indian Fintech Sandbox</span>
+            <!-- Error / Status Notice -->
+            <div id="auth-drawer-alert" class="auth-drawer-alert hidden" role="alert">
+              <span id="auth-drawer-alert-text"></span>
             </div>
 
-            <h2 class="tradexp-guest-title" id="tradexp-guest-title">Welcome to TradeXP</h2>
-            <p class="tradexp-guest-subtitle">Enter your name to explore the markets.</p>
-
-            <div id="tradexp-guest-alert" class="tradexp-guest-alert hidden">
-              <span id="tradexp-guest-alert-text"></span>
-            </div>
-
-            <form id="tradexp-guest-login-form" class="tradexp-guest-form" autocomplete="on">
-              <div class="tradexp-guest-input-wrap">
-                <label for="tradexp-guest-name-input" class="guest-field-label">Your Name</label>
-                <div class="guest-field-input-box">
-                  <span class="tradexp-guest-input-icon">👤</span>
-                  <input 
-                    type="text" 
-                    id="tradexp-guest-name-input" 
-                    class="tradexp-guest-input" 
-                    placeholder="Enter your name (e.g. Rahul Sharma)" 
-                    maxlength="32" 
-                    required 
-                    autocomplete="name" 
-                    aria-label="Your Name"
-                  />
-                </div>
-              </div>
-
-              <button type="submit" id="tradexp-guest-submit-btn" class="tradexp-guest-btn">
-                <span>Continue as Guest</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
+            <!-- Authentication Actions -->
+            <div class="auth-drawer-actions">
+              
+              <!-- 1. Google OAuth Button -->
+              <button type="button" class="btn-auth-google" id="btn-auth-google">
+                <svg class="google-svg-icon" viewBox="0 0 24 24" width="20" height="20">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                 </svg>
+                <span>Continue with Google</span>
               </button>
-            </form>
 
-            <div class="tradexp-guest-footer-meta">
-              <span class="timer-meta-badge">⏱️ 120-Minute Guest Session</span>
-              <span class="meta-separator">&bull;</span>
-              <span>No Password or OTP Required</span>
+              <div class="auth-drawer-divider">
+                <span>or explore without an account</span>
+              </div>
+
+              <!-- 2. Guest Demo Mode Button -->
+              <button type="button" class="btn-auth-demo" id="btn-auth-demo">
+                <span class="demo-icon">🎮</span>
+                <span>Explore Guest Demo</span>
+                <span class="demo-tag">Sandbox</span>
+              </button>
+
+              <!-- 3. Back to Homepage Button -->
+              <button type="button" class="btn-auth-back" id="btn-auth-back">
+                Back to Homepage
+              </button>
+
             </div>
+
+            <!-- Footer Compliance Notice -->
+            <div class="auth-drawer-footer">
+              <p>
+                By continuing, you acknowledge that TradeXP is an educational platform. Virtual paper trading involves zero real capital risk.
+              </p>
+            </div>
+
           </div>
         </div>
       `;
 
-      const wrapper = document.createElement('div');
-      wrapper.innerHTML = modalMarkup;
-      document.body.appendChild(wrapper.firstElementChild);
+      const div = document.createElement('div');
+      div.innerHTML = drawerHtml;
+      document.body.appendChild(div.firstElementChild);
 
       // Bind events
-      const backdrop = document.getElementById('tradexp-guest-modal-backdrop');
-      const closeBtn = document.getElementById('tradexp-guest-close-btn');
-      const form = document.getElementById('tradexp-guest-login-form');
-      const nameInput = document.getElementById('tradexp-guest-name-input');
-      const alertBox = document.getElementById('tradexp-guest-alert');
-      const alertText = document.getElementById('tradexp-guest-alert-text');
+      const backdrop = document.getElementById('tradexp-auth-drawer-root');
+      const closeBtn = document.getElementById('auth-drawer-close');
+      const backBtn = document.getElementById('btn-auth-back');
+      const googleBtn = document.getElementById('btn-auth-google');
+      const demoBtn = document.getElementById('btn-auth-demo');
 
-      if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
-          this.closeGuestModal();
-        });
-      }
-
+      const closeHandler = () => this.closeLoginDrawer();
+      if (closeBtn) closeBtn.addEventListener('click', closeHandler);
+      if (backBtn) backBtn.addEventListener('click', closeHandler);
       if (backdrop) {
         backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) {
-            this.closeGuestModal();
+          if (e.target === backdrop) closeHandler();
+        });
+      }
+
+      if (googleBtn) {
+        googleBtn.addEventListener('click', async () => {
+          googleBtn.disabled = true;
+          googleBtn.classList.add('loading');
+          const targetUrl = backdrop.getAttribute('data-return-url') || 'dashboard.html';
+          const res = await this.signInWithGoogle(targetUrl);
+          if (!res.success) {
+            googleBtn.disabled = false;
+            googleBtn.classList.remove('loading');
+            this.showDrawerAlert(res.error, 'error');
           }
         });
       }
 
-      if (form) {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const nameVal = nameInput ? nameInput.value : '';
-          const res = this.loginAsGuest(nameVal, { redirect: true });
-          if (!res.success) {
-            if (alertBox && alertText) {
-              alertText.textContent = res.error;
-              alertBox.classList.remove('hidden');
-            }
-          }
+      if (demoBtn) {
+        demoBtn.addEventListener('click', () => {
+          const targetUrl = backdrop.getAttribute('data-return-url') || 'dashboard.html';
+          this.startDemoMode({ redirect: true, returnUrl: targetUrl });
         });
       }
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && backdrop && backdrop.classList.contains('active')) {
-          this.closeGuestModal();
+          closeHandler();
         }
       });
     },
 
-    openGuestModal: function(customMessage) {
-      this.injectGuestModal();
-      const backdrop = document.getElementById('tradexp-guest-modal-backdrop');
-      const nameInput = document.getElementById('tradexp-guest-name-input');
-      const alertBox = document.getElementById('tradexp-guest-alert');
-      const alertText = document.getElementById('tradexp-guest-alert-text');
+    openLoginDrawer: function(options = {}) {
+      this.injectLoginDrawer();
+      const backdrop = document.getElementById('tradexp-auth-drawer-root');
+      const contextEl = document.getElementById('auth-drawer-context');
+      const featureNameEl = document.getElementById('auth-feature-name');
+      const alertBox = document.getElementById('auth-drawer-alert');
 
-      if (alertBox && alertText) {
-        if (customMessage) {
-          alertText.textContent = customMessage;
-          alertBox.classList.remove('hidden');
-        } else {
-          alertBox.classList.add('hidden');
-        }
+      if (alertBox) alertBox.classList.add('hidden');
+
+      if (options.featureName && contextEl && featureNameEl) {
+        featureNameEl.textContent = options.featureName;
+        contextEl.classList.remove('hidden');
+      } else if (contextEl) {
+        contextEl.classList.add('hidden');
       }
 
       if (backdrop) {
+        backdrop.setAttribute('data-return-url', options.returnUrl || window.location.pathname);
         backdrop.classList.add('active');
+        backdrop.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
-        setTimeout(() => {
-          if (nameInput) nameInput.focus();
-        }, 200);
       }
     },
 
-    closeGuestModal: function() {
-      const backdrop = document.getElementById('tradexp-guest-modal-backdrop');
+    closeLoginDrawer: function() {
+      const backdrop = document.getElementById('tradexp-auth-drawer-root');
       if (backdrop) {
         backdrop.classList.remove('active');
+        backdrop.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
       }
-      if (!this.isLoggedIn()) {
-        const path = window.location.pathname.toLowerCase();
-        if (path.includes('home.html') || path.endsWith('/home')) {
-          window.location.href = 'index.html';
-        }
+    },
+
+    showDrawerAlert: function(message, type = 'error') {
+      const alertBox = document.getElementById('auth-drawer-alert');
+      const alertText = document.getElementById('auth-drawer-alert-text');
+      if (alertBox && alertText) {
+        alertText.textContent = message;
+        alertBox.className = `auth-drawer-alert ${type}`;
+        alertBox.classList.remove('hidden');
       }
     },
 
-    // 5. Dynamic Navigation & CTA Rendering
-    renderNavAuthStates: function() {
+    // 8. Route Protection Guard
+    // Call on protected pages (dashboard, paper-trading, etc.)
+    requireAuth: function(featureName = 'Protected Module') {
       const user = this.getCurrentUser();
-      const isLoggedIn = Boolean(user);
-      const countdownStr = this.getFormattedCountdown();
-
-      // --- Index Navbar Auth Actions ---
-      const indexNavActions = document.getElementById('index-nav-auth-actions');
-      if (indexNavActions) {
-        if (isLoggedIn) {
-          const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'GT';
-          indexNavActions.innerHTML = `
-            <div class="guest-nav-profile-pill">
-              <!-- Live Session Countdown Badge -->
-              <span class="guest-nav-timer-badge" title="Session Remaining">
-                ⏱️ <span class="guest-countdown-timer">${countdownStr}</span>
-              </span>
-              <a href="dashboard.html" class="guest-nav-link" title="Open My Dashboard">
-                <div class="guest-avatar-circle">${initials}</div>
-                <span class="guest-name-label">${user.name}</span>
-              </a>
-              <button type="button" class="guest-nav-logout-btn" id="btn-quick-logout" title="Sign Out">
-                Logout
-              </button>
-            </div>
-          `;
-          const logoutBtn = document.getElementById('btn-quick-logout');
-          if (logoutBtn) {
-            logoutBtn.addEventListener('click', (e) => {
-              e.preventDefault();
-              if (confirm('Are you sure you want to exit your guest session?')) {
-                Auth.logout();
-              }
-            });
-          }
-        } else {
-          indexNavActions.innerHTML = `
-            <button type="button" class="btn btn-primary" id="btn-open-guest-modal" style="padding: 10px 22px; font-size: 0.92rem; font-weight: 700;">
-              <span>Continue as Guest</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-          `;
-          const openModalBtn = document.getElementById('btn-open-guest-modal');
-          if (openModalBtn) {
-            openModalBtn.addEventListener('click', () => Auth.openGuestModal());
-          }
-        }
+      if (!user) {
+        // Intercept and present slide-in drawer
+        this.openLoginDrawer({ featureName: featureName, returnUrl: window.location.pathname });
+        return false;
       }
-
-      // --- Index Hero Auth Container ---
-      const heroAuthContainer = document.getElementById('hero-auth-cta-container');
-      if (heroAuthContainer) {
-        if (isLoggedIn) {
-          const firstName = user.name.split(' ')[0] || 'Trader';
-          heroAuthContainer.innerHTML = `
-            <a href="dashboard.html" class="btn btn-primary" style="padding: 14px 32px; font-size: 1.05rem;">
-              <span>Go to Dashboard (${firstName})</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </a>
-            <a href="#overview" class="btn btn-secondary" style="padding: 14px 28px;">
-              <span>Explore TradeXP</span>
-            </a>
-          `;
-        } else {
-          heroAuthContainer.innerHTML = `
-            <button type="button" class="btn btn-primary" id="btn-hero-guest-open" style="padding: 14px 32px; font-size: 1.05rem;">
-              <span>Continue as Guest</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-            <a href="#overview" class="btn btn-secondary" style="padding: 14px 28px;">
-              <span>Explore TradeXP</span>
-            </a>
-          `;
-          const btnHeroGuest = document.getElementById('btn-hero-guest-open');
-          if (btnHeroGuest) {
-            btnHeroGuest.addEventListener('click', () => Auth.openGuestModal());
-          }
-        }
-      }
-
-      // --- Index Bottom CTA Container ---
-      const finalCtaAuth = document.getElementById('final-cta-auth-container');
-      if (finalCtaAuth) {
-        if (isLoggedIn) {
-          const firstName = user.name.split(' ')[0] || 'Trader';
-          finalCtaAuth.innerHTML = `
-            <a href="dashboard.html" class="btn btn-primary btn-cta-main">
-              <span>Continue to Academy, ${firstName}</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </a>
-          `;
-        } else {
-          finalCtaAuth.innerHTML = `
-            <button type="button" class="btn btn-primary btn-cta-main" id="btn-final-cta-guest">
-              <span>Start as Guest</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-          `;
-          const btnFinal = document.getElementById('btn-final-cta-guest');
-          if (btnFinal) {
-            btnFinal.addEventListener('click', () => Auth.openGuestModal());
-          }
-        }
-      }
-
-      // Hide all legacy login/signup triggers if present
-      document.querySelectorAll('.btn-login, [href*="login.html"], [href*="signup.html"]').forEach(el => {
-        if (el.getAttribute('href') && el.getAttribute('href').includes('admin')) return;
-        
-        if (isLoggedIn) {
-          el.style.display = 'none';
-        } else {
-          el.onclick = (e) => {
-            e.preventDefault();
-            Auth.openGuestModal();
-          };
-        }
-      });
+      return true;
     },
 
-    // 6. Universal Real-Time DOM Synchronizer (Names, Avatars, Countdown & Clock)
+    // 9. Sync User Profile across Navbar and DOM
     syncUserAcrossDom: function() {
       const user = this.getCurrentUser();
-      const countdownStr = this.getFormattedCountdown();
-      const clockStr = this.getLiveClockString();
-      const dateStr = this.getLocalDateString();
+      const isDemo = this.isDemoMode();
 
-      // Update Live Clock and Date Elements across entire app
+      // Navbar session timer & countdown
+      const timerEls = document.querySelectorAll('.guest-countdown-timer, #hero-countdown-timer');
+      const countdownStr = this.getFormattedCountdown();
+      timerEls.forEach(el => { el.textContent = countdownStr; });
+
+      // Live clock updates
+      const now = new Date();
+      const clockStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
       document.querySelectorAll('.live-clock-time, #dashboard-clock-time, #header-clock-time').forEach(el => {
         el.textContent = clockStr;
       });
-      document.querySelectorAll('.live-clock-date, #dashboard-clock-date, #header-clock-date').forEach(el => {
-        el.textContent = dateStr;
-      });
 
-      // Update Countdown Timers
-      document.querySelectorAll('.guest-countdown-timer, #guest-header-countdown, #hero-countdown-timer, #profile-session-countdown').forEach(el => {
-        el.textContent = countdownStr;
-      });
-      document.querySelectorAll('.guest-countdown-full').forEach(el => {
-        el.textContent = `Guest Session: ${countdownStr}`;
-      });
+      // Name & Avatar sync
+      const nameEls = document.querySelectorAll('#home-user-name, .current-user-display-name, .nav-user-name');
+      const avatarEls = document.querySelectorAll('#home-user-avatar, .user-avatar-circle');
+      const popoverNameEls = document.querySelectorAll('#popover-full-name');
+      const popoverStatusEls = document.querySelectorAll('.popover-status');
 
-      if (!user) return;
+      if (user) {
+        const displayName = user.name || (user.email ? user.email.split('@')[0] : 'Trader');
+        const firstName = displayName.split(' ')[0] || displayName;
+        const initials = displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'TR';
 
-      const fullName = (user.name || 'Guest Trader').trim();
-      const firstName = fullName.split(' ')[0] || 'Trader';
-      const initials = fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'GT';
+        nameEls.forEach(el => { el.textContent = firstName.toUpperCase(); });
+        popoverNameEls.forEach(el => { el.textContent = displayName; });
+        avatarEls.forEach(el => {
+          if (user.avatar) {
+            el.innerHTML = `<img src="${user.avatar}" alt="${displayName}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+          } else {
+            el.textContent = initials;
+          }
+        });
 
-      // 1. First Name elements (navbar pill, header greeting)
-      document.querySelectorAll('.profile-name-span, #nav-user-name, #sidebar-user-name, #home-user-name, .guest-name-label').forEach(el => {
-        el.textContent = firstName;
-      });
-
-      // 2. Full Name elements (dropdown header, profile modal)
-      document.querySelectorAll('.dropdown-user-name, #profile-user-fullname, #profile-modal-name, .user-name, .research-user-name, #greeting-display-name').forEach(el => {
-        el.textContent = fullName;
-      });
-
-      // 3. Welcome Headlines
-      // In dashboard.html: Welcome Back, Rahul
-      const dashboardWelcomeName = document.getElementById('dashboard-welcome-name');
-      if (dashboardWelcomeName) {
-        dashboardWelcomeName.textContent = firstName;
+        popoverStatusEls.forEach(el => {
+          if (isDemo) {
+            el.innerHTML = '<span style="color:#F59E0B;">●</span> Demo Sandbox Active';
+          } else {
+            el.innerHTML = '<span style="color:#10B981;">●</span> Verified Account';
+          }
+        });
       } else {
-        const welcomeHeadline = document.querySelector('.welcome-headline .text-gradient-primary');
-        if (welcomeHeadline) welcomeHeadline.textContent = firstName;
+        nameEls.forEach(el => { el.textContent = 'SIGN IN'; });
+        popoverNameEls.forEach(el => { el.textContent = 'Guest Visitor'; });
+        avatarEls.forEach(el => { el.textContent = 'XP'; });
       }
-
-      // In home.html: Welcome, Rahul
-      const homeGreetingHeadline = document.getElementById('home-greeting-headline');
-      if (homeGreetingHeadline) {
-        homeGreetingHeadline.innerHTML = `Welcome, <span class="gradient-text">${fullName}!</span>`;
-      }
-
-      // In AI Mentor: Namaste, Rahul
-      const aiWelcomeEl = document.getElementById('ai-welcome-msg');
-      if (aiWelcomeEl) {
-        aiWelcomeEl.innerHTML = `Namaste, ${firstName}! I am your TradeXP AI Mentor. I specialize in explaining stock market concepts simply, with Indian market context (NSE/BSE).`;
-      }
-
-      // In Agent: Hello Rahul
-      const agentWelcomeEl = document.getElementById('agent-welcome-msg');
-      if (agentWelcomeEl) {
-        agentWelcomeEl.innerHTML = `Hello ${firstName}! I am your **AI Research Agent**. I can help you analyze companies, compare stocks, evaluate risk profiles, and outline key takeaways.`;
-      }
-
-      // 4. Leaderboard rows
-      const leaderboardUserAv = document.getElementById('leaderboard-user-avatar');
-      const leaderboardUserName = document.getElementById('leaderboard-user-name');
-      if (leaderboardUserAv) leaderboardUserAv.textContent = initials;
-      if (leaderboardUserName) leaderboardUserName.textContent = `${firstName} (You)`;
-
-      const gamesUserCol = document.querySelector('.leaderboard-table .name');
-      if (gamesUserCol && gamesUserCol.textContent.includes('(You)')) {
-        gamesUserCol.textContent = `${fullName} (You)`;
-      }
-
-      // 5. Avatars across all pages
-      document.querySelectorAll('.profile-avatar-btn .avatar-circle, #home-avatar, .sidebar-user-avatar, .tradexp-user-avatar, .user-profile-tile .avatar-circle, .guest-avatar-circle, #dashboard-avatar-circle').forEach(el => {
-        el.textContent = initials;
-      });
-
-      // 6. User role tags
-      document.querySelectorAll('.dropdown-user-level').forEach(el => {
-        el.textContent = `Guest Trader • Session: ${countdownStr}`;
-      });
-      document.querySelectorAll('.tradexp-user-role').forEach(el => {
-        el.textContent = `Guest Trader • ${countdownStr}`;
-      });
-
-      // 7. Bind all logout triggers across all pages
-      document.querySelectorAll('#dashboard-logout-link, .logout-item a, #sidebar-logout-link, #header-logout-btn, #profile-modal-logout-btn, #btn-dashboard-signout').forEach(btn => {
-        btn.onclick = (e) => {
-          e.preventDefault();
-          if (confirm('Are you sure you want to exit your guest session?')) {
-            Auth.logout();
-          }
-        };
-      });
     },
 
-    // 7. Live 1-Second Ticking Monitor
-    initLiveTicker: function() {
-      // Run once immediately
-      this.syncUserAcrossDom();
+    // 10. Update Navigation Elements (Logged in vs Logged out)
+    renderNavAuthStates: function() {
+      const user = this.getCurrentUser();
+      const isDemo = this.isDemoMode();
 
-      // Tick every second
-      setInterval(() => {
-        const user = this.getCurrentUser();
+      // Trigger custom auth event
+      window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: user }));
+
+      // Demo Mode Banner injection if in Demo mode
+      this.renderDemoModeBanner(isDemo);
+
+      // Hero action CTA update on index
+      const heroCtaContainer = document.getElementById('hero-auth-cta-container');
+      if (heroCtaContainer) {
         if (user) {
-          this.syncUserAcrossDom();
+          const firstName = user.name.split(' ')[0] || 'Trader';
+          heroCtaContainer.innerHTML = `
+            <a href="dashboard.html" class="btn btn-primary" style="padding: 14px 32px; font-size: 1.05rem;">
+              <span>Go to Dashboard (${firstName})</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+            <a href="#overview" class="btn btn-secondary" style="padding: 14px 28px;">
+              <span>Explore TradeXP</span>
+            </a>
+          `;
         } else {
-          // If session just expired while user is on page
-          const raw = localStorage.getItem(STORAGE_SESSION_KEY);
-          if (raw) {
-            localStorage.removeItem(STORAGE_SESSION_KEY);
-            window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: null }));
-            const currentPath = window.location.pathname.toLowerCase();
-            const isIndex = currentPath.endsWith('index.html') || currentPath.endsWith('/') || currentPath === '';
-            if (isIndex) {
-              this.renderNavAuthStates();
-              this.openGuestModal('Your 120-minute guest session has expired. Enter your name to explore again.');
-            } else {
-              window.location.href = 'index.html?expired=1';
-            }
+          heroCtaContainer.innerHTML = `
+            <button type="button" class="btn btn-primary" id="btn-hero-start-learning" style="padding: 14px 32px; font-size: 1.05rem;">
+              <span>Start Learning</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+            <a href="#overview" class="btn btn-secondary" style="padding: 14px 28px;">
+              <span>Explore TradeXP</span>
+            </a>
+          `;
+          const btnHeroStart = document.getElementById('btn-hero-start-learning');
+          if (btnHeroStart) {
+            btnHeroStart.addEventListener('click', () => {
+              this.openLoginDrawer({ featureName: 'TradeXP Academy & Courses' });
+            });
           }
         }
-      }, 1000);
+      }
     },
 
-    // 8. Cross-Tab Storage Event Synchronization
-    initStorageListener: function() {
-      window.addEventListener('storage', (e) => {
-        if (e.key === STORAGE_SESSION_KEY) {
-          this.renderNavAuthStates();
-          this.syncUserAcrossDom();
-          
-          if (!e.newValue) {
-            // Logged out in another tab
-            const currentPath = window.location.pathname.toLowerCase();
-            const isIndex = currentPath.endsWith('index.html') || currentPath.endsWith('/') || currentPath === '';
-            if (!isIndex) {
-              window.location.href = 'index.html?guest=1';
-            }
+    // 11. Persistent Demo Mode Notification Banner
+    renderDemoModeBanner: function(isDemo) {
+      let banner = document.getElementById('tradexp-demo-mode-banner');
+      if (isDemo) {
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'tradexp-demo-mode-banner';
+          banner.className = 'tradexp-demo-floating-banner';
+          banner.innerHTML = `
+            <div class="demo-banner-content">
+              <span class="demo-pill-badge">🎮 DEMO MODE</span>
+              <span class="demo-banner-text">You are exploring TradeXP with simulated sandbox data.</span>
+              <button type="button" class="btn-exit-demo" id="btn-exit-demo-banner">Exit Demo</button>
+            </div>
+          `;
+          document.body.appendChild(banner);
+
+          const exitBtn = document.getElementById('btn-exit-demo-banner');
+          if (exitBtn) {
+            exitBtn.addEventListener('click', () => this.exitDemoMode());
           }
         }
-      });
+      } else if (banner) {
+        banner.remove();
+      }
     },
 
-    // 9. Startup Initializer
-    init: function() {
-      // Check query params: ?guest=1 triggers guest modal
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('guest') === '1' && !this.isLoggedIn()) {
-        setTimeout(() => {
-          this.openGuestModal();
-        }, 300);
-      } else if (params.get('expired') === '1') {
-        setTimeout(() => {
-          this.openGuestModal('Your previous guest session expired. Enter your name to begin a new 120-minute session.');
-        }, 300);
+    // 12. Initialization
+    init: async function() {
+      if (this._initialized) return;
+      this._initialized = true;
+
+      // Handle OAuth redirect callback tokens in URL (e.g. #access_token=... or ?code=...)
+      if (window.TradeXPSupabase && window.TradeXPSupabase.isConfigured()) {
+        try {
+          const session = await window.TradeXPSupabase.getSession();
+          if (session && session.user) {
+            const u = session.user;
+            const authenticatedSession = {
+              id: u.id,
+              name: u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Trader',
+              email: u.email,
+              avatar: u.user_metadata?.avatar_url || '',
+              role: u.app_metadata?.role || 'user',
+              isDemo: false,
+              loginTime: Date.now()
+            };
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(authenticatedSession));
+            localStorage.removeItem(STORAGE_DEMO_KEY);
+          }
+        } catch (err) {
+          console.warn('[TradeXP Auth] Session handshake note:', err);
+        }
+
+        // Listen for Supabase auth changes
+        window.TradeXPSupabase.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_IN' && session && session.user) {
+            const u = session.user;
+            const newSession = {
+              id: u.id,
+              name: u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Trader',
+              email: u.email,
+              avatar: u.user_metadata?.avatar_url || '',
+              role: u.app_metadata?.role || 'user',
+              isDemo: false,
+              loginTime: Date.now()
+            };
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(newSession));
+            localStorage.removeItem(STORAGE_DEMO_KEY);
+            this.renderNavAuthStates();
+            this.syncUserAcrossDom();
+          } else if (event === 'SIGNED_OUT') {
+            this.clearSession();
+            this.renderNavAuthStates();
+            this.syncUserAcrossDom();
+          }
+        });
       }
 
       this.renderNavAuthStates();
-      this.initLiveTicker();
-      this.initStorageListener();
+      this.syncUserAcrossDom();
+
+      // Set live clock and session timer interval
+      setInterval(() => {
+        this.syncUserAcrossDom();
+      }, 1000);
     }
   };
 
-  // Auto-init on DOMContentLoaded
+  // Auto-initialize when DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => Auth.init());
   } else {
     Auth.init();
   }
 
-  // Expose to window
   window.TradeXPAuth = Auth;
 
 })(window);

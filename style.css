@@ -4305,34 +4305,21 @@ button, input {
   to   { opacity: 1; }
 }
 
-/* ================= TRADEXP BRANDED OPENING SPLASH SCREEN ================= */
+/* ================= TRADEXP BRANDED PREMIUM OPENING SPLASH SCREEN (PHASE 2) ================= */
 .tradexp-splash-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at center, #FFFFFF 0%, #F7F9FC 70%, #EDF2F7 100%);
+  background: radial-gradient(circle at center, #FFFFFF 0%, #F8FAFC 60%, #EEF2F6 100%);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 99999;
-  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s ease;
+  z-index: 999999;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
   pointer-events: all;
-  animation: splashOverlayFadeOut 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
-}
-
-@keyframes splashOverlayFadeOut {
-  0% {
-    opacity: 1;
-    visibility: visible;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
 }
 
 [data-theme="dark"] .tradexp-splash-overlay {
-  background: radial-gradient(circle at center, #172454 0%, #111C44 70%, #0A112A 100%);
+  background: radial-gradient(circle at center, #172454 0%, #0F172A 70%, #080D1A 100%);
 }
 
 .tradexp-splash-overlay.fade-out {
@@ -4341,105 +4328,200 @@ button, input {
   pointer-events: none !important;
 }
 
+/* Ambient Floating Glowing Particles */
+.splash-ambient-mesh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.splash-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  animation: splashOrbFloat 6s ease-in-out infinite alternate;
+}
+
+.splash-orb.orb-1 {
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, #7C3AED 0%, #2563EB 100%);
+  top: 15%;
+  left: 20%;
+  animation-delay: 0s;
+}
+
+.splash-orb.orb-2 {
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, #06B6D4 0%, #14B8A6 100%);
+  bottom: 20%;
+  right: 25%;
+  animation-delay: -3s;
+}
+
+@keyframes splashOrbFloat {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(25px, -25px) scale(1.15); }
+}
+
 .splash-content {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   position: relative;
-  animation: splashPop 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  z-index: 2;
+  animation: splashContentReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes splashPop {
-  0% { transform: scale(0.85); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
+@keyframes splashContentReveal {
+  0% { transform: translateY(20px) scale(0.92); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 .splash-logo-glow {
   position: absolute;
-  width: 180px;
-  height: 180px;
-  background: radial-gradient(circle, rgba(105, 86, 245, 0.3) 0%, rgba(18, 191, 165, 0) 70%);
-  filter: blur(40px);
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.35) 0%, rgba(20, 184, 166, 0.2) 50%, transparent 75%);
+  filter: blur(45px);
   z-index: 0;
-  animation: glowPulse 1.8s infinite alternate;
+  animation: glowPulse 2.4s infinite alternate ease-in-out;
 }
 
 @keyframes glowPulse {
-  0% { transform: scale(0.9); opacity: 0.6; }
-  100% { transform: scale(1.2); opacity: 1; }
+  0% { transform: scale(0.85); opacity: 0.5; }
+  100% { transform: scale(1.25); opacity: 0.95; }
 }
 
 .splash-logo-mark {
   position: relative;
   z-index: 2;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+  width: 84px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.splash-svg {
-  width: 72px;
-  height: 72px;
-  filter: drop-shadow(0 10px 25px rgba(105, 86, 245, 0.3));
+.splash-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 24px rgba(20, 184, 166, 0.45));
+  animation: logoBreath 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes logoBreath {
+  0% { transform: translateY(0); filter: drop-shadow(0 6px 18px rgba(20, 184, 166, 0.4)); }
+  100% { transform: translateY(-4px); filter: drop-shadow(0 12px 28px rgba(124, 58, 237, 0.55)); }
 }
 
 .splash-brand-text {
-  font-family: 'Outfit', sans-serif;
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: #18233B;
-  letter-spacing: -0.5px;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 2.7rem;
+  font-weight: 900;
+  color: #0F172A;
+  letter-spacing: -0.03em;
   margin-bottom: 8px;
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 40%, #2563EB 80%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 [data-theme="dark"] .splash-brand-text {
-  color: #FFFFFF;
-}
-  margin-bottom: 12px;
-  position: relative;
-  z-index: 2;
+  background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 40%, #38BDF8 80%, #A855F7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
+.splash-brand-text .brand-accent {
+  background: linear-gradient(135deg, #14B8A6 0%, #06B6D4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle Candlestick Visual Accents */
 .splash-candlestick-strip {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  height: 52px;
-  margin-bottom: 14px;
+  height: 48px;
+  margin: 10px 0 16px;
   position: relative;
   z-index: 2;
 }
 
 .splash-candle {
   width: 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   position: relative;
   transform-origin: bottom;
-  animation: candleGrow 0.6s ease forwards;
+  animation: candleGrow 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .splash-candle.green {
-  background: #12BFA5;
-  box-shadow: 0 0 10px rgba(18, 191, 165, 0.6);
+  background: linear-gradient(to top, #0D9488, #14B8A6);
+  box-shadow: 0 0 12px rgba(20, 184, 166, 0.6);
 }
 
 .splash-candle.red {
-  background: #FF6B87;
-  box-shadow: 0 0 10px rgba(255, 107, 135, 0.6);
+  background: linear-gradient(to top, #E11D48, #FB7185);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
 }
 
 @keyframes candleGrow {
-  0% { transform: scaleY(0); }
-  100% { transform: scaleY(1); }
+  0% { transform: scaleY(0); opacity: 0; }
+  100% { transform: scaleY(1); opacity: 1; }
 }
 
 .splash-tagline {
-  color: #94A3B8;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  color: #64748B;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  margin-bottom: 24px;
   position: relative;
   z-index: 2;
+}
+
+[data-theme="dark"] .splash-tagline {
+  color: #94A3B8;
+}
+
+/* 3-Second Precision Progress Tracker */
+.splash-progress-track {
+  width: 180px;
+  height: 4px;
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+.splash-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2563EB 0%, #7C3AED 40%, #06B6D4 70%, #14B8A6 100%);
+  border-radius: 999px;
+  animation: splashProgressFill 2.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes splashProgressFill {
+  0% { width: 0%; }
+  30% { width: 45%; }
+  75% { width: 85%; }
+  100% { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
