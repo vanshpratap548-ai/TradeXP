@@ -66,8 +66,17 @@ export default async function handler(req, res) {
     const appRole = user.app_metadata?.role || '';
     
     // Server-side authorization check:
-    // 1. Supabase app_metadata.role === 'admin'
-    // 2. OR user email is in ADMIN_EMAILS environment variable
+    // Email must be confirmed (Google OAuth automatically confirms email)
+    const isEmailConfirmed = Boolean(user.email_confirmed_at || user.confirmed_at || user.app_metadata?.provider === 'google');
+    if (!isEmailConfirmed) {
+      return res.status(403).json({
+        authorized: false,
+        error: 'Unverified email address. Access to administrative portal is denied.'
+      });
+    }
+
+    // 1. Supabase app_metadata.role === 'admin' (set via set_admin_role or database admin)
+    // 2. OR verified email matches ADMIN_EMAILS environment variable
     const isRoleAdmin = appRole === 'admin';
     const isEmailAdmin = adminEmails.length > 0 && adminEmails.includes(userEmail);
 
@@ -96,3 +105,4 @@ export default async function handler(req, res) {
     });
   }
 }
+

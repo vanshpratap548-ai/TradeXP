@@ -48,3 +48,4 @@ export default async function handler(req, res) {
     isConfigured: Boolean(supabaseUrl && supabaseAnonKey && supabaseUrl.startsWith('https://'))
   });
 }
+
