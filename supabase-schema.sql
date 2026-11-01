@@ -1,12 +1,12 @@
 -- ================================================================
 -- TRADEXP SUPABASE PRODUCTION DATABASE SCHEMA & RLS SECURITY
--- Run this script in the Supabase SQL Editor (Dashboard > SQL Editor)
+-- File Location: /Users/vanshpratap/Trade-xp project /TradeXP/supabase-schema.sql
 -- ================================================================
 
--- 1. PROFILES TABLE (Stores user learning progress, XP, and profile info)
+-- 1. PROFILES TABLE (Stores user account metadata, XP, and streak)
 create table if not exists public.profiles (
   id uuid references auth.users on delete cascade primary key,
-  email text,
+  email text not null,
   full_name text,
   avatar_url text,
   role text default 'user' check (role in ('user', 'admin')),
@@ -16,7 +16,19 @@ create table if not exists public.profiles (
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
--- 2. PORTFOLIOS TABLE (Isolates Paper Trading Portfolios per Authenticated User)
+-- 2. LEARNING PROGRESS TABLE (Tracks completed lessons, courses, and quiz scores)
+create table if not exists public.learning_progress (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references auth.users on delete cascade not null,
+  lesson_id text not null,
+  course_id text default 'basics',
+  completed boolean default true,
+  quiz_score integer default 100,
+  completed_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  constraint user_lesson_unique unique (user_id, lesson_id)
+);
+
+-- 3. PORTFOLIOS TABLE (Isolates Paper Trading Portfolios per Authenticated User)
 create table if not exists public.portfolios (
   id uuid default gen_random_uuid() primary key,
   user_id uuid references auth.users on delete cascade not null unique,
@@ -31,8 +43,9 @@ create table if not exists public.portfolios (
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ================================================================
 
--- Enable RLS
+-- Enable RLS on all tables
 alter table public.profiles enable row level security;
+alter table public.learning_progress enable row level security;
 alter table public.portfolios enable row level security;
 
 -- PROFILES POLICIES
@@ -46,15 +59,28 @@ create policy "Users can update their own profile"
 
 create policy "Admins can view all profiles"
   on public.profiles for select
-  using (
-    auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
-  );
+  using (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin');
 
 create policy "Admins can update all profiles"
   on public.profiles for update
-  using (
-    auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
-  );
+  using (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin');
+
+-- LEARNING PROGRESS POLICIES
+create policy "Users can read their own learning progress"
+  on public.learning_progress for select
+  using (auth.uid() = user_id);
+
+create policy "Users can insert their own learning progress"
+  on public.learning_progress for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update their own learning progress"
+  on public.learning_progress for update
+  using (auth.uid() = user_id);
+
+create policy "Admins can view all learning progress"
+  on public.learning_progress for select
+  using (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin');
 
 -- PORTFOLIOS POLICIES
 create policy "Users can read their own portfolio"
@@ -71,9 +97,7 @@ create policy "Users can update their own portfolio"
 
 create policy "Admins can view all portfolios"
   on public.portfolios for select
-  using (
-    auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
-  );
+  using (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin');
 
 -- ================================================================
 -- AUTOMATIC USER PROVISIONING TRIGGER (On Google OAuth Signup)
@@ -82,7 +106,7 @@ create policy "Admins can view all portfolios"
 create or replace function public.handle_new_user()
 returns trigger as $$
 begin
-  -- 1. Insert into public.profiles
+  -- 1. Insert or update public.profiles
   insert into public.profiles (id, email, full_name, avatar_url, role)
   values (
     new.id,
@@ -115,8 +139,9 @@ create trigger on_auth_user_created
   for each row execute procedure public.handle_new_user();
 
 -- ================================================================
--- HELPER: PROMOTE USER TO ADMIN (Run manually for your account)
--- Example: select public.set_admin_role('your-google-email@gmail.com');
+-- HELPER FUNCTION: PROMOTE USER TO ADMIN (Server-Enforced Role)
+-- Example usage in SQL Editor:
+-- select public.set_admin_role('your-google-email@gmail.com');
 -- ================================================================
 
 create or replace function public.set_admin_role(user_email text)
@@ -129,12 +154,12 @@ begin
     return 'User not found with email: ' || user_email;
   end if;
 
-  -- Update auth.users app_metadata
+  -- 1. Set role inside auth.users app_metadata (Server JWT claim, unforgeable by client)
   update auth.users
   set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'::jsonb
   where id = target_user_id;
 
-  -- Update profiles table
+  -- 2. Update public.profiles table
   update public.profiles
   set role = 'admin'
   where id = target_user_id;
