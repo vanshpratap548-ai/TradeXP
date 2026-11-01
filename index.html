@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="style.css?v=2.3">
   <link rel="stylesheet" href="auth.css?v=2.3">
   <link rel="stylesheet" href="sidebar-nav.css?v=2.3">
-  <link rel="stylesheet" href="homepage.css?v=2.3">
+  <link rel="stylesheet" href="homepage.css?v=3.0">
 
   <!-- TradingView Lightweight Charts Library (Open Source, Zero Exchange Restrictions) -->
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
@@ -87,41 +87,103 @@
       
       <!-- Left: Logo & Brand -->
       <a href="index.html" class="home-brand" aria-label="TradeXP Homepage">
-        <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="38" height="32">
+        <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="34" height="28">
         <span class="home-brand-text">Trade<span class="brand-accent">XP</span></span>
       </a>
 
-      <!-- Center: Navigation Links -->
+      <!-- Subtle Vertical Divider after Logo -->
+      <div class="nav-vertical-divider" aria-hidden="true"></div>
+
+      <!-- Center: Navigation Links with Exact Reference Colorful Icons -->
       <nav class="home-nav-center" aria-label="Main Navigation">
-        <a href="index.html" class="home-nav-item active">Home</a>
-        <a href="dashboard.html" class="home-nav-item nav-learn">Learn</a>
-        <a href="research.html" class="home-nav-item nav-markets">Markets</a>
-        <a href="paper-trading.html" class="home-nav-item nav-practice">Practice</a>
-        <a href="hub.html" class="home-nav-item nav-tools">Tools</a>
-        <a href="#explore-tradexp" class="home-nav-item nav-community">Community</a>
+        <!-- 1. Home (Active: Soft Lavender Pill + Purple House Icon) -->
+        <a href="index.html" class="home-nav-item active">
+          <svg class="nav-icon nav-icon-purple" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+          </svg>
+          <span>Home</span>
+        </a>
+
+        <!-- 2. Learn (Violet Graduation Cap Icon) -->
+        <a href="dashboard.html" class="home-nav-item nav-learn">
+          <svg class="nav-icon nav-icon-violet" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>Learn</span>
+        </a>
+
+        <!-- 3. Markets (Teal Bar-Chart Icon) -->
+        <a href="research.html" class="home-nav-item nav-markets">
+          <svg class="nav-icon nav-icon-teal" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Markets</span>
+        </a>
+
+        <!-- 4. Practice (Purple Gamepad Icon) -->
+        <a href="paper-trading.html" class="home-nav-item nav-practice">
+          <svg class="nav-icon nav-icon-purple" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4m-2-2v4m7-1h.01m3-2h.01"></path>
+          </svg>
+          <span>Practice</span>
+        </a>
+
+        <!-- 5. Tools (Cyan Layers Icon) -->
+        <a href="hub.html" class="home-nav-item nav-tools">
+          <svg class="nav-icon nav-icon-cyan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span>Tools</span>
+        </a>
+
+        <!-- 6. Community (Blue People Icon) -->
+        <a href="#explore-tradexp" class="home-nav-item nav-community">
+          <svg class="nav-icon nav-icon-blue" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Community</span>
+        </a>
       </nav>
+
+      <!-- Subtle Vertical Divider before Right Controls -->
+      <div class="nav-vertical-divider" aria-hidden="true"></div>
 
       <!-- Right: Header Actions -->
       <div class="home-nav-right">
         
-        <!-- Search Icon Trigger -->
-        <a href="research.html" class="home-icon-btn" id="header-search-btn" title="Search Indian Stocks &amp; Markets" aria-label="Search markets and stocks">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <!-- Search Icon Trigger (Soft Circular Button) -->
+        <a href="research.html" class="home-icon-btn search-circular-btn" id="header-search-btn" title="Search Indian Stocks &amp; Markets" aria-label="Search markets and stocks">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </a>
 
-        <!-- Session Timer Pill -->
+        <!-- Session Timer Pill (Elegant Lavender Pill with Purple Stopwatch) -->
         <div class="home-session-pill" id="home-session-pill" title="Active Guest Session Countdown">
-          <span class="session-timer-icon">⏱️</span>
-          <span class="session-timer-text"><span class="guest-countdown-timer" id="hero-countdown-timer">01:59:45</span></span>
+          <svg class="session-stopwatch-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="5" x2="12" y2="2"></line>
+            <path d="M5 3L2 6"></path>
+            <path d="M22 6L19 3"></path>
+          </svg>
+          <span class="session-timer-text"><span class="guest-countdown-timer" id="hero-countdown-timer">00:00:00</span></span>
         </div>
 
-        <!-- Notification Icon -->
-        <button type="button" class="home-icon-btn notif-btn" id="header-notif-btn" title="Notifications" aria-label="Notifications">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <!-- Notification Icon (Soft Circular Button with Red Badge Dot) -->
+        <button type="button" class="home-icon-btn notif-btn notif-circular-btn" id="header-notif-btn" title="Notifications" aria-label="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
           <span class="notif-badge-dot"></span>
         </button>
 
-        <!-- User Profile Chip with Name & Dropdown Arrow -->
+        <!-- User Profile Chip with Cyan/Blue Avatar Circle, Name & Dropdown Arrow -->
         <div class="home-user-chip-wrapper" id="home-user-chip-wrapper">
           <div class="home-user-chip" id="home-user-chip" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" title="Account Menu">
             <div class="user-avatar-circle" id="home-user-avatar">VP</div>
