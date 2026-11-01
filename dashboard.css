@@ -11,7 +11,7 @@
   background-image: var(--bg-gradient);
   background-attachment: fixed;
   overflow-x: hidden;
-  padding-top: 0;
+  padding-top: 104px; /* Comfortable offset for 60px floating glass navbar with 14px top margin */
   min-height: 100vh;
 }
 

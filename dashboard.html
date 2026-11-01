@@ -21,108 +21,153 @@
   <link rel="stylesheet" href="dashboard.css?v=2.2">
   <link rel="stylesheet" href="arena.css?v=2.2">
   <link rel="stylesheet" href="sidebar-nav.css?v=2.2">
-  <link rel="stylesheet" href="homepage.css?v=3.0">
 </head>
 <body class="dashboard-body">
 
-  <!-- ================= SECTION 1 — HEADER (EXACT SAME AS HOMEPAGE) ================= -->
-  <header class="home-floating-header" id="home-header">
-    <div class="home-header-inner container">
+  <!-- ================= TOP NAVIGATION (FLOATING PILL NAVBAR MATCHING REFERENCE PHOTO EXACTLY) ================= -->
+  <nav class="navbar tradexp-floating-nav" id="dashboard-navbar" role="navigation" aria-label="Main Navigation">
+    <div class="container navbar-container">
       
-      <!-- Left: Logo & Brand -->
-      <a href="index.html" class="home-brand" aria-label="TradeXP Homepage">
-        <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="34" height="28">
-        <span class="home-brand-text">Trade<span class="brand-accent">XP</span></span>
-      </a>
+      <!-- LEFT: TradeXP Logo & Brand -->
+      <div class="logo-group">
+        <a href="index.html" class="logo" id="dashboard-logo" aria-label="TradeXP Homepage">
+          <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="38" height="32">
+          <span class="logo-text">Trade<span class="logo-accent">XP</span></span>
+        </a>
+      </div>
 
-      <!-- Subtle Vertical Divider after Logo -->
-      <div class="nav-vertical-divider" aria-hidden="true"></div>
-
-      <!-- Center: Navigation Links with Exact Reference Colorful Icons -->
-      <nav class="home-nav-center" aria-label="Main Navigation">
-        <!-- 1. Home (Purple House Icon) -->
-        <a href="index.html" class="home-nav-item">
-          <svg class="nav-icon nav-icon-purple" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-          </svg>
+      <!-- CENTER: Primary Navigation Links & Mega Dropdown Menus (Home, Learn v, Markets v, Practice v) -->
+      <div class="nav-links-desktop" role="menubar">
+        <!-- 1. Home Link -->
+        <a href="index.html" class="nav-link" role="menuitem">
           <span>Home</span>
         </a>
 
-        <!-- 2. Learn (ACTIVE ON LEARNING DASHBOARD: Soft Lavender Pill + Violet Graduation Cap Icon) -->
-        <a href="dashboard.html" class="home-nav-item nav-learn active">
-          <svg class="nav-icon nav-icon-violet" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-          </svg>
-          <span>Learn</span>
-        </a>
+        <!-- 2. Learn Mega Menu Item (ACTIVE PILL WITH MINT BORDER IN LEARNING DASHBOARD) -->
+        <div class="nav-mega-item" data-menu="learn">
+          <button type="button" class="nav-link nav-mega-trigger active" aria-haspopup="true" aria-expanded="false" id="mega-trigger-learn">
+            <span>Learn</span>
+            <svg class="mega-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="tradexp-mega-menu glass-panel" id="mega-menu-learn" role="menu" aria-labelledby="mega-trigger-learn">
+            <div class="mega-menu-grid">
+              <a href="#courses-catalog-section" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-purple">📚</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Interactive Courses</div>
+                  <div class="mega-card-desc">Gamified modules from rookie basics to advanced strategies</div>
+                </div>
+              </a>
+              <a href="hub.html" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-emerald">🎬</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Learning Hub</div>
+                  <div class="mega-card-desc">Curated video library, technicals, and fundamental deep-dives</div>
+                </div>
+              </a>
+              <a href="assessment.html" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-gold">📝</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Assessments</div>
+                  <div class="mega-card-desc">Test market knowledge, earn certifications &amp; XP streak badges</div>
+                </div>
+              </a>
+              <a href="ai.html" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-cyan">🤖</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">AI Mentor</div>
+                  <div class="mega-card-desc">24/7 intelligent conversational trading tutor for Indian markets</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
 
-        <!-- 3. Markets (Teal Bar-Chart Icon) -->
-        <a href="research.html" class="home-nav-item nav-markets">
-          <svg class="nav-icon nav-icon-teal" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-          <span>Markets</span>
-        </a>
+        <!-- 3. Markets Mega Menu Item -->
+        <div class="nav-mega-item" data-menu="markets">
+          <button type="button" class="nav-link nav-mega-trigger" aria-haspopup="true" aria-expanded="false" id="mega-trigger-markets">
+            <span>Markets</span>
+            <svg class="mega-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="tradexp-mega-menu glass-panel" id="mega-menu-markets" role="menu" aria-labelledby="mega-trigger-markets">
+            <div class="mega-menu-grid">
+              <a href="research.html" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-cyan">📈</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Research Terminal</div>
+                  <div class="mega-card-desc">NSE &amp; BSE company research, live ratios, charts &amp; financial metrics</div>
+                </div>
+              </a>
+              <a href="research.html" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-emerald">🔍</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Stock Explorer</div>
+                  <div class="mega-card-desc">Screen top Indian equities by sector, valuation, and momentum</div>
+                </div>
+              </a>
+              <a href="research.html" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-purple">🏢</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Company Analysis</div>
+                  <div class="mega-card-desc">Quarterly performance, balance sheet health &amp; shareholding trends</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
 
-        <!-- 4. Practice (Purple Gamepad Icon) -->
-        <a href="paper-trading.html" class="home-nav-item nav-practice">
-          <svg class="nav-icon nav-icon-purple" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
-            <path d="M6 12h4m-2-2v4m7-1h.01m3-2h.01"></path>
-          </svg>
-          <span>Practice</span>
-        </a>
+        <!-- 4. Practice Mega Menu Item -->
+        <div class="nav-mega-item" data-menu="practice">
+          <button type="button" class="nav-link nav-mega-trigger" aria-haspopup="true" aria-expanded="false" id="mega-trigger-practice">
+            <span>Practice</span>
+            <svg class="mega-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="tradexp-mega-menu glass-panel" id="mega-menu-practice" role="menu" aria-labelledby="mega-trigger-practice">
+            <div class="mega-menu-grid">
+              <a href="paper-trading.html" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-emerald">💼</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Paper Trading</div>
+                  <div class="mega-card-desc">Simulated ₹10 Lakh portfolio sandbox with realistic order execution</div>
+                </div>
+              </a>
+              <a href="paper-trading.html#arena" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-purple">⚔️</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Trading Arena</div>
+                  <div class="mega-card-desc">P2P trading duels, weekly league leaderboards &amp; peer competitions</div>
+                </div>
+              </a>
+              <a href="paper-trading.html#challenges" class="mega-card" role="menuitem">
+                <div class="mega-icon-wrap icon-gold">🏆</div>
+                <div class="mega-card-content">
+                  <div class="mega-card-title">Trading Challenges</div>
+                  <div class="mega-card-desc">Interactive pattern battles, trend quizzes &amp; daily market sprint</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
 
-        <!-- 5. Tools (Cyan Layers Icon) -->
-        <a href="hub.html" class="home-nav-item nav-tools">
-          <svg class="nav-icon nav-icon-cyan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 17 12 22 22 17"></polyline>
-            <polyline points="2 12 12 17 22 12"></polyline>
-          </svg>
-          <span>Tools</span>
-        </a>
+      </div>
 
-        <!-- 6. Community (Blue People Icon) -->
-        <a href="index.html#explore-tradexp" class="home-nav-item nav-community">
-          <svg class="nav-icon nav-icon-blue" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-          <span>Community</span>
-        </a>
-      </nav>
-
-      <!-- Subtle Vertical Divider before Right Controls -->
-      <div class="nav-vertical-divider" aria-hidden="true"></div>
-
-      <!-- Right: Header Actions -->
-      <div class="home-nav-right">
+      <!-- RIGHT: Session Timer, Theme Toggle, Notification Bell, User Profile & Hamburger -->
+      <div class="nav-actions-wrapper">
         
-        <!-- Search Icon Trigger (Soft Circular Button) -->
-        <a href="research.html" class="home-icon-btn search-circular-btn" id="header-search-btn" title="Search Indian Stocks &amp; Markets" aria-label="Search markets and stocks">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </a>
-
-        <!-- Session Timer Pill (Elegant Lavender Pill with Purple Stopwatch) -->
-        <div class="home-session-pill guest-session-timer-badge" id="dashboard-guest-timer" title="Active Guest Session Countdown" aria-label="Session time remaining">
-          <svg class="session-stopwatch-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <!-- Live Guest Session Countdown Badge (Lavender Pill Matches Reference) -->
+        <div class="guest-session-timer-badge" id="dashboard-guest-timer" title="Guest Session Remaining" aria-label="Session time remaining">
+          <svg class="session-stopwatch-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="13" r="8"></circle>
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="5" x2="12" y2="2"></line>
             <path d="M5 3L2 6"></path>
             <path d="M22 6L19 3"></path>
           </svg>
-          <span class="session-timer-text"><strong class="guest-countdown-timer" id="dashboard-session-timer">02:00:00</strong></span>
+          <strong class="guest-countdown-timer" id="dashboard-session-timer">00:00:00</strong>
         </div>
 
-        <!-- Theme Toggle Circular Button -->
-        <button id="theme-toggle" class="home-icon-btn theme-toggle-circular-btn" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+        <!-- Theme Toggle Circular Button (Moon Icon in Light Mode) -->
+        <button id="theme-toggle" class="header-action-btn theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
           <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -139,12 +184,12 @@
           </svg>
         </button>
 
-        <!-- Notification Icon (Soft Circular Button with Red Badge Dot & Dropdown) -->
+        <!-- Notification Bell Trigger & Dropdown (Circular Button with Badge 1) -->
         <div class="notification-bell-wrap" style="position: relative;">
-          <button type="button" class="home-icon-btn notif-btn notif-circular-btn notification-bell" id="notification-trigger" title="Notifications" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-            <span class="notif-badge-dot notification-badge" id="notif-badge"></span>
-          </button>
+          <div class="header-action-btn notification-bell" id="notification-trigger" title="Notifications" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="View notifications">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span class="notification-badge" id="notif-badge">1</span>
+          </div>
           
           <!-- Dropdown Notifications Menu -->
           <div class="notification-dropdown glass-panel" id="notification-dropdown" role="menu">
@@ -170,51 +215,40 @@
           </div>
         </div>
 
-        <!-- User Profile Chip with Cyan/Blue Avatar Circle, Name & Dropdown Arrow -->
-        <div class="home-user-chip-wrapper profile-dropdown-wrapper" id="profile-trigger">
-          <div class="home-user-chip profile-avatar-btn" id="dashboard-user-chip" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" title="Account Menu">
-            <div class="user-avatar-circle avatar-circle" id="dashboard-avatar-circle">VP</div>
-            <span class="user-name-text profile-name-span" id="dashboard-profile-name">VANSH</span>
-            <svg class="dropdown-chevron chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
+        <!-- User Profile Dropdown Pill (GT Avatar Circle + Trader + Chevron Matches Reference) -->
+        <div class="profile-dropdown-wrapper" id="profile-trigger">
+          <button type="button" class="profile-avatar-btn" id="dashboard-user-chip" aria-label="User profile menu" aria-haspopup="true" aria-expanded="false" title="Account Menu">
+            <div class="avatar-circle" id="dashboard-avatar-circle">GT</div>
+            <span class="profile-name-span" id="dashboard-profile-name">Trader</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron-icon" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
           
-          <!-- User Profile Popover -->
-          <div class="profile-dropdown glass-panel home-user-popover" id="profile-dropdown" role="menu">
-            <div class="popover-user-info">
-              <div class="popover-name dropdown-user-name" id="dropdown-user-name">Vansh Pratap</div>
-              <div class="popover-status dropdown-user-level">🟢 Level 1: Rookie Trader</div>
+          <div class="profile-dropdown glass-panel" id="profile-dropdown" role="menu">
+            <div class="profile-dropdown-header">
+              <p class="dropdown-user-name" id="dropdown-user-name">Guest Trader</p>
+              <p class="dropdown-user-level">Level 1: Rookie Trader</p>
             </div>
-            <div class="popover-divider"></div>
-            <a href="index.html" class="popover-item" role="menuitem">
-              <span>🏠</span> Home
-            </a>
-            <a href="dashboard.html" class="popover-item" role="menuitem">
-              <span>🎓</span> Interactive Academy
-            </a>
-            <a href="paper-trading.html" class="popover-item" role="menuitem">
-              <span>💼</span> Paper Simulator
-            </a>
-            <a href="home.html" class="popover-item" role="menuitem">
-              <span>📊</span> Financial Workspace
-            </a>
-            <a href="#" class="popover-item" id="header-settings-trigger" role="menuitem">
-              <span>⚙️</span> Settings
-            </a>
-            <div class="popover-divider"></div>
-            <button type="button" class="popover-item logout-item" id="dashboard-logout-link" role="menuitem">
-              <span>🚪</span> Sign Out
-            </button>
+            <ul class="profile-dropdown-links">
+              <li><a href="index.html" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg> Home</a></li>
+              <li><a href="dashboard.html" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg> Interactive Academy</a></li>
+              <li><a href="paper-trading.html" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg> Paper Simulator</a></li>
+              <li><a href="research.html" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg> Research Terminal</a></li>
+              <li><a href="#" id="header-settings-trigger" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> Settings</a></li>
+              <li class="logout-item"><button type="button" id="dashboard-logout-link" role="menuitem" style="background: none; border: none; width: 100%; text-align: left; display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: inherit; cursor: pointer; color: inherit; padding: 0;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Sign Out</button></li>
+            </ul>
           </div>
         </div>
 
-        <!-- TradeXP Hamburger Menu Drawer Trigger -->
-        <button type="button" class="home-hamburger-btn tradexp-hamburger-btn" id="dashboard-hamburger-btn" aria-label="Open Navigation Menu" title="Open Navigation Menu" data-tradexp-drawer-trigger>
-          <span></span><span></span><span></span>
+        <!-- TradeXP Hamburger Menu Drawer Trigger (Circular Button with 3 Bars) -->
+        <button type="button" class="header-action-btn tradexp-hamburger-btn" id="dashboard-hamburger-btn" aria-label="Open Navigation Menu" title="Open Navigation Menu" data-tradexp-drawer-trigger>
+          <span></span>
+          <span></span>
+          <span></span>
         </button>
 
       </div>
     </div>
-  </header>
+  </nav>
 
   <!-- ================= MAIN DASHBOARD CONTAINER ================= -->
   <main class="dashboard-container">
@@ -1667,19 +1701,5 @@
   <script src="dashboard.js?v=2.2"></script>
   <script src="arena.js?v=2.2"></script>
   <script src="sidebar-nav.js?v=2.2"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const header = document.getElementById('home-header');
-      if (header) {
-        window.addEventListener('scroll', () => {
-          if (window.scrollY > 40) {
-            header.classList.add('is-scrolled');
-          } else {
-            header.classList.remove('is-scrolled');
-          }
-        }, { passive: true });
-      }
-    });
-  </script>
 </body>
 </html>
