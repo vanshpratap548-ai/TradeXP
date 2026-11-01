@@ -115,7 +115,7 @@
     },
 
     // Sign in with Google OAuth using current origin as redirect
-    signInWithGoogle: async function(returnPath) {
+    signInWithGoogle: async function(returnPath, options = {}) {
       await fetchAuthConfig();
       const client = initSupabase();
       if (!client) {
@@ -129,13 +129,16 @@
         const targetPath = returnPath || 'dashboard.html';
         const redirectTo = new URL(targetPath, window.location.origin).href;
         
+        // Force account selection screen to prevent getting stuck in a single Google account loop
+        const promptOption = options.forceSwitch ? 'select_account' : (options.prompt || 'select_account');
+
         const { data, error } = await client.auth.signInWithOAuth({
           provider: 'google',
           options: {
             redirectTo: redirectTo,
             queryParams: {
               access_type: 'offline',
-              prompt: 'consent'
+              prompt: promptOption
             }
           }
         });
@@ -148,16 +151,119 @@
       }
     },
 
-    // Sign out from Supabase
+    // Switch Google account (clears local session first, then prompts account selection)
+    switchGoogleAccount: async function(returnPath) {
+      await this.signOut();
+      return await this.signInWithGoogle(returnPath, { forceSwitch: true });
+    },
+
+    // Sign in with Email and Password
+    signInWithEmail: async function(email, password) {
+      await fetchAuthConfig();
+      const client = initSupabase();
+      if (!client) {
+        return {
+          success: false,
+          error: 'Supabase credentials are not configured in Vercel.'
+        };
+      }
+
+      try {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const { data, error } = await client.auth.signInWithPassword({
+          email: cleanEmail,
+          password: String(password || '')
+        });
+
+        if (error) throw error;
+        return { success: true, data };
+      } catch (err) {
+        console.error('[TradeXP Supabase] Email sign-in error:', err);
+        let msg = err.message || 'Invalid email or password.';
+        if (msg.includes('Invalid login credentials')) {
+          msg = 'Invalid email or password. Please verify your credentials or create an account.';
+        } else if (msg.includes('Email not confirmed')) {
+          msg = 'Please confirm your email address by clicking the link sent to your inbox.';
+        }
+        return { success: false, error: msg };
+      }
+    },
+
+    // Sign up with Email, Password, and Full Name
+    signUpWithEmail: async function(email, password, fullName) {
+      await fetchAuthConfig();
+      const client = initSupabase();
+      if (!client) {
+        return {
+          success: false,
+          error: 'Supabase credentials are not configured in Vercel.'
+        };
+      }
+
+      try {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const cleanName = String(fullName || '').trim() || cleanEmail.split('@')[0];
+
+        const { data, error } = await client.auth.signUp({
+          email: cleanEmail,
+          password: String(password || ''),
+          options: {
+            data: {
+              full_name: cleanName,
+              name: cleanName
+            }
+          }
+        });
+
+        if (error) throw error;
+        return { success: true, data };
+      } catch (err) {
+        console.error('[TradeXP Supabase] Sign-up error:', err);
+        let msg = err.message || 'Failed to create account.';
+        if (msg.includes('User already registered')) {
+          msg = 'An account with this email already exists. Please log in instead.';
+        } else if (msg.includes('Password should be at least')) {
+          msg = 'Password should be at least 6 characters long.';
+        }
+        return { success: false, error: msg };
+      }
+    },
+
+    // Send Password Reset Email
+    resetPassword: async function(email) {
+      await fetchAuthConfig();
+      const client = initSupabase();
+      if (!client) return { success: false, error: 'Supabase is not configured.' };
+
+      try {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const redirectTo = new URL('index.html', window.location.origin).href;
+        const { data, error } = await client.auth.resetPasswordForEmail(cleanEmail, {
+          redirectTo: redirectTo
+        });
+        if (error) throw error;
+        return { success: true, message: 'Password reset link sent to your email.' };
+      } catch (err) {
+        return { success: false, error: err.message || 'Could not send reset email.' };
+      }
+    },
+
+    // Sign out from Supabase (global revoke + clear local storage)
     signOut: async function() {
       const client = initSupabase();
       if (client) {
         try {
-          await client.auth.signOut();
+          await client.auth.signOut({ scope: 'global' });
         } catch (err) {
-          console.warn('[TradeXP Supabase] Sign-out warning:', err);
+          try {
+            await client.auth.signOut();
+          } catch (e) {}
         }
       }
+      try {
+        localStorage.removeItem('tradexp_supabase_auth');
+        sessionStorage.removeItem('tradexp_supabase_auth');
+      } catch (e) {}
       return { success: true };
     },
 

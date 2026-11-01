@@ -1,11 +1,13 @@
 /* 
 ================================================================
-   TRADEXP SECURE AUTHENTICATION & SESSION CONTROLLER
-   - Supabase Auth as single source of truth (Google OAuth)
-   - Isolated Guest Demo Mode (clearly labeled, namespaced sandbox)
-   - Slide-in Right Login Panel (Desktop) & Bottom Sheet (Mobile)
-   - Route Protection Guard with Attempted Feature Context
-   - Universal DOM Synchronization (Navbar, Profiles, Timers)
+   TRADEXP SECURE AUTHENTICATION & SESSION CONTROLLER (V3.0)
+   - Supabase Auth as single source of truth (Google OAuth & Email/Password)
+   - Separate Login & Sign Up experiences with smooth tab transitions
+   - Stuck Google Account / Sign-In Loop recovery (select_account prompt)
+   - Switch Google Account and Cancel Sign-In controls
+   - Unbreakable Page Scrolling (safe modal lock / unlock)
+   - Smart Navbar State (Login/Sign Up when logged out, Profile when logged in)
+   - Universal DOM Synchronization & 60-Second Real-Time Telemetry
    - Global API: window.TradeXPAuth
 ================================================================
 */
@@ -38,7 +40,7 @@
 
   const Auth = {
     _initialized: false,
-    _authStateListeners: [],
+    _authTimeout: null,
 
     // 1. Session Retrieval & Validation
     getCurrentUser: function() {
@@ -58,7 +60,7 @@
           return session;
         }
 
-        // Authenticated Supabase session
+        // Authenticated Supabase session: requires valid id and email
         if (session.id && session.email) {
           return session;
         }
@@ -82,7 +84,6 @@
     isAdmin: function() {
       const user = this.getCurrentUser();
       if (!user || user.isDemo) return false;
-      // Admin verification: must be authenticated and carry verified admin role
       return user.role === 'admin' || (user.app_metadata && user.app_metadata.role === 'admin');
     },
 
@@ -110,12 +111,32 @@
       return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
     },
 
-    // 2. Clear Session State
+    // 2. Clear Session State (Total Clean-Up)
     clearSession: function() {
       localStorage.removeItem(STORAGE_SESSION_KEY);
       localStorage.removeItem(STORAGE_DEMO_KEY);
       sessionStorage.removeItem('tradexp_admin_auth');
+      sessionStorage.removeItem('tradexp_session_id');
+
+      // Clear cached DOM state immediately to prevent stale displays (e.g. Khushi)
+      this.resetUserDisplayDom();
       window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: null }));
+    },
+
+    resetUserDisplayDom: function() {
+      const nameEls = document.querySelectorAll('#home-user-name, .current-user-display-name, .nav-user-name, #dashboard-profile-name');
+      const avatarEls = document.querySelectorAll('#home-user-avatar, .user-avatar-circle, #dashboard-avatar-circle');
+      const popoverNameEls = document.querySelectorAll('#popover-full-name, #dropdown-user-name');
+      const popoverEmailEls = document.querySelectorAll('#popover-user-email, .popover-email');
+      const popoverStatusEls = document.querySelectorAll('.popover-status');
+
+      nameEls.forEach(el => { el.textContent = 'LOG IN'; });
+      popoverNameEls.forEach(el => { el.textContent = 'Guest Visitor'; });
+      popoverEmailEls.forEach(el => { el.style.display = 'none'; el.textContent = ''; });
+      avatarEls.forEach(el => { el.innerHTML = 'XP'; });
+      popoverStatusEls.forEach(el => {
+        el.innerHTML = '<span style="color:#94A3B8;">●</span> Not Signed In';
+      });
     },
 
     // 3. Start Isolated Guest Demo Mode
@@ -152,7 +173,6 @@
     // 4. Exit Demo Mode
     exitDemoMode: function() {
       this.clearSession();
-      // Remove demo-specific cached sandbox data
       try {
         localStorage.removeItem('tradexp_demo_portfolio');
         localStorage.removeItem('tradexp_demo_watchlist');
@@ -161,8 +181,8 @@
       window.location.href = 'index.html';
     },
 
-    // 5. Sign In With Google via Supabase OAuth
-    signInWithGoogle: async function(returnUrl) {
+    // 5. Google Sign In with explicit account picker
+    signInWithGoogle: async function(returnUrl, options = {}) {
       if (window.TradeXPSupabase) {
         await window.TradeXPSupabase.ready();
       }
@@ -174,7 +194,17 @@
       }
 
       const redirectTarget = returnUrl || window.location.pathname;
-      return await window.TradeXPSupabase.signInWithGoogle(redirectTarget);
+      return await window.TradeXPSupabase.signInWithGoogle(redirectTarget, options);
+    },
+
+    // Switch Google Account
+    switchGoogleAccount: async function(returnUrl) {
+      if (window.TradeXPSupabase) {
+        await window.TradeXPSupabase.ready();
+      }
+      this.clearSession();
+      const redirectTarget = returnUrl || window.location.pathname;
+      return await window.TradeXPSupabase.switchGoogleAccount(redirectTarget);
     },
 
     // 6. Complete Logout
@@ -183,10 +213,12 @@
         await window.TradeXPSupabase.signOut();
       }
       this.clearSession();
+      this.restorePageScroll();
+      this.renderNavAuthStates();
       window.location.href = redirectUrl || 'index.html';
     },
 
-    // 7. Premium Slide-In Authentication Drawer
+    // 7. Inject Separate Login & Sign Up Drawer Modal
     injectLoginDrawer: function() {
       if (document.getElementById('tradexp-auth-drawer-root')) return;
 
@@ -195,7 +227,7 @@
           <div class="auth-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="auth-drawer-title">
             
             <!-- Close Button -->
-            <button type="button" class="auth-drawer-close-btn" id="auth-drawer-close" aria-label="Close login panel">
+            <button type="button" class="auth-drawer-close-btn" id="auth-drawer-close" aria-label="Close authentication panel">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -205,18 +237,18 @@
             <!-- Brand Header -->
             <div class="auth-drawer-header">
               <div class="auth-drawer-logo-badge">
-                <img src="logo.png?v=2" alt="TradeXP Logo" width="40" height="34" class="tradexp-brand-icon">
+                <img src="logo.png?v=2" alt="TradeXP Logo" width="38" height="32" class="tradexp-brand-icon">
               </div>
-              <h2 class="auth-drawer-title" id="auth-drawer-title">Welcome to Trade<span style="color: #12BFA5;">XP</span></h2>
-              <p class="auth-drawer-subtitle">Your financial learning journey starts here.</p>
+              <h2 class="auth-drawer-title" id="auth-drawer-title">Trade<span style="color: #2563EB;">XP</span> Platform</h2>
+              <p class="auth-drawer-subtitle" id="auth-drawer-subtitle">Your gateway to financial learning &amp; paper trading.</p>
             </div>
 
-            <!-- Protected Feature Context Banner (Shown when redirected from a feature) -->
+            <!-- Protected Feature Context Banner -->
             <div id="auth-drawer-context" class="auth-feature-context hidden">
               <div class="feature-context-icon">🔒</div>
               <div class="feature-context-text">
-                <strong id="auth-feature-name">Protected Feature</strong>
-                <span>Please sign in or launch the Demo Sandbox to access this module.</span>
+                <strong id="auth-feature-name">Protected Module</strong>
+                <span>Sign in or create an account to access this tool.</span>
               </div>
             </div>
 
@@ -225,11 +257,20 @@
               <span id="auth-drawer-alert-text"></span>
             </div>
 
-            <!-- Authentication Actions -->
-            <div class="auth-drawer-actions">
-              
-              <!-- 1. Google OAuth Button -->
-              <button type="button" class="btn-auth-google" id="btn-auth-google">
+            <!-- Interactive Tab Navigation -->
+            <div class="auth-tabs-nav" role="tablist">
+              <button type="button" class="auth-tab-pill active" id="tab-btn-login" data-auth-tab="login" role="tab" aria-selected="true">
+                Log In
+              </button>
+              <button type="button" class="auth-tab-pill" id="tab-btn-signup" data-auth-tab="signup" role="tab" aria-selected="false">
+                Sign Up
+              </button>
+            </div>
+
+            <!-- ================= VIEW 1: LOGIN (EXISTING USERS) ================= -->
+            <div class="auth-form-view active" id="auth-view-login">
+              <!-- Google Login -->
+              <button type="button" class="btn-auth-google" id="btn-auth-google-login">
                 <svg class="google-svg-icon" viewBox="0 0 24 24" width="20" height="20">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -239,28 +280,130 @@
                 <span>Continue with Google</span>
               </button>
 
+              <div style="display: flex; justify-content: center; margin-top: 8px;">
+                <button type="button" class="auth-link-btn" id="btn-switch-google-account" style="font-size: 0.82rem;">
+                  🔄 Switch Google Account
+                </button>
+              </div>
+
+              <div class="auth-drawer-divider">
+                <span>or sign in with email</span>
+              </div>
+
+              <!-- Email Login Form -->
+              <form id="form-login-email" novalidate>
+                <div class="auth-input-group">
+                  <label class="auth-input-label" for="login-email-input">Email Address</label>
+                  <div class="auth-input-wrap">
+                    <input type="email" class="auth-input-field" id="login-email-input" placeholder="trader@example.com" required autocomplete="email">
+                  </div>
+                </div>
+
+                <div class="auth-input-group" style="margin-bottom: 8px;">
+                  <label class="auth-input-label" for="login-pwd-input">Password</label>
+                  <div class="auth-input-wrap">
+                    <input type="password" class="auth-input-field" id="login-pwd-input" placeholder="Enter your password" required autocomplete="current-password">
+                    <button type="button" class="auth-password-toggle-btn" id="btn-toggle-login-pwd" aria-label="Toggle password visibility">👁️</button>
+                  </div>
+                </div>
+
+                <div class="auth-alt-row">
+                  <span></span>
+                  <button type="button" class="auth-link-btn" id="btn-forgot-password">Forgot Password?</button>
+                </div>
+
+                <button type="submit" class="btn-auth-submit" id="btn-submit-login">
+                  <span>Sign In</span>
+                </button>
+              </form>
+
+              <div class="auth-switch-prompt">
+                Don't have an account? 
+                <button type="button" class="auth-link-btn" id="link-goto-signup" style="font-weight: 700;">Sign Up</button>
+              </div>
+
               <div class="auth-drawer-divider">
                 <span>or explore without an account</span>
               </div>
 
-              <!-- 2. Guest Demo Mode Button -->
-              <button type="button" class="btn-auth-demo" id="btn-auth-demo">
+              <button type="button" class="btn-auth-demo" id="btn-auth-demo-login">
                 <span class="demo-icon">🎮</span>
                 <span>Explore Guest Demo</span>
                 <span class="demo-tag">Sandbox</span>
               </button>
 
-              <!-- 3. Back to Homepage Button -->
-              <button type="button" class="btn-auth-back" id="btn-auth-back">
-                Back to Homepage
+              <div class="btn-cancel-auth-row">
+                <button type="button" class="btn-cancel-auth" id="btn-cancel-auth-login">Cancel Sign-In</button>
+              </div>
+            </div>
+
+            <!-- ================= VIEW 2: SIGN UP (NEW USERS) ================= -->
+            <div class="auth-form-view" id="auth-view-signup">
+              <!-- Full Name -->
+              <form id="form-signup-email" novalidate>
+                <div class="auth-input-group">
+                  <label class="auth-input-label" for="signup-name-input">Full Name</label>
+                  <div class="auth-input-wrap">
+                    <input type="text" class="auth-input-field" id="signup-name-input" placeholder="e.g. Rahul Sharma" required autocomplete="name">
+                  </div>
+                </div>
+
+                <div class="auth-input-group">
+                  <label class="auth-input-label" for="signup-email-input">Email Address</label>
+                  <div class="auth-input-wrap">
+                    <input type="email" class="auth-input-field" id="signup-email-input" placeholder="trader@example.com" required autocomplete="email">
+                  </div>
+                </div>
+
+                <div class="auth-input-group">
+                  <label class="auth-input-label" for="signup-pwd-input">Password (min 6 characters)</label>
+                  <div class="auth-input-wrap">
+                    <input type="password" class="auth-input-field" id="signup-pwd-input" placeholder="Create a password" required minlength="6" autocomplete="new-password">
+                    <button type="button" class="auth-password-toggle-btn" id="btn-toggle-signup-pwd" aria-label="Toggle password visibility">👁️</button>
+                  </div>
+                </div>
+
+                <div class="auth-input-group">
+                  <label class="auth-input-label" for="signup-confirm-pwd-input">Confirm Password</label>
+                  <div class="auth-input-wrap">
+                    <input type="password" class="auth-input-field" id="signup-confirm-pwd-input" placeholder="Re-enter password" required minlength="6" autocomplete="new-password">
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-auth-submit" id="btn-submit-signup">
+                  <span>Create Account</span>
+                </button>
+              </form>
+
+              <div class="auth-drawer-divider">
+                <span>or sign up with Google</span>
+              </div>
+
+              <!-- Google Sign Up -->
+              <button type="button" class="btn-auth-google" id="btn-auth-google-signup">
+                <svg class="google-svg-icon" viewBox="0 0 24 24" width="20" height="20">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+                <span>Sign Up with Google</span>
               </button>
 
+              <div class="auth-switch-prompt">
+                Already have an account? 
+                <button type="button" class="auth-link-btn" id="link-goto-login" style="font-weight: 700;">Log In</button>
+              </div>
+
+              <div class="btn-cancel-auth-row">
+                <button type="button" class="btn-cancel-auth" id="btn-cancel-auth-signup">Cancel</button>
+              </div>
             </div>
 
             <!-- Footer Compliance Notice -->
             <div class="auth-drawer-footer">
               <p>
-                By continuing, you acknowledge that TradeXP is an educational platform. Virtual paper trading involves zero real capital risk.
+                TradeXP is an Indian financial education platform. Virtual trading simulation involves zero real money.
               </p>
             </div>
 
@@ -272,36 +415,244 @@
       div.innerHTML = drawerHtml;
       document.body.appendChild(div.firstElementChild);
 
-      // Bind events
+      this.bindDrawerEvents();
+    },
+
+    // 8. Bind All Drawer & Form Events
+    bindDrawerEvents: function() {
       const backdrop = document.getElementById('tradexp-auth-drawer-root');
       const closeBtn = document.getElementById('auth-drawer-close');
-      const backBtn = document.getElementById('btn-auth-back');
-      const googleBtn = document.getElementById('btn-auth-google');
-      const demoBtn = document.getElementById('btn-auth-demo');
+      const tabLogin = document.getElementById('tab-btn-login');
+      const tabSignup = document.getElementById('tab-btn-signup');
+      const linkGotoSignup = document.getElementById('link-goto-signup');
+      const linkGotoLogin = document.getElementById('link-goto-login');
+      const cancelLoginBtn = document.getElementById('btn-cancel-auth-login');
+      const cancelSignupBtn = document.getElementById('btn-cancel-auth-signup');
 
+      // Tab Switching
+      const setTab = (tab) => {
+        const viewLogin = document.getElementById('auth-view-login');
+        const viewSignup = document.getElementById('auth-view-signup');
+        const alertBox = document.getElementById('auth-drawer-alert');
+        if (alertBox) alertBox.classList.add('hidden');
+
+        if (tab === 'signup') {
+          tabSignup.classList.add('active');
+          tabSignup.setAttribute('aria-selected', 'true');
+          tabLogin.classList.remove('active');
+          tabLogin.setAttribute('aria-selected', 'false');
+          viewSignup.classList.add('active');
+          viewLogin.classList.remove('active');
+        } else {
+          tabLogin.classList.add('active');
+          tabLogin.setAttribute('aria-selected', 'true');
+          tabSignup.classList.remove('active');
+          tabSignup.setAttribute('aria-selected', 'false');
+          viewLogin.classList.add('active');
+          viewSignup.classList.remove('active');
+        }
+      };
+
+      if (tabLogin) tabLogin.addEventListener('click', () => setTab('login'));
+      if (tabSignup) tabSignup.addEventListener('click', () => setTab('signup'));
+      if (linkGotoSignup) linkGotoSignup.addEventListener('click', () => setTab('signup'));
+      if (linkGotoLogin) linkGotoLogin.addEventListener('click', () => setTab('login'));
+
+      // Close / Cancel Handlers
       const closeHandler = () => this.closeLoginDrawer();
       if (closeBtn) closeBtn.addEventListener('click', closeHandler);
-      if (backBtn) backBtn.addEventListener('click', closeHandler);
+      if (cancelLoginBtn) cancelLoginBtn.addEventListener('click', closeHandler);
+      if (cancelSignupBtn) cancelSignupBtn.addEventListener('click', closeHandler);
       if (backdrop) {
         backdrop.addEventListener('click', (e) => {
           if (e.target === backdrop) closeHandler();
         });
       }
 
-      if (googleBtn) {
-        googleBtn.addEventListener('click', async () => {
-          googleBtn.disabled = true;
-          googleBtn.classList.add('loading');
+      // Password visibility toggles
+      const toggleLoginPwd = document.getElementById('btn-toggle-login-pwd');
+      const loginPwdInput = document.getElementById('login-pwd-input');
+      if (toggleLoginPwd && loginPwdInput) {
+        toggleLoginPwd.addEventListener('click', () => {
+          const isPwd = loginPwdInput.type === 'password';
+          loginPwdInput.type = isPwd ? 'text' : 'password';
+          toggleLoginPwd.textContent = isPwd ? '🙈' : '👁️';
+        });
+      }
+
+      const toggleSignupPwd = document.getElementById('btn-toggle-signup-pwd');
+      const signupPwdInput = document.getElementById('signup-pwd-input');
+      if (toggleSignupPwd && signupPwdInput) {
+        toggleSignupPwd.addEventListener('click', () => {
+          const isPwd = signupPwdInput.type === 'password';
+          signupPwdInput.type = isPwd ? 'text' : 'password';
+          toggleSignupPwd.textContent = isPwd ? '🙈' : '👁️';
+        });
+      }
+
+      // Google Sign In (Login Tab)
+      const googleLoginBtn = document.getElementById('btn-auth-google-login');
+      if (googleLoginBtn) {
+        googleLoginBtn.addEventListener('click', async () => {
+          this.setButtonLoading(googleLoginBtn, true);
           const targetUrl = backdrop.getAttribute('data-return-url') || 'dashboard.html';
           const res = await this.signInWithGoogle(targetUrl);
           if (!res.success) {
-            googleBtn.disabled = false;
-            googleBtn.classList.remove('loading');
+            this.setButtonLoading(googleLoginBtn, false);
             this.showDrawerAlert(res.error, 'error');
           }
         });
       }
 
+      // Google Sign Up (Sign Up Tab)
+      const googleSignupBtn = document.getElementById('btn-auth-google-signup');
+      if (googleSignupBtn) {
+        googleSignupBtn.addEventListener('click', async () => {
+          this.setButtonLoading(googleSignupBtn, true);
+          const targetUrl = backdrop.getAttribute('data-return-url') || 'dashboard.html';
+          const res = await this.signInWithGoogle(targetUrl);
+          if (!res.success) {
+            this.setButtonLoading(googleSignupBtn, false);
+            this.showDrawerAlert(res.error, 'error');
+          }
+        });
+      }
+
+      // Switch Google Account
+      const switchGoogleBtn = document.getElementById('btn-switch-google-account');
+      if (switchGoogleBtn) {
+        switchGoogleBtn.addEventListener('click', async () => {
+          this.setButtonLoading(switchGoogleBtn, true);
+          const targetUrl = backdrop.getAttribute('data-return-url') || 'dashboard.html';
+          const res = await this.switchGoogleAccount(targetUrl);
+          if (!res.success) {
+            this.setButtonLoading(switchGoogleBtn, false);
+            this.showDrawerAlert(res.error, 'error');
+          }
+        });
+      }
+
+      // Email Login Submission
+      const formLogin = document.getElementById('form-login-email');
+      const btnSubmitLogin = document.getElementById('btn-submit-login');
+      if (formLogin) {
+        formLogin.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('login-email-input')?.value.trim();
+          const pwd = document.getElementById('login-pwd-input')?.value;
+
+          if (!email || !pwd) {
+            this.showDrawerAlert('Please enter both your email address and password.', 'error');
+            return;
+          }
+
+          this.setButtonLoading(btnSubmitLogin, true);
+
+          try {
+            const res = await window.TradeXPSupabase.signInWithEmail(email, pwd);
+            if (res.success && res.data?.user) {
+              const session = buildUserSession(res.data.user, res.data.session);
+              localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+              localStorage.removeItem(STORAGE_DEMO_KEY);
+              this.showDrawerAlert('Signed in successfully! Redirecting...', 'success');
+              this.renderNavAuthStates();
+              this.syncUserAcrossDom();
+              setTimeout(() => {
+                this.closeLoginDrawer();
+                const targetUrl = backdrop.getAttribute('data-return-url') || 'dashboard.html';
+                window.location.href = targetUrl;
+              }, 500);
+            } else {
+              this.setButtonLoading(btnSubmitLogin, false);
+              this.showDrawerAlert(res.error || 'Failed to sign in. Please verify your credentials.', 'error');
+            }
+          } catch (err) {
+            this.setButtonLoading(btnSubmitLogin, false);
+            this.showDrawerAlert(err.message || 'Authentication network error.', 'error');
+          }
+        });
+      }
+
+      // Email Sign Up Submission
+      const formSignup = document.getElementById('form-signup-email');
+      const btnSubmitSignup = document.getElementById('btn-submit-signup');
+      if (formSignup) {
+        formSignup.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('signup-name-input')?.value.trim();
+          const email = document.getElementById('signup-email-input')?.value.trim();
+          const pwd = document.getElementById('signup-pwd-input')?.value;
+          const confirmPwd = document.getElementById('signup-confirm-pwd-input')?.value;
+
+          if (!name || !email || !pwd || !confirmPwd) {
+            this.showDrawerAlert('Please complete all fields.', 'error');
+            return;
+          }
+
+          if (pwd.length < 6) {
+            this.showDrawerAlert('Password must be at least 6 characters long.', 'error');
+            return;
+          }
+
+          if (pwd !== confirmPwd) {
+            this.showDrawerAlert('Passwords do not match. Please re-enter carefully.', 'error');
+            return;
+          }
+
+          this.setButtonLoading(btnSubmitSignup, true);
+
+          try {
+            const res = await window.TradeXPSupabase.signUpWithEmail(email, pwd, name);
+            if (res.success) {
+              if (res.data?.session && res.data.user) {
+                // Immediate session granted
+                const session = buildUserSession(res.data.user, res.data.session);
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+                localStorage.removeItem(STORAGE_DEMO_KEY);
+                this.showDrawerAlert('Account created successfully! Welcome to TradeXP.', 'success');
+                this.renderNavAuthStates();
+                this.syncUserAcrossDom();
+                setTimeout(() => {
+                  this.closeLoginDrawer();
+                  window.location.href = 'dashboard.html';
+                }, 800);
+              } else {
+                // Confirmation email sent
+                this.setButtonLoading(btnSubmitSignup, false);
+                this.showDrawerAlert('Account created! Please check your email to confirm your account, then log in.', 'success');
+                setTimeout(() => setTab('login'), 2500);
+              }
+            } else {
+              this.setButtonLoading(btnSubmitSignup, false);
+              this.showDrawerAlert(res.error || 'Sign-up failed.', 'error');
+            }
+          } catch (err) {
+            this.setButtonLoading(btnSubmitSignup, false);
+            this.showDrawerAlert(err.message || 'Registration error.', 'error');
+          }
+        });
+      }
+
+      // Forgot Password Handler
+      const forgotPwdBtn = document.getElementById('btn-forgot-password');
+      if (forgotPwdBtn) {
+        forgotPwdBtn.addEventListener('click', async () => {
+          const emailInput = document.getElementById('login-email-input');
+          const email = emailInput?.value.trim() || prompt('Enter your registered TradeXP email address to receive a password reset link:');
+          if (!email) return;
+
+          this.showDrawerAlert('Sending password reset email...', 'info');
+          const res = await window.TradeXPSupabase.resetPassword(email);
+          if (res.success) {
+            this.showDrawerAlert('Password reset email sent! Please check your inbox.', 'success');
+          } else {
+            this.showDrawerAlert(res.error || 'Could not send reset email.', 'error');
+          }
+        });
+      }
+
+      // Guest Demo Mode Button
+      const demoBtn = document.getElementById('btn-auth-demo-login');
       if (demoBtn) {
         demoBtn.addEventListener('click', () => {
           const targetUrl = backdrop.getAttribute('data-return-url') || 'dashboard.html';
@@ -309,6 +660,7 @@
         });
       }
 
+      // ESC key handler
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && backdrop && backdrop.classList.contains('active')) {
           closeHandler();
@@ -316,6 +668,28 @@
       });
     },
 
+    // 9. Button Loading State with Safety Timeout
+    setButtonLoading: function(button, isLoading) {
+      if (!button) return;
+      if (isLoading) {
+        button.disabled = true;
+        button.classList.add('loading');
+        button.setAttribute('data-orig-text', button.innerHTML);
+        
+        // Safety timeout: Never leave user stuck on an infinite spinner
+        if (this._authTimeout) clearTimeout(this._authTimeout);
+        this._authTimeout = setTimeout(() => {
+          this.setButtonLoading(button, false);
+          this.showDrawerAlert('Request timed out. Please check your network or try again.', 'error');
+        }, 8500);
+      } else {
+        if (this._authTimeout) clearTimeout(this._authTimeout);
+        button.disabled = false;
+        button.classList.remove('loading');
+      }
+    },
+
+    // 10. Open Authentication Drawer Modal
     openLoginDrawer: function(options = {}) {
       this.injectLoginDrawer();
       const backdrop = document.getElementById('tradexp-auth-drawer-root');
@@ -332,21 +706,42 @@
         contextEl.classList.add('hidden');
       }
 
+      // Select active tab
+      const targetTab = options.tab === 'signup' ? 'signup' : 'login';
+      const tabBtn = document.getElementById(targetTab === 'signup' ? 'tab-btn-signup' : 'tab-btn-login');
+      if (tabBtn) tabBtn.click();
+
       if (backdrop) {
         backdrop.setAttribute('data-return-url', options.returnUrl || window.location.pathname);
         backdrop.classList.add('active');
         backdrop.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
+        
+        // Lock body scrolling cleanly
+        document.body.classList.add('tradexp-modal-locked');
       }
     },
 
+    // 11. Close Authentication Drawer Modal
     closeLoginDrawer: function() {
       const backdrop = document.getElementById('tradexp-auth-drawer-root');
       if (backdrop) {
         backdrop.classList.remove('active');
         backdrop.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
       }
+      this.restorePageScroll();
+
+      // Reset any loading buttons
+      document.querySelectorAll('.btn-auth-google, .btn-auth-submit').forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+      });
+      if (this._authTimeout) clearTimeout(this._authTimeout);
+    },
+
+    restorePageScroll: function() {
+      document.body.classList.remove('tradexp-modal-locked');
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     },
 
     showDrawerAlert: function(message, type = 'error') {
@@ -359,19 +754,17 @@
       }
     },
 
-    // 8. Route Protection Guard
-    // Call on protected pages (dashboard, paper-trading, etc.)
+    // 12. Route Protection Guard
     requireAuth: function(featureName = 'Protected Module') {
       const user = this.getCurrentUser();
       if (!user) {
-        // Intercept and present slide-in drawer
-        this.openLoginDrawer({ featureName: featureName, returnUrl: window.location.pathname });
+        this.openLoginDrawer({ featureName: featureName, returnUrl: window.location.pathname, tab: 'login' });
         return false;
       }
       return true;
     },
 
-    // 9. Sync User Profile across Navbar and DOM
+    // 13. Sync User Profile across Navbar and DOM
     syncUserAcrossDom: function() {
       const user = this.getCurrentUser();
       const isDemo = this.isDemoMode();
@@ -403,13 +796,11 @@
         nameEls.forEach(el => { el.textContent = firstName.toUpperCase(); });
         popoverNameEls.forEach(el => { el.textContent = displayName; });
         
-        // Email sync
         popoverEmailEls.forEach(el => {
           el.textContent = user.email || '';
           el.style.display = user.email ? 'block' : 'none';
         });
 
-        // Avatar sync
         avatarEls.forEach(el => {
           if (user.avatar) {
             el.innerHTML = `<img src="${user.avatar}" alt="${displayName}" class="tradexp-avatar-photo" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;">`;
@@ -426,17 +817,11 @@
           }
         });
       } else {
-        nameEls.forEach(el => { el.textContent = 'SIGN IN'; });
-        popoverNameEls.forEach(el => { el.textContent = 'Guest Visitor'; });
-        popoverEmailEls.forEach(el => { el.style.display = 'none'; });
-        avatarEls.forEach(el => { el.textContent = 'XP'; });
-        popoverStatusEls.forEach(el => {
-          el.innerHTML = '<span style="color:#94A3B8;">●</span> Not Signed In';
-        });
+        this.resetUserDisplayDom();
       }
     },
 
-    // 10. Update Navigation Elements (Logged in vs Logged out)
+    // 14. Smart Navbar Authentication State (Login & Sign Up vs Profile Chip)
     renderNavAuthStates: function() {
       const user = this.getCurrentUser();
       const isDemo = this.isDemoMode();
@@ -444,8 +829,43 @@
       // Trigger custom auth event
       window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: user }));
 
-      // Demo Mode Banner injection if in Demo mode
+      // Demo Mode Banner injection
       this.renderDemoModeBanner(isDemo);
+
+      // Smart Navbar Switcher
+      const chipWrapper = document.getElementById('home-user-chip-wrapper');
+      if (chipWrapper) {
+        let navAuthGroup = document.getElementById('tradexp-navbar-auth-actions');
+        if (!navAuthGroup) {
+          navAuthGroup = document.createElement('div');
+          navAuthGroup.id = 'tradexp-navbar-auth-actions';
+          navAuthGroup.className = 'nav-auth-buttons';
+          navAuthGroup.innerHTML = `
+            <button type="button" class="btn-nav-login" id="btn-navbar-login">Log In</button>
+            <button type="button" class="btn-nav-signup" id="btn-navbar-signup">Sign Up</button>
+          `;
+          chipWrapper.parentNode.insertBefore(navAuthGroup, chipWrapper);
+
+          const btnNavLogin = document.getElementById('btn-navbar-login');
+          const btnNavSignup = document.getElementById('btn-navbar-signup');
+          if (btnNavLogin) btnNavLogin.addEventListener('click', () => this.openLoginDrawer({ tab: 'login' }));
+          if (btnNavSignup) btnNavSignup.addEventListener('click', () => this.openLoginDrawer({ tab: 'signup' }));
+        }
+
+        const userChip = document.getElementById('home-user-chip');
+
+        if (user) {
+          // Logged in: Hide Login/Sign Up buttons, Show profile chip
+          if (navAuthGroup) navAuthGroup.style.display = 'none';
+          if (chipWrapper) chipWrapper.style.display = 'block';
+          if (userChip) userChip.style.display = 'inline-flex';
+        } else {
+          // Logged out: Show Login/Sign Up buttons, Hide profile chip
+          if (navAuthGroup) navAuthGroup.style.display = 'flex';
+          if (chipWrapper) chipWrapper.style.display = 'none';
+          if (userChip) userChip.style.display = 'none';
+        }
+      }
 
       // Hero action CTA update on index
       const heroCtaContainer = document.getElementById('hero-auth-cta-container');
@@ -474,14 +894,14 @@
           const btnHeroStart = document.getElementById('btn-hero-start-learning');
           if (btnHeroStart) {
             btnHeroStart.addEventListener('click', () => {
-              this.openLoginDrawer({ featureName: 'TradeXP Academy & Courses' });
+              this.openLoginDrawer({ featureName: 'TradeXP Academy & Courses', tab: 'signup' });
             });
           }
         }
       }
     },
 
-    // 11. Persistent Demo Mode Notification Banner
+    // 15. Persistent Demo Mode Notification Banner
     renderDemoModeBanner: function(isDemo) {
       let banner = document.getElementById('tradexp-demo-mode-banner');
       if (isDemo) {
@@ -508,7 +928,7 @@
       }
     },
 
-    // 12. Setup Universal Logout Button Listeners
+    // 16. Universal Logout Listeners
     setupLogoutListeners: function() {
       document.addEventListener('click', (e) => {
         const target = e.target.closest('#btn-home-logout, #dashboard-logout-link, .logout-item button, [data-action="logout"]');
@@ -525,62 +945,7 @@
       });
     },
 
-    // 13. Initialization
-    init: async function() {
-      if (this._initialized) return;
-      this._initialized = true;
-
-      // Handle OAuth redirect callback tokens in URL (e.g. #access_token=... or ?code=...)
-      if (window.TradeXPSupabase) {
-        await window.TradeXPSupabase.ready();
-
-        try {
-          const session = await window.TradeXPSupabase.getSession();
-          if (session && session.user) {
-            const authenticatedSession = buildUserSession(session.user, session);
-            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(authenticatedSession));
-            localStorage.removeItem(STORAGE_DEMO_KEY);
-            if (window.TradeXPSupabase.cleanOAuthUrlParams) {
-              window.TradeXPSupabase.cleanOAuthUrlParams();
-            }
-          }
-        } catch (err) {
-          console.warn('[TradeXP Auth] Session handshake note:', err);
-        }
-
-        // Listen for Supabase auth changes (SIGN IN, REFRESH, INITIAL SESSION, SIGN OUT)
-        window.TradeXPSupabase.onAuthStateChange((event, session) => {
-          if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session && session.user) {
-            const newSession = buildUserSession(session.user, session);
-            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(newSession));
-            localStorage.removeItem(STORAGE_DEMO_KEY);
-            if (window.TradeXPSupabase.cleanOAuthUrlParams) {
-              window.TradeXPSupabase.cleanOAuthUrlParams();
-            }
-            this.renderNavAuthStates();
-            this.syncUserAcrossDom();
-          } else if (event === 'SIGNED_OUT') {
-            this.clearSession();
-            this.renderNavAuthStates();
-            this.syncUserAcrossDom();
-          }
-        });
-      }
-
-      this.renderNavAuthStates();
-      this.syncUserAcrossDom();
-      this.setupLogoutListeners();
-
-      // Set live clock and session timer interval
-      setInterval(() => {
-        this.syncUserAcrossDom();
-      }, 1000);
-
-      // Start periodic 60-second real-time activity heartbeat ping
-      this.initHeartbeat();
-    },
-
-    // 14. Real-Time Activity Tracking
+    // 17. Real-Time Activity Tracking Heartbeat
     initHeartbeat: function() {
       const sendPing = () => {
         const user = this.getCurrentUser();
@@ -609,22 +974,101 @@
         }).catch(() => {});
       };
 
-      // Send initial ping after short settle period
       setTimeout(sendPing, 3000);
-
-      // Repeat every 60 seconds
       setInterval(sendPing, 60000);
 
-      // Trigger when returning to tab
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           sendPing();
         }
       });
+    },
+
+    // 18. Initialization & OAuth Token Recovery
+    init: async function() {
+      if (this._initialized) return;
+      this._initialized = true;
+
+      // Ensure page scrolling is clean on startup
+      this.restorePageScroll();
+
+      // Check for OAuth Error in URL params (?error=... or #error=...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const hashString = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
+      const hashParams = new URLSearchParams(hashString);
+      const oauthError = urlParams.get('error_description') || urlParams.get('error') || hashParams.get('error_description') || hashParams.get('error');
+
+      if (oauthError) {
+        console.warn('[TradeXP Auth] Google OAuth redirect error detected:', oauthError);
+        if (window.TradeXPSupabase?.cleanOAuthUrlParams) {
+          window.TradeXPSupabase.cleanOAuthUrlParams();
+        }
+        this.openLoginDrawer({ tab: 'login' });
+        this.showDrawerAlert('Sign-in cancelled or failed: ' + decodeURIComponent(oauthError).replace(/\+/g, ' '), 'error');
+      }
+
+      // Handle OAuth redirect callback tokens in URL
+      if (window.TradeXPSupabase) {
+        await window.TradeXPSupabase.ready();
+
+        try {
+          const session = await window.TradeXPSupabase.getSession();
+          if (session && session.user) {
+            const authenticatedSession = buildUserSession(session.user, session);
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(authenticatedSession));
+            localStorage.removeItem(STORAGE_DEMO_KEY);
+            if (window.TradeXPSupabase.cleanOAuthUrlParams) {
+              window.TradeXPSupabase.cleanOAuthUrlParams();
+            }
+          } else {
+            // Reconcile: If Supabase has NO active session, but localStorage has a non-demo session,
+            // check if user can be fetched. If not, clear stale session to eliminate ghost accounts (e.g. Khushi).
+            const localUser = this.getCurrentUser();
+            if (localUser && !localUser.isDemo) {
+              const liveUser = await window.TradeXPSupabase.getUser();
+              if (!liveUser) {
+                console.warn('[TradeXP Auth] Reconciling: Clearing stale local session.');
+                this.clearSession();
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('[TradeXP Auth] Session handshake note:', err);
+        }
+
+        // Listen for Supabase auth state changes
+        window.TradeXPSupabase.onAuthStateChange((event, session) => {
+          if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session && session.user) {
+            const newSession = buildUserSession(session.user, session);
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(newSession));
+            localStorage.removeItem(STORAGE_DEMO_KEY);
+            if (window.TradeXPSupabase.cleanOAuthUrlParams) {
+              window.TradeXPSupabase.cleanOAuthUrlParams();
+            }
+            this.renderNavAuthStates();
+            this.syncUserAcrossDom();
+          } else if (event === 'SIGNED_OUT') {
+            this.clearSession();
+            this.renderNavAuthStates();
+            this.syncUserAcrossDom();
+          }
+        });
+      }
+
+      this.renderNavAuthStates();
+      this.syncUserAcrossDom();
+      this.setupLogoutListeners();
+
+      // Live clock and countdown interval
+      setInterval(() => {
+        this.syncUserAcrossDom();
+      }, 1000);
+
+      // Activity heartbeat
+      this.initHeartbeat();
     }
   };
 
-  // Auto-initialize when DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => Auth.init());
   } else {
