@@ -306,6 +306,48 @@ body.tradexp-homepage-body {
   transform: translateY(-1px);
 }
 
+/* Circular Theme Toggle Button */
+.home-icon-btn.theme-toggle-circular-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-icon-btn.theme-toggle-circular-btn:hover {
+  background: #F5EEFF;
+  color: #7C3AED;
+  border-color: rgba(124, 58, 237, 0.3);
+  transform: translateY(-1px);
+}
+
+.home-icon-btn.theme-toggle-circular-btn .sun-icon {
+  display: none;
+}
+.home-icon-btn.theme-toggle-circular-btn .moon-icon {
+  display: block;
+}
+
+[data-theme="dark"] .home-icon-btn.theme-toggle-circular-btn {
+  background: #1E293B;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .home-icon-btn.theme-toggle-circular-btn .sun-icon {
+  display: block;
+}
+[data-theme="dark"] .home-icon-btn.theme-toggle-circular-btn .moon-icon {
+  display: none;
+}
+
 /* Session Timer Pill (Lavender Pill with Purple Stopwatch) */
 .home-session-pill {
   height: 38px;
