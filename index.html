@@ -193,8 +193,8 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </a>
 
-        <!-- Session Timer Pill (Elegant Lavender Pill with Purple Stopwatch) -->
-        <div class="home-session-pill" id="home-session-pill" title="Active Guest Session Countdown">
+        <!-- Session Timer Pill (Only shown for active guest demo mode) -->
+        <div class="home-session-pill" id="home-session-pill" title="Active Guest Session Countdown" style="display: none;">
           <svg class="session-stopwatch-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="13" r="8"></circle>
             <line x1="12" y1="9" x2="12" y2="13"></line>
@@ -213,31 +213,41 @@
 
         <!-- User Profile Chip with Cyan/Blue Avatar Circle, Name & Dropdown Arrow -->
         <div class="home-user-chip-wrapper" id="home-user-chip-wrapper">
-          <div class="home-user-chip" id="home-user-chip" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" title="Account Menu">
+          <!-- Loading skeleton placeholder (prevents flashing wrong state) -->
+          <div class="nav-auth-skeleton" id="nav-auth-skeleton" aria-hidden="true" title="Checking session...">
+            <div class="skeleton-avatar"></div>
+            <div class="skeleton-text"></div>
+          </div>
+
+          <!-- Logged-Out Action Buttons -->
+          <div class="nav-auth-buttons" id="tradexp-navbar-auth-actions" style="display: none;">
+            <button type="button" class="btn-nav-login" id="btn-navbar-login">Log In</button>
+            <button type="button" class="btn-nav-signup" id="btn-navbar-signup">Sign Up</button>
+          </div>
+
+          <!-- Logged-In User Profile Chip -->
+          <div class="home-user-chip" id="home-user-chip" style="display: none;" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" title="Account Menu">
             <div class="user-avatar-circle" id="home-user-avatar">XP</div>
-            <span class="user-name-text" id="home-user-name">SIGN IN</span>
+            <span class="user-name-text" id="home-user-name">Trader</span>
             <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           
           <!-- User Dropdown Popover Menu -->
           <div class="home-user-popover" id="home-user-popover" role="menu">
             <div class="popover-user-info">
-              <div class="popover-name" id="popover-full-name">Guest Visitor</div>
+              <div class="popover-name" id="popover-full-name">User</div>
               <div class="popover-email" id="popover-user-email" style="display:none; font-size:0.75rem; color:#64748B; margin-top:2px; word-break:break-all;"></div>
-              <div class="popover-status">Not Signed In</div>
+              <div class="popover-status" id="popover-status">Active</div>
             </div>
             <div class="popover-divider"></div>
             <a href="dashboard.html" class="popover-item auth-protected-link" data-feature="Interactive Academy" role="menuitem">
-              <span>🎓</span> Interactive Academy
+              <span>🎓</span> My Dashboard
+            </a>
+            <a href="dashboard.html#profile" class="popover-item auth-protected-link" data-feature="My Profile" role="menuitem">
+              <span>👤</span> My Profile
             </a>
             <a href="paper-trading.html" class="popover-item auth-protected-link" data-feature="Paper Simulator" role="menuitem">
               <span>💼</span> Paper Simulator
-            </a>
-            <a href="research.html" class="popover-item auth-protected-link" data-feature="Market Research" role="menuitem">
-              <span>📊</span> Financial Workspace
-            </a>
-            <a href="ai.html" class="popover-item auth-protected-link" data-feature="AI Mentor" role="menuitem">
-              <span>🤖</span> AI Mentor Tutor
             </a>
             <div class="popover-divider"></div>
             <button type="button" class="popover-item logout-item" id="btn-home-logout" role="menuitem">
@@ -814,7 +824,6 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="auth.js?v=2.3"></script>
   <script src="app.js?v=2.3"></script>
   <script src="sidebar-nav.js?v=2.3"></script>
   
@@ -830,53 +839,8 @@
         }
       });
 
-      // 2. User profile chip dropdown toggle or login drawer trigger
-      const userChip = document.getElementById('home-user-chip');
-      const userPopover = document.getElementById('home-user-popover');
-      
-      if (userChip) {
-        userChip.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (window.TradeXPAuth && !window.TradeXPAuth.isLoggedIn()) {
-            window.TradeXPAuth.openLoginDrawer({ featureName: 'TradeXP Account Portal' });
-            return;
-          }
-          if (userPopover) {
-            const isOpen = userPopover.classList.contains('show');
-            userPopover.classList.toggle('show', !isOpen);
-            userChip.classList.toggle('active', !isOpen);
-            userChip.setAttribute('aria-expanded', !isOpen);
-          }
-        });
-
-        document.addEventListener('click', (e) => {
-          if (userPopover && !userChip.contains(e.target) && !userPopover.contains(e.target)) {
-            userPopover.classList.remove('show');
-            userChip.classList.remove('active');
-            userChip.setAttribute('aria-expanded', 'false');
-          }
-        });
-      }
-
-      // 3. User info auto-sync from TradeXPAuth
+      // 2. Intercept protected feature links for unauthenticated users
       if (window.TradeXPAuth) {
-        window.TradeXPAuth.syncUserAcrossDom();
-
-        // Logout handler
-        const btnLogout = document.getElementById('btn-home-logout');
-        if (btnLogout) {
-          btnLogout.addEventListener('click', (e) => {
-            e.preventDefault();
-            const msg = window.TradeXPAuth.isDemoMode() 
-              ? 'Are you sure you want to exit the Demo Sandbox?' 
-              : 'Are you sure you want to sign out of TradeXP?';
-            if (confirm(msg)) {
-              window.TradeXPAuth.logout();
-            }
-          });
-        }
-
-        // Intercept protected feature links for unauthenticated users (Phase 4)
         document.querySelectorAll('.auth-protected-link, .explore-card-btn').forEach(btn => {
           btn.addEventListener('click', (e) => {
             if (!window.TradeXPAuth.isLoggedIn()) {

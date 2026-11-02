@@ -413,6 +413,120 @@ body.tradexp-homepage-body {
 /* User Profile Chip with Cyan/Blue Avatar Circle */
 .home-user-chip-wrapper {
   position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Navbar Loading Skeleton Placeholder (Prevents Flash of Wrong State) */
+.nav-auth-skeleton {
+  height: 38px;
+  width: 110px;
+  border-radius: 999px;
+  background: rgba(226, 232, 240, 0.6);
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  gap: 8px;
+}
+
+[data-theme="dark"] .nav-auth-skeleton {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-auth-skeleton .skeleton-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(203, 213, 225, 0.8);
+}
+
+[data-theme="dark"] .nav-auth-skeleton .skeleton-avatar {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.nav-auth-skeleton .skeleton-text {
+  width: 55px;
+  height: 12px;
+  border-radius: 4px;
+  background: rgba(203, 213, 225, 0.8);
+}
+
+[data-theme="dark"] .nav-auth-skeleton .skeleton-text {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.nav-auth-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  animation: authSkeletonShimmer 1.4s infinite;
+}
+
+[data-theme="dark"] .nav-auth-skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+
+@keyframes authSkeletonShimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Logged-Out Action Buttons */
+.nav-auth-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-nav-login {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(37, 99, 235, 0.35);
+  background: #FFFFFF;
+  color: #2563EB;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-nav-login:hover {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: #2563EB;
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .btn-nav-login {
+  background: #1E293B;
+  color: #38BDF8;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.btn-nav-signup {
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  white-space: nowrap;
+}
+
+.btn-nav-signup:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
 }
 
 .home-user-chip {

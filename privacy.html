@@ -88,11 +88,43 @@
 
       <div class="home-nav-right">
         <a href="research.html" class="home-icon-btn search-circular-btn" title="Search Indian Stocks"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></a>
+        <!-- User Profile Chip Wrapper -->
         <div class="home-user-chip-wrapper" id="home-user-chip-wrapper">
-          <div class="home-user-chip" id="home-user-chip" tabindex="0" role="button" title="Account Menu">
-            <div class="user-avatar-circle">VP</div>
-            <span class="user-name-text">VANSH</span>
+          <!-- Loading skeleton placeholder (prevents flashing wrong state) -->
+          <div class="nav-auth-skeleton" id="nav-auth-skeleton" aria-hidden="true" title="Checking session...">
+            <div class="skeleton-avatar"></div>
+            <div class="skeleton-text"></div>
+          </div>
+
+          <!-- Logged-Out Action Buttons -->
+          <div class="nav-auth-buttons" id="tradexp-navbar-auth-actions" style="display: none;">
+            <button type="button" class="btn-nav-login" id="btn-navbar-login">Log In</button>
+            <button type="button" class="btn-nav-signup" id="btn-navbar-signup">Sign Up</button>
+          </div>
+
+          <!-- Logged-In User Profile Chip -->
+          <div class="home-user-chip" id="home-user-chip" style="display: none;" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" title="Account Menu">
+            <div class="user-avatar-circle" id="home-user-avatar">XP</div>
+            <span class="user-name-text" id="home-user-name">Trader</span>
             <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          
+          <!-- User Dropdown Popover Menu -->
+          <div class="home-user-popover" id="home-user-popover" role="menu">
+            <div class="popover-user-info">
+              <div class="popover-name" id="popover-full-name">User</div>
+              <div class="popover-email" id="popover-user-email" style="display:none; font-size:0.75rem; color:#64748B; margin-top:2px; word-break:break-all;"></div>
+              <div class="popover-status" id="popover-status">Active</div>
+            </div>
+            <div class="popover-divider"></div>
+            <a href="dashboard.html" class="popover-item auth-protected-link" data-feature="Interactive Academy" role="menuitem"><span>🎓</span> My Dashboard</a>
+            <a href="dashboard.html#profile" class="popover-item auth-protected-link" data-feature="My Profile" role="menuitem"><span>👤</span> My Profile</a>
+            <a href="paper-trading.html" class="popover-item auth-protected-link" data-feature="Paper Simulator" role="menuitem"><span>💼</span> Paper Simulator</a>
+            <a href="research.html" class="popover-item auth-protected-link" data-feature="Market Research" role="menuitem"><span>📊</span> Market Research</a>
+            <div class="popover-divider"></div>
+            <button type="button" class="popover-item logout-item" id="btn-home-logout" role="menuitem">
+              <span>🚪</span> Sign Out
+            </button>
           </div>
         </div>
       </div>

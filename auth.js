@@ -124,13 +124,13 @@
     },
 
     resetUserDisplayDom: function() {
-      const nameEls = document.querySelectorAll('#home-user-name, .current-user-display-name, .nav-user-name, #dashboard-profile-name');
-      const avatarEls = document.querySelectorAll('#home-user-avatar, .user-avatar-circle, #dashboard-avatar-circle');
+      const nameEls = document.querySelectorAll('#home-user-name, .current-user-display-name, .nav-user-name, #dashboard-profile-name, #leaderboard-user-name');
+      const avatarEls = document.querySelectorAll('#home-user-avatar, .user-avatar-circle, #dashboard-avatar-circle, #leaderboard-user-avatar, #research-user-avatar');
       const popoverNameEls = document.querySelectorAll('#popover-full-name, #dropdown-user-name');
       const popoverEmailEls = document.querySelectorAll('#popover-user-email, .popover-email');
       const popoverStatusEls = document.querySelectorAll('.popover-status');
 
-      nameEls.forEach(el => { el.textContent = 'LOG IN'; });
+      nameEls.forEach(el => { el.textContent = ''; });
       popoverNameEls.forEach(el => { el.textContent = 'Guest Visitor'; });
       popoverEmailEls.forEach(el => { el.style.display = 'none'; el.textContent = ''; });
       avatarEls.forEach(el => { el.innerHTML = 'XP'; });
@@ -159,8 +159,7 @@
       localStorage.setItem(STORAGE_DEMO_KEY, 'true');
 
       window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: demoSession }));
-      this.renderNavAuthStates();
-      this.syncUserAcrossDom();
+      this.syncAuthState(demoSession, false);
       this.closeLoginDrawer();
 
       if (options.redirect) {
@@ -214,7 +213,7 @@
       }
       this.clearSession();
       this.restorePageScroll();
-      this.renderNavAuthStates();
+      this.syncAuthState(null, false);
       window.location.href = redirectUrl || 'index.html';
     },
 
@@ -555,8 +554,7 @@
               localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
               localStorage.removeItem(STORAGE_DEMO_KEY);
               this.showDrawerAlert('Signed in successfully! Redirecting...', 'success');
-              this.renderNavAuthStates();
-              this.syncUserAcrossDom();
+              this.syncAuthState(session, false);
               setTimeout(() => {
                 this.closeLoginDrawer();
                 const targetUrl = backdrop.getAttribute('data-return-url') || 'dashboard.html';
@@ -610,8 +608,7 @@
                 localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
                 localStorage.removeItem(STORAGE_DEMO_KEY);
                 this.showDrawerAlert('Account created successfully! Welcome to TradeXP.', 'success');
-                this.renderNavAuthStates();
-                this.syncUserAcrossDom();
+                this.syncAuthState(session, false);
                 setTimeout(() => {
                   this.closeLoginDrawer();
                   window.location.href = 'dashboard.html';
@@ -764,43 +761,46 @@
       return true;
     },
 
-    // 13. Sync User Profile across Navbar and DOM
-    syncUserAcrossDom: function() {
-      const user = this.getCurrentUser();
-      const isDemo = this.isDemoMode();
+    // 13. Unified Real-Time Navbar & Auth Synchronization (Single Source of Truth)
+    syncAuthState: function(explicitUser, isLoading = false) {
+      const user = (explicitUser !== undefined) ? explicitUser : this.getCurrentUser();
+      const isDemo = Boolean(user && user.isDemo);
 
-      // Navbar session timer & countdown
-      const timerEls = document.querySelectorAll('.guest-countdown-timer, #hero-countdown-timer');
-      const countdownStr = this.getFormattedCountdown();
-      timerEls.forEach(el => { el.textContent = countdownStr; });
+      const skeleton = document.getElementById('nav-auth-skeleton');
+      const userChip = document.getElementById('home-user-chip');
+      const chipWrapper = document.getElementById('home-user-chip-wrapper');
+      let navAuthGroup = document.getElementById('tradexp-navbar-auth-actions');
+      const sessionPill = document.getElementById('home-session-pill');
 
-      // Live clock updates
-      const now = new Date();
-      const clockStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-      document.querySelectorAll('.live-clock-time, #dashboard-clock-time, #header-clock-time').forEach(el => {
-        el.textContent = clockStr;
-      });
+      // State A: Loading / Handshake in progress
+      if (isLoading) {
+        if (skeleton) skeleton.style.display = 'inline-flex';
+        if (navAuthGroup) navAuthGroup.style.display = 'none';
+        if (userChip) userChip.style.display = 'none';
+        if (sessionPill) sessionPill.style.display = 'none';
+        return;
+      }
 
-      // Name & Avatar sync
-      const nameEls = document.querySelectorAll('#home-user-name, .current-user-display-name, .nav-user-name, #dashboard-profile-name, #leaderboard-user-name');
-      const avatarEls = document.querySelectorAll('#home-user-avatar, .user-avatar-circle, #dashboard-avatar-circle, #leaderboard-user-avatar, #research-user-avatar');
-      const popoverNameEls = document.querySelectorAll('#popover-full-name, #dropdown-user-name');
-      const popoverStatusEls = document.querySelectorAll('.popover-status');
-      const popoverEmailEls = document.querySelectorAll('#popover-user-email, .popover-email');
+      // Hide skeleton loader once loaded
+      if (skeleton) skeleton.style.display = 'none';
 
+      // Demo Mode Banner
+      this.renderDemoModeBanner(isDemo);
+
+      // State B: User Logged In (Google, Email, or Guest Demo)
       if (user) {
+        if (navAuthGroup) navAuthGroup.style.display = 'none';
+
         const displayName = user.name || (user.email ? user.email.split('@')[0] : 'Trader');
         const firstName = displayName.split(' ')[0] || displayName;
-        const initials = displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'TR';
+        const initials = displayName.split(' ').map(n => n[0]).filter(Boolean).join('').substring(0, 2).toUpperCase() || 'TR';
 
+        // Update all user name nodes across pages
+        const nameEls = document.querySelectorAll('#home-user-name, .current-user-display-name, .nav-user-name, #dashboard-profile-name, #leaderboard-user-name');
         nameEls.forEach(el => { el.textContent = firstName.toUpperCase(); });
-        popoverNameEls.forEach(el => { el.textContent = displayName; });
-        
-        popoverEmailEls.forEach(el => {
-          el.textContent = user.email || '';
-          el.style.display = user.email ? 'block' : 'none';
-        });
 
+        // Update avatar containers (render image if photo URL available, otherwise crisp initials)
+        const avatarEls = document.querySelectorAll('#home-user-avatar, .user-avatar-circle, #dashboard-avatar-circle, #leaderboard-user-avatar, #research-user-avatar');
         avatarEls.forEach(el => {
           if (user.avatar) {
             el.innerHTML = `<img src="${user.avatar}" alt="${displayName}" class="tradexp-avatar-photo" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;">`;
@@ -809,69 +809,47 @@
           }
         });
 
+        // Update dropdown popover info
+        const popoverNameEls = document.querySelectorAll('#popover-full-name, #dropdown-user-name');
+        popoverNameEls.forEach(el => { el.textContent = displayName; });
+
+        const popoverEmailEls = document.querySelectorAll('#popover-user-email, .popover-email');
+        popoverEmailEls.forEach(el => {
+          el.textContent = user.email || '';
+          el.style.display = user.email ? 'block' : 'none';
+        });
+
+        const popoverStatusEls = document.querySelectorAll('.popover-status');
         popoverStatusEls.forEach(el => {
           if (isDemo) {
             el.innerHTML = '<span style="color:#F59E0B;">●</span> Demo Sandbox Active';
           } else {
-            el.innerHTML = `<span style="color:#10B981;">●</span> Verified Google Account`;
+            el.innerHTML = `<span style="color:#10B981;">●</span> Verified Account`;
           }
         });
-      } else {
-        this.resetUserDisplayDom();
-      }
-    },
 
-    // 14. Smart Navbar Authentication State (Login & Sign Up vs Profile Chip)
-    renderNavAuthStates: function() {
-      const user = this.getCurrentUser();
-      const isDemo = this.isDemoMode();
-
-      // Trigger custom auth event
-      window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: user }));
-
-      // Demo Mode Banner injection
-      this.renderDemoModeBanner(isDemo);
-
-      // Smart Navbar Switcher
-      const chipWrapper = document.getElementById('home-user-chip-wrapper');
-      if (chipWrapper) {
-        let navAuthGroup = document.getElementById('tradexp-navbar-auth-actions');
-        if (!navAuthGroup) {
-          navAuthGroup = document.createElement('div');
-          navAuthGroup.id = 'tradexp-navbar-auth-actions';
-          navAuthGroup.className = 'nav-auth-buttons';
-          navAuthGroup.innerHTML = `
-            <button type="button" class="btn-nav-login" id="btn-navbar-login">Log In</button>
-            <button type="button" class="btn-nav-signup" id="btn-navbar-signup">Sign Up</button>
-          `;
-          chipWrapper.parentNode.insertBefore(navAuthGroup, chipWrapper);
-
-          const btnNavLogin = document.getElementById('btn-navbar-login');
-          const btnNavSignup = document.getElementById('btn-navbar-signup');
-          if (btnNavLogin) btnNavLogin.addEventListener('click', () => this.openLoginDrawer({ tab: 'login' }));
-          if (btnNavSignup) btnNavSignup.addEventListener('click', () => this.openLoginDrawer({ tab: 'signup' }));
+        // Show User Chip and Chip Wrapper
+        if (chipWrapper) chipWrapper.style.display = 'inline-flex';
+        if (userChip) {
+          userChip.style.display = 'inline-flex';
+          userChip.setAttribute('aria-expanded', 'false');
         }
 
-        const userChip = document.getElementById('home-user-chip');
-
-        if (user) {
-          // Logged in: Hide Login/Sign Up buttons, Show profile chip
-          if (navAuthGroup) navAuthGroup.style.display = 'none';
-          if (chipWrapper) chipWrapper.style.display = 'block';
-          if (userChip) userChip.style.display = 'inline-flex';
-        } else {
-          // Logged out: Show Login/Sign Up buttons, Hide profile chip
-          if (navAuthGroup) navAuthGroup.style.display = 'flex';
-          if (chipWrapper) chipWrapper.style.display = 'none';
-          if (userChip) userChip.style.display = 'none';
+        // Session Pill (Stopwatch) - STRICTLY ONLY for active guest demo mode!
+        if (sessionPill) {
+          if (isDemo) {
+            sessionPill.style.display = 'inline-flex';
+            const timerEls = document.querySelectorAll('.guest-countdown-timer, #hero-countdown-timer');
+            const countdownStr = this.getFormattedCountdown();
+            timerEls.forEach(el => { el.textContent = countdownStr; });
+          } else {
+            sessionPill.style.display = 'none';
+          }
         }
-      }
 
-      // Hero action CTA update on index
-      const heroCtaContainer = document.getElementById('hero-auth-cta-container');
-      if (heroCtaContainer) {
-        if (user) {
-          const firstName = user.name.split(' ')[0] || 'Trader';
+        // Hero CTA on Landing Page
+        const heroCtaContainer = document.getElementById('hero-auth-cta-container');
+        if (heroCtaContainer) {
           heroCtaContainer.innerHTML = `
             <a href="dashboard.html" class="btn btn-primary" style="padding: 14px 32px; font-size: 1.05rem;">
               <span>Go to Dashboard (${firstName})</span>
@@ -881,7 +859,48 @@
               <span>Explore TradeXP</span>
             </a>
           `;
-        } else {
+        }
+
+      } else {
+        // State C: User Logged Out
+        this.resetUserDisplayDom();
+
+        if (userChip) userChip.style.display = 'none';
+        if (sessionPill) sessionPill.style.display = 'none';
+
+        // Ensure Log In & Sign Up buttons exist and are visible
+        if (!navAuthGroup && chipWrapper) {
+          navAuthGroup = document.createElement('div');
+          navAuthGroup.id = 'tradexp-navbar-auth-actions';
+          navAuthGroup.className = 'nav-auth-buttons';
+          navAuthGroup.innerHTML = `
+            <button type="button" class="btn-nav-login" id="btn-navbar-login">Log In</button>
+            <button type="button" class="btn-nav-signup" id="btn-navbar-signup">Sign Up</button>
+          `;
+          chipWrapper.parentNode.insertBefore(navAuthGroup, chipWrapper);
+        }
+
+        if (navAuthGroup) {
+          navAuthGroup.style.display = 'inline-flex';
+          const btnNavLogin = document.getElementById('btn-navbar-login');
+          const btnNavSignup = document.getElementById('btn-navbar-signup');
+          if (btnNavLogin && !btnNavLogin._hasAuthListener) {
+            btnNavLogin._hasAuthListener = true;
+            btnNavLogin.addEventListener('click', () => this.openLoginDrawer({ tab: 'login' }));
+          }
+          if (btnNavSignup && !btnNavSignup._hasAuthListener) {
+            btnNavSignup._hasAuthListener = true;
+            btnNavSignup.addEventListener('click', () => this.openLoginDrawer({ tab: 'signup' }));
+          }
+        }
+
+        if (chipWrapper) {
+          chipWrapper.style.display = 'inline-flex';
+        }
+
+        // Hero CTA: Reset to Start Learning (Triggers Sign Up Drawer)
+        const heroCtaContainer = document.getElementById('hero-auth-cta-container');
+        if (heroCtaContainer) {
           heroCtaContainer.innerHTML = `
             <button type="button" class="btn btn-primary" id="btn-hero-start-learning" style="padding: 14px 32px; font-size: 1.05rem;">
               <span>Start Learning</span>
@@ -898,6 +917,55 @@
             });
           }
         }
+      }
+
+      // Live Clocks
+      const now = new Date();
+      const clockStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      document.querySelectorAll('.live-clock-time, #dashboard-clock-time, #header-clock-time').forEach(el => {
+        el.textContent = clockStr;
+      });
+
+      // Dispatch unified event
+      window.dispatchEvent(new CustomEvent('tradexp:authchange', { detail: user }));
+    },
+
+    // Legacy Aliases pointing to unified synchronizer
+    syncUserAcrossDom: function() {
+      this.syncAuthState();
+    },
+
+    renderNavAuthStates: function() {
+      this.syncAuthState();
+    },
+
+    // 14. User Chip Menu Toggle Setup
+    setupUserChipMenu: function() {
+      const userChip = document.getElementById('home-user-chip');
+      const userPopover = document.getElementById('home-user-popover');
+      if (userChip && !userChip._hasToggleListener) {
+        userChip._hasToggleListener = true;
+        userChip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!this.isLoggedIn()) {
+            this.openLoginDrawer({ featureName: 'TradeXP Account Portal' });
+            return;
+          }
+          if (userPopover) {
+            const isOpen = userPopover.classList.contains('show');
+            userPopover.classList.toggle('show', !isOpen);
+            userChip.classList.toggle('active', !isOpen);
+            userChip.setAttribute('aria-expanded', !isOpen);
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (userPopover && !userChip.contains(e.target) && !userPopover.contains(e.target)) {
+            userPopover.classList.remove('show');
+            userChip.classList.remove('active');
+            userChip.setAttribute('aria-expanded', 'false');
+          }
+        });
       }
     },
 
@@ -992,6 +1060,27 @@
       // Ensure page scrolling is clean on startup
       this.restorePageScroll();
 
+      // Setup UI listeners
+      this.setupUserChipMenu();
+      this.setupLogoutListeners();
+
+      // Check URL for OAuth return tokens
+      const hasOAuthHash = window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token='));
+      const hasOAuthQuery = window.location.search && window.location.search.includes('code=');
+
+      // Immediate render from cached session to prevent UI flash or incorrect states
+      const cachedUser = this.getCurrentUser();
+      if (hasOAuthHash || hasOAuthQuery) {
+        // OAuth redirect in progress: show skeleton loader while Supabase exchanges tokens
+        this.syncAuthState(null, true);
+      } else if (cachedUser) {
+        // Valid cached user session: render immediately
+        this.syncAuthState(cachedUser, false);
+      } else {
+        // No session: render clean logged-out state
+        this.syncAuthState(null, false);
+      }
+
       // Check for OAuth Error in URL params (?error=... or #error=...)
       const urlParams = new URLSearchParams(window.location.search);
       const hashString = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
@@ -1007,12 +1096,20 @@
         this.showDrawerAlert('Sign-in cancelled or failed: ' + decodeURIComponent(oauthError).replace(/\+/g, ' '), 'error');
       }
 
-      // Handle OAuth redirect callback tokens in URL
-      if (window.TradeXPSupabase) {
-        await window.TradeXPSupabase.ready();
+      // Cross-tab synchronization via storage event
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_SESSION_KEY || e.key === 'tradexp_supabase_auth' || e.key === STORAGE_DEMO_KEY) {
+          const user = this.getCurrentUser();
+          this.syncAuthState(user, false);
+        }
+      });
 
+      // Handle Supabase handshake and session restoration
+      if (window.TradeXPSupabase) {
         try {
+          await window.TradeXPSupabase.ready();
           const session = await window.TradeXPSupabase.getSession();
+
           if (session && session.user) {
             const authenticatedSession = buildUserSession(session.user, session);
             localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(authenticatedSession));
@@ -1020,20 +1117,27 @@
             if (window.TradeXPSupabase.cleanOAuthUrlParams) {
               window.TradeXPSupabase.cleanOAuthUrlParams();
             }
+            this.syncAuthState(authenticatedSession, false);
           } else {
             // Reconcile: If Supabase has NO active session, but localStorage has a non-demo session,
-            // check if user can be fetched. If not, clear stale session to eliminate ghost accounts (e.g. Khushi).
+            // check if user can be fetched. If not, clear stale session to eliminate ghost accounts.
             const localUser = this.getCurrentUser();
             if (localUser && !localUser.isDemo) {
               const liveUser = await window.TradeXPSupabase.getUser();
               if (!liveUser) {
                 console.warn('[TradeXP Auth] Reconciling: Clearing stale local session.');
                 this.clearSession();
+                this.syncAuthState(null, false);
+              } else {
+                this.syncAuthState(localUser, false);
               }
+            } else {
+              this.syncAuthState(localUser, false);
             }
           }
         } catch (err) {
           console.warn('[TradeXP Auth] Session handshake note:', err);
+          this.syncAuthState(this.getCurrentUser(), false);
         }
 
         // Listen for Supabase auth state changes
@@ -1045,23 +1149,27 @@
             if (window.TradeXPSupabase.cleanOAuthUrlParams) {
               window.TradeXPSupabase.cleanOAuthUrlParams();
             }
-            this.renderNavAuthStates();
-            this.syncUserAcrossDom();
+            this.syncAuthState(newSession, false);
           } else if (event === 'SIGNED_OUT') {
             this.clearSession();
-            this.renderNavAuthStates();
-            this.syncUserAcrossDom();
+            this.syncAuthState(null, false);
           }
         });
       }
 
-      this.renderNavAuthStates();
-      this.syncUserAcrossDom();
-      this.setupLogoutListeners();
-
-      // Live clock and countdown interval
+      // Countdown interval for demo mode and live clock updates
       setInterval(() => {
-        this.syncUserAcrossDom();
+        const u = this.getCurrentUser();
+        if (u && u.isDemo) {
+          const timerEls = document.querySelectorAll('.guest-countdown-timer, #hero-countdown-timer');
+          const countdownStr = this.getFormattedCountdown();
+          timerEls.forEach(el => { el.textContent = countdownStr; });
+        }
+        const now = new Date();
+        const clockStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        document.querySelectorAll('.live-clock-time, #dashboard-clock-time, #header-clock-time').forEach(el => {
+          el.textContent = clockStr;
+        });
       }, 1000);
 
       // Activity heartbeat
