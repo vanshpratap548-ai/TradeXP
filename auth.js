@@ -46,28 +46,43 @@
     getCurrentUser: function() {
       try {
         const raw = localStorage.getItem(STORAGE_SESSION_KEY);
-        if (!raw) return null;
-        const session = JSON.parse(raw);
-        if (!session) return null;
+        if (raw) {
+          const session = JSON.parse(raw);
+          if (session) {
+            // If Demo mode session, verify expiration
+            if (session.isDemo) {
+              const now = Date.now();
+              if (session.expiresAt && now >= session.expiresAt) {
+                this.clearSession();
+                return null;
+              }
+              return session;
+            }
 
-        // If Demo mode session, verify expiration
-        if (session.isDemo) {
-          const now = Date.now();
-          if (session.expiresAt && now >= session.expiresAt) {
-            this.clearSession();
-            return null;
+            // Authenticated Supabase session: requires valid id and email/name
+            if (session.id && (session.email || session.name)) {
+              return session;
+            }
           }
-          return session;
         }
 
-        // Authenticated Supabase session: requires valid id and email
-        if (session.id && session.email) {
-          return session;
+        // Direct fallback: check if Supabase stored an active auth token in localStorage
+        const rawSb = localStorage.getItem('tradexp_supabase_auth');
+        if (rawSb) {
+          const sbSession = JSON.parse(rawSb);
+          const u = sbSession?.user || sbSession?.currentSession?.user;
+          const s = sbSession?.currentSession || sbSession;
+          if (u && u.id) {
+            const built = buildUserSession(u, s);
+            if (built) {
+              localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(built));
+              return built;
+            }
+          }
         }
 
         return null;
       } catch (e) {
-        this.clearSession();
         return null;
       }
     },
@@ -709,7 +724,8 @@
       if (tabBtn) tabBtn.click();
 
       if (backdrop) {
-        backdrop.setAttribute('data-return-url', options.returnUrl || window.location.pathname);
+        const currentFull = (window.location.pathname || '/') + (window.location.search || '');
+        backdrop.setAttribute('data-return-url', options.returnUrl || currentFull);
         backdrop.classList.add('active');
         backdrop.setAttribute('aria-hidden', 'false');
         
@@ -751,11 +767,22 @@
       }
     },
 
-    // 12. Route Protection Guard
-    requireAuth: function(featureName = 'Protected Module') {
+    // 12. Route Protection Guard & Readiness
+    ready: function() {
+      if (this._initPromise) return this._initPromise;
+      if (this._initialized) return Promise.resolve(this.getCurrentUser());
+      this._initPromise = this.init();
+      return this._initPromise;
+    },
+
+    requireAuth: async function(featureName = 'Protected Module', options = {}) {
+      if (typeof this.ready === 'function') {
+        try { await this.ready(); } catch(e) {}
+      }
       const user = this.getCurrentUser();
       if (!user) {
-        this.openLoginDrawer({ featureName: featureName, returnUrl: window.location.pathname, tab: 'login' });
+        const fullUrl = (window.location.pathname || '/') + (window.location.search || '');
+        this.openLoginDrawer({ featureName: featureName, returnUrl: options.returnUrl || fullUrl, tab: 'login' });
         return false;
       }
       return true;
@@ -1053,127 +1080,141 @@
     },
 
     // 18. Initialization & OAuth Token Recovery
-    init: async function() {
-      if (this._initialized) return;
-      this._initialized = true;
+    init: function() {
+      if (this._initPromise) return this._initPromise;
+      this._initPromise = (async () => {
+        if (this._initialized) return this.getCurrentUser();
+        this._initialized = true;
 
-      // Ensure page scrolling is clean on startup
-      this.restorePageScroll();
+        // Ensure page scrolling is clean on startup
+        this.restorePageScroll();
 
-      // Setup UI listeners
-      this.setupUserChipMenu();
-      this.setupLogoutListeners();
+        // Setup UI listeners
+        this.setupUserChipMenu();
+        this.setupLogoutListeners();
 
-      // Check URL for OAuth return tokens
-      const hasOAuthHash = window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token='));
-      const hasOAuthQuery = window.location.search && window.location.search.includes('code=');
+        // Check URL for OAuth return tokens
+        const hasOAuthHash = window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token='));
+        const hasOAuthQuery = window.location.search && window.location.search.includes('code=');
 
-      // Immediate render from cached session to prevent UI flash or incorrect states
-      const cachedUser = this.getCurrentUser();
-      if (hasOAuthHash || hasOAuthQuery) {
-        // OAuth redirect in progress: show skeleton loader while Supabase exchanges tokens
-        this.syncAuthState(null, true);
-      } else if (cachedUser) {
-        // Valid cached user session: render immediately
-        this.syncAuthState(cachedUser, false);
-      } else {
-        // No session: render clean logged-out state
-        this.syncAuthState(null, false);
-      }
-
-      // Check for OAuth Error in URL params (?error=... or #error=...)
-      const urlParams = new URLSearchParams(window.location.search);
-      const hashString = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
-      const hashParams = new URLSearchParams(hashString);
-      const oauthError = urlParams.get('error_description') || urlParams.get('error') || hashParams.get('error_description') || hashParams.get('error');
-
-      if (oauthError) {
-        console.warn('[TradeXP Auth] Google OAuth redirect error detected:', oauthError);
-        if (window.TradeXPSupabase?.cleanOAuthUrlParams) {
-          window.TradeXPSupabase.cleanOAuthUrlParams();
+        // Immediate render from cached session to prevent UI flash or incorrect states
+        const cachedUser = this.getCurrentUser();
+        if (hasOAuthHash || hasOAuthQuery) {
+          // OAuth redirect in progress: show skeleton loader while Supabase exchanges tokens
+          this.syncAuthState(null, true);
+        } else if (cachedUser) {
+          // Valid cached user session: render immediately
+          this.syncAuthState(cachedUser, false);
+        } else {
+          // No session: render clean logged-out state
+          this.syncAuthState(null, false);
         }
-        this.openLoginDrawer({ tab: 'login' });
-        this.showDrawerAlert('Sign-in cancelled or failed: ' + decodeURIComponent(oauthError).replace(/\+/g, ' '), 'error');
-      }
 
-      // Cross-tab synchronization via storage event
-      window.addEventListener('storage', (e) => {
-        if (e.key === STORAGE_SESSION_KEY || e.key === 'tradexp_supabase_auth' || e.key === STORAGE_DEMO_KEY) {
-          const user = this.getCurrentUser();
-          this.syncAuthState(user, false);
+        // Check for OAuth Error in URL params (?error=... or #error=...)
+        const urlParams = new URLSearchParams(window.location.search);
+        const hashString = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
+        const hashParams = new URLSearchParams(hashString);
+        const oauthError = urlParams.get('error_description') || urlParams.get('error') || hashParams.get('error_description') || hashParams.get('error');
+
+        if (oauthError) {
+          console.warn('[TradeXP Auth] Google OAuth redirect error detected:', oauthError);
+          if (window.TradeXPSupabase?.cleanOAuthUrlParams) {
+            window.TradeXPSupabase.cleanOAuthUrlParams();
+          }
+          this.openLoginDrawer({ tab: 'login' });
+          this.showDrawerAlert('Sign-in cancelled or failed: ' + decodeURIComponent(oauthError).replace(/\+/g, ' '), 'error');
         }
-      });
 
-      // Handle Supabase handshake and session restoration
-      if (window.TradeXPSupabase) {
-        try {
-          await window.TradeXPSupabase.ready();
-          const session = await window.TradeXPSupabase.getSession();
+        // Cross-tab synchronization via storage event
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_SESSION_KEY || e.key === 'tradexp_supabase_auth' || e.key === STORAGE_DEMO_KEY) {
+            const user = this.getCurrentUser();
+            this.syncAuthState(user, false);
+          }
+        });
 
-          if (session && session.user) {
-            const authenticatedSession = buildUserSession(session.user, session);
-            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(authenticatedSession));
-            localStorage.removeItem(STORAGE_DEMO_KEY);
-            if (window.TradeXPSupabase.cleanOAuthUrlParams) {
-              window.TradeXPSupabase.cleanOAuthUrlParams();
-            }
-            this.syncAuthState(authenticatedSession, false);
-          } else {
-            // Reconcile: If Supabase has NO active session, but localStorage has a non-demo session,
-            // check if user can be fetched. If not, clear stale session to eliminate ghost accounts.
-            const localUser = this.getCurrentUser();
-            if (localUser && !localUser.isDemo) {
-              const liveUser = await window.TradeXPSupabase.getUser();
-              if (!liveUser) {
-                console.warn('[TradeXP Auth] Reconciling: Clearing stale local session.');
-                this.clearSession();
-                this.syncAuthState(null, false);
+        // Handle Supabase handshake and session restoration
+        if (window.TradeXPSupabase) {
+          try {
+            await window.TradeXPSupabase.ready();
+            const session = await window.TradeXPSupabase.getSession();
+
+            if (session && session.user) {
+              const authenticatedSession = buildUserSession(session.user, session);
+              localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(authenticatedSession));
+              localStorage.removeItem(STORAGE_DEMO_KEY);
+              if (window.TradeXPSupabase.cleanOAuthUrlParams) {
+                window.TradeXPSupabase.cleanOAuthUrlParams();
+              }
+              this.syncAuthState(authenticatedSession, false);
+            } else {
+              // Reconcile: If Supabase has NO active session, check cached credentials safely
+              const localUser = this.getCurrentUser();
+              if (localUser && !localUser.isDemo) {
+                try {
+                  const liveUser = await window.TradeXPSupabase.getUser();
+                  if (!liveUser) {
+                    if (!localUser.accessToken) {
+                      console.warn('[TradeXP Auth] Reconciling: Clearing stale local session.');
+                      this.clearSession();
+                      this.syncAuthState(null, false);
+                    } else {
+                      this.syncAuthState(localUser, false);
+                    }
+                  } else {
+                    this.syncAuthState(localUser, false);
+                  }
+                } catch (e) {
+                  // Network failure: preserve local session
+                  this.syncAuthState(localUser, false);
+                }
               } else {
                 this.syncAuthState(localUser, false);
               }
-            } else {
-              this.syncAuthState(localUser, false);
             }
+          } catch (err) {
+            console.warn('[TradeXP Auth] Session handshake note:', err);
+            this.syncAuthState(this.getCurrentUser(), false);
           }
-        } catch (err) {
-          console.warn('[TradeXP Auth] Session handshake note:', err);
-          this.syncAuthState(this.getCurrentUser(), false);
+
+          // Listen for Supabase auth state changes
+          window.TradeXPSupabase.onAuthStateChange((event, session) => {
+            if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session && session.user) {
+              const newSession = buildUserSession(session.user, session);
+              localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(newSession));
+              localStorage.removeItem(STORAGE_DEMO_KEY);
+              if (window.TradeXPSupabase.cleanOAuthUrlParams) {
+                window.TradeXPSupabase.cleanOAuthUrlParams();
+              }
+              this.syncAuthState(newSession, false);
+            } else if (event === 'SIGNED_OUT') {
+              this.clearSession();
+              this.syncAuthState(null, false);
+            }
+          });
         }
 
-        // Listen for Supabase auth state changes
-        window.TradeXPSupabase.onAuthStateChange((event, session) => {
-          if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session && session.user) {
-            const newSession = buildUserSession(session.user, session);
-            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(newSession));
-            localStorage.removeItem(STORAGE_DEMO_KEY);
-            if (window.TradeXPSupabase.cleanOAuthUrlParams) {
-              window.TradeXPSupabase.cleanOAuthUrlParams();
-            }
-            this.syncAuthState(newSession, false);
-          } else if (event === 'SIGNED_OUT') {
-            this.clearSession();
-            this.syncAuthState(null, false);
+        // Countdown interval for demo mode and live clock updates
+        setInterval(() => {
+          const u = this.getCurrentUser();
+          if (u && u.isDemo) {
+            const timerEls = document.querySelectorAll('.guest-countdown-timer, #hero-countdown-timer');
+            const countdownStr = this.getFormattedCountdown();
+            timerEls.forEach(el => { el.textContent = countdownStr; });
           }
-        });
-      }
+          const now = new Date();
+          const clockStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+          document.querySelectorAll('.live-clock-time, #dashboard-clock-time, #header-clock-time').forEach(el => {
+            el.textContent = clockStr;
+          });
+        }, 1000);
 
-      // Countdown interval for demo mode and live clock updates
-      setInterval(() => {
-        const u = this.getCurrentUser();
-        if (u && u.isDemo) {
-          const timerEls = document.querySelectorAll('.guest-countdown-timer, #hero-countdown-timer');
-          const countdownStr = this.getFormattedCountdown();
-          timerEls.forEach(el => { el.textContent = countdownStr; });
-        }
-        const now = new Date();
-        const clockStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-        document.querySelectorAll('.live-clock-time, #dashboard-clock-time, #header-clock-time').forEach(el => {
-          el.textContent = clockStr;
-        });
-      }, 1000);
+        // Activity heartbeat
+        this.initHeartbeat();
 
-      // Activity heartbeat
-      this.initHeartbeat();
+        return this.getCurrentUser();
+      })();
+      return this._initPromise;
     }
   };
 

@@ -29,9 +29,15 @@
   <script src="auth.js?v=3.0"></script>
   <script src="progress-sync.js?v=1.1"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      if (window.TradeXPAuth && !window.TradeXPAuth.isLoggedIn()) {
-        window.TradeXPAuth.requireAuth('Module Knowledge Assessment');
+    document.addEventListener('DOMContentLoaded', async function() {
+      if (window.TradeXPAuth) {
+        if (typeof window.TradeXPAuth.ready === 'function') {
+          await window.TradeXPAuth.ready();
+        }
+        if (!window.TradeXPAuth.isLoggedIn()) {
+          const currentUrl = (window.location.pathname || '') + (window.location.search || '');
+          window.TradeXPAuth.requireAuth('Module Knowledge Assessment', { returnUrl: currentUrl });
+        }
       }
     });
   </script>

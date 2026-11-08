@@ -45,11 +45,18 @@
     currentId=id;
   }
   bootstrap(getStorageOwner()); // isolate guest/demo/each account before UI scripts read storage
+  let initialBootDone = false;
+  setTimeout(() => { initialBootDone = true; }, 1500);
+
   window.addEventListener('tradexp:authchange',()=>{
     const nextOwner=getStorageOwner();
     if(nextOwner!==currentId){
+      const wasGuest = currentId === '__guest__';
       bootstrap(nextOwner);
-      window.location.reload();
+      window.dispatchEvent(new CustomEvent('tradexp:progress_synced', { detail: { owner: nextOwner } }));
+      if (initialBootDone && !wasGuest) {
+        window.location.reload();
+      }
     }
   });
   function merge(local,remote){

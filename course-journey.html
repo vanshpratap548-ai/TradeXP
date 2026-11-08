@@ -1,46 +1,450 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the TradeXP Stock Market Fundamentals learning journey.">
-  <title>TradeXP | Stock Market Learning Journey</title>
-  <link rel="icon" href="favicon.png">
-  <link rel="stylesheet" href="journey.css?v=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the TradeXP Stock Market Fundamentals learning journey. 5 Chapters, 15 interactive lessons, virtual ownership lab, and risk-free practice.">
+  <title>Stock Market Fundamentals — TradeXP Learning Journey</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Theme Script (Zero Flash) -->
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <script src="theme.js"></script>
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="auth.css?v=3.0">
+  <link rel="stylesheet" href="journey.css?v=2.0">
+
+  <!-- Supabase Dynamic Config & JS Client -->
   <script src="/api/auth-config?format=js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=3.0"></script>
   <script src="auth.js?v=3.0"></script>
-  <script src="progress-sync.js?v=1.0"></script>
+  <script src="progress-sync.js?v=1.1"></script>
+
+  <!-- Route Authentication Readiness Guard -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      if (window.TradeXPAuth) {
+        if (typeof window.TradeXPAuth.ready === 'function') {
+          await window.TradeXPAuth.ready();
+        }
+        if (!window.TradeXPAuth.isLoggedIn()) {
+          const currentUrl = (window.location.pathname || '') + (window.location.search || '');
+          window.TradeXPAuth.requireAuth('Stock Market Learning Journey', { returnUrl: currentUrl });
+        }
+      }
+    });
+  </script>
 </head>
 <body class="journey-body">
   <a class="skip" href="#journey-map">Skip to learning map</a>
-  <header class="journey-header">
-    <a class="journey-brand" href="index.html" aria-label="TradeXP Home"><span class="brand-bars" aria-hidden="true">▂▅▇</span>Trade<span>XP</span></a>
-    <nav aria-label="Main navigation"><a class="active" href="course-journey.html">📖 Learn</a><a href="research.html">↗ Markets</a><a href="paper-trading.html">🎮 Practice</a><a href="dashboard.html">Dashboard</a></nav>
-    <div class="journey-account"><span class="pill" id="journey-xp">⭐ 0 XP</span><span class="pill fire" id="journey-streak">🔥 0 days</span></div>
+
+  <!-- ================= TOP UNIFIED TRADEXP NAVBAR ================= -->
+  <header class="journey-top-navbar" id="journey-navbar">
+    <div class="journey-nav-inner">
+      
+      <!-- Brand Logo -->
+      <a class="journey-brand-logo" href="dashboard.html" aria-label="TradeXP Home">
+        <span class="brand-chart-icon" aria-hidden="true">
+          <span class="bar bar-1"></span>
+          <span class="bar bar-2"></span>
+          <span class="bar bar-3"></span>
+        </span>
+        <span class="brand-text">Trade<span class="brand-xp-accent">XP</span></span>
+      </a>
+
+      <!-- Center Navigation Pills (Matching Reference Image) -->
+      <nav class="journey-center-nav" aria-label="Main navigation">
+        <a class="nav-pill active" href="course-journey.html" aria-current="page">
+          <span class="pill-icon">📖</span>
+          <span>Learn</span>
+        </a>
+        <a class="nav-pill" href="research.html">
+          <span class="pill-icon">📈</span>
+          <span>Markets</span>
+        </a>
+        <a class="nav-pill" href="paper-trading.html">
+          <span class="pill-icon">🎮</span>
+          <span>Practice</span>
+        </a>
+      </nav>
+
+      <!-- Right User & Gamification Status Chips -->
+      <div class="journey-user-meta">
+        <!-- XP Chip -->
+        <div class="journey-stat-chip xp-chip" id="journey-xp-chip" title="Total XP Earned">
+          <span class="chip-icon">⭐</span>
+          <span class="chip-val" id="journey-xp">0 XP</span>
+        </div>
+
+        <!-- Streak Chip -->
+        <div class="journey-stat-chip streak-chip" id="journey-streak-chip" title="Daily Learning Streak">
+          <span class="chip-icon">🔥</span>
+          <span class="chip-val" id="journey-streak">0 Day Streak</span>
+        </div>
+
+        <!-- Notifications Icon Button -->
+        <button type="button" class="journey-icon-btn notif-btn" id="journey-notif-btn" aria-label="Notifications" title="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-badge">0</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button type="button" class="journey-icon-btn theme-toggle-btn" id="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- User Profile Avatar Pill -->
+        <a href="dashboard.html#profile" class="journey-user-avatar-pill" id="journey-user-pill" title="My Dashboard Profile">
+          <div class="user-avatar-circle" id="journey-user-avatar">XP</div>
+        </a>
+      </div>
+
+    </div>
   </header>
-  <main class="journey-main">
-    <div class="journey-intro"><div><span class="eyebrow">TRADEXP ACADEMY · COURSE 01</span><h1>Your Learning <em>Journey</em></h1><p>Five worlds. Fifteen lessons. One mission: understand how investing really works.</p></div>
-      <div class="journey-overview"><span id="journey-count">0 / 15 lessons</span><div class="progress-track"><span id="journey-progress"></span></div><strong id="journey-percent">0% complete</strong></div>
-    </div>
-    <div class="journey-layout">
-      <section id="journey-map" class="journey-map" aria-label="Five-module learning path">
-        <div class="journey-sun" aria-hidden="true"></div><div class="journey-mountain" aria-hidden="true"></div>
-        <svg class="journey-trail" viewBox="0 0 920 550" preserveAspectRatio="none" aria-hidden="true"><path d="M100 345 C170 160 255 140 295 280 S430 450 500 265 S640 115 680 250 S785 420 845 170" fill="none" stroke="#d5b7f9" stroke-width="35" stroke-linecap="round"/><path d="M100 345 C170 160 255 140 295 280 S430 450 500 265 S640 115 680 250 S785 420 845 170" fill="none" stroke="#fff4cd" stroke-width="22" stroke-linecap="round" stroke-dasharray="5 18"/></svg>
-        <div class="map-cloud cloud-one" aria-hidden="true"></div><div class="map-cloud cloud-two" aria-hidden="true"></div>
-        <div class="islands" id="journey-islands"></div>
-        <span class="map-caption">Choose an unlocked island to explore its lessons</span>
-      </section>
-      <aside class="journey-details" id="journey-details" aria-live="polite">
-        <span class="eyebrow">YOUR NEXT ADVENTURE</span>
-        <h2>Stock Market Fundamentals</h2><p>Select an island to view its lessons.</p>
-      </aside>
-    </div>
-    <div class="journey-loop" aria-label="How learning works"><div>📚 <b>Learn</b></div><span>→</span><div>▶️ <b>Watch</b></div><span>→</span><div>🎮 <b>Practice</b></div><span>→</span><div>🏆 <b>Quiz</b></div></div>
-    <footer class="journey-foot"><a href="dashboard.html">← Back to Academy Dashboard</a><span>Educational simulations only · Not investment advice</span></footer>
-  </main>
-  <script src="courses-db.js?v=1.0"></script>
-  <script src="lessons-db.js?v=1.0"></script>
-  <script src="journey.js?v=1.0" defer></script>
-</body></html>
+
+  <!-- ================= MAIN APP SHELL WITH LEFT SIDEBAR ================= -->
+  <div class="journey-app-shell">
+    
+    <!-- Left Navigation Sidebar (Matching Reference Image) -->
+    <aside class="journey-left-sidebar" aria-label="Academy Sidebar Navigation">
+      <nav class="sidebar-nav-list">
+        <a href="course-journey.html" class="sidebar-nav-item active" aria-current="page">
+          <span class="item-icon">⊞</span>
+          <span class="item-label">Courses</span>
+        </a>
+        <a href="dashboard.html" class="sidebar-nav-item">
+          <span class="item-icon">▶</span>
+          <span class="item-label">My Learning</span>
+        </a>
+        <a href="dashboard.html#progress" class="sidebar-nav-item">
+          <span class="item-icon">📊</span>
+          <span class="item-label">Progress</span>
+        </a>
+        <a href="dashboard.html#badges" class="sidebar-nav-item">
+          <span class="item-icon">🏆</span>
+          <span class="item-label">Badges</span>
+        </a>
+        <a href="hub.html" class="sidebar-nav-item">
+          <span class="item-icon">📝</span>
+          <span class="item-label">Notes</span>
+        </a>
+        <a href="hub.html" class="sidebar-nav-item">
+          <span class="item-icon">🔗</span>
+          <span class="item-label">Resources</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Bottom Helper -->
+      <div class="sidebar-bottom-badge">
+        <span class="badge-mini-icon">🎓</span>
+        <div class="badge-mini-text">
+          <strong>SEBI &amp; NISM</strong>
+          <small>Investor Literacy</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Learning Journey Workspace -->
+    <main class="journey-main-content">
+      
+      <!-- Top Title Bar -->
+      <div class="journey-header-bar">
+        <div class="title-left">
+          <h1 class="course-main-heading">
+            <span class="heading-text">Stock Market Fundamentals</span>
+            <span class="purple-brush-accent" aria-hidden="true"></span>
+          </h1>
+          <div class="course-meta-tags">
+            <span class="meta-tag"><span class="meta-icon">📚</span> 5 Chapters</span>
+            <span class="meta-bullet">&bull;</span>
+            <span class="meta-tag"><span class="meta-icon">🎯</span> 15 Lessons</span>
+            <span class="meta-bullet">&bull;</span>
+            <span class="meta-tag"><span class="meta-icon">✨</span> Learn, Watch, Practice, Quiz</span>
+          </div>
+        </div>
+        <div class="title-right">
+          <a href="dashboard.html" class="btn-back-dashboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back to Dashboard</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Main Two-Column Stage Layout -->
+      <div class="journey-layout-grid">
+        
+        <!-- Left Column: The 3D Floating-Islands Interactive Map -->
+        <div class="journey-canvas-column">
+          
+          <section id="journey-map" class="journey-map" aria-label="Five-module interactive learning map">
+            
+            <!-- Scenic Landscape Background Layers -->
+            <div class="map-sky-backdrop" aria-hidden="true"></div>
+            <div class="map-mountain-silhouette" aria-hidden="true"></div>
+            <div class="map-gateway-silhouette" aria-hidden="true" title="Gateway of India & Mumbai Skyline Silhouette"></div>
+            
+            <!-- Low-poly Bull on Foreground Cliff -->
+            <div class="map-bull-cliff" aria-hidden="true">
+              <svg class="origami-bull-svg" viewBox="0 0 160 140" width="140" height="120">
+                <defs>
+                  <linearGradient id="bullGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#7C3AED"/>
+                    <stop offset="60%" stop-color="#4F46E5"/>
+                    <stop offset="100%" stop-color="#06B6D4"/>
+                  </linearGradient>
+                  <linearGradient id="chartLineGrad" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#8B5CF6"/>
+                    <stop offset="100%" stop-color="#10B981"/>
+                  </linearGradient>
+                </defs>
+                <!-- Rock Base -->
+                <polygon points="10,135 60,110 130,120 150,135 5,140" fill="#2E2D4D"/>
+                <polygon points="30,115 80,95 120,110 50,130" fill="#4338CA"/>
+                <!-- Geometric Bull -->
+                <polygon points="65,95 85,75 110,85 100,105 75,105" fill="url(#bullGrad)"/>
+                <polygon points="45,90 65,70 85,75 65,95" fill="#6366F1"/>
+                <polygon points="30,75 50,65 65,70 45,90" fill="#818CF8"/>
+                <polygon points="20,60 35,50 45,65 25,75" fill="#A78BFA"/>
+                <!-- Head & Horns -->
+                <polygon points="15,45 25,30 35,50 15,55" fill="#C4B5FD"/>
+                <polygon points="25,30 20,15 28,25" fill="#DDD6FE"/>
+                <polygon points="35,32 45,18 38,28" fill="#DDD6FE"/>
+                <!-- Legs -->
+                <polygon points="40,90 45,120 38,122 32,95" fill="#3730A3"/>
+                <polygon points="55,95 62,125 56,126 48,98" fill="#4338CA"/>
+                <polygon points="90,100 95,128 88,130 82,102" fill="#312E81"/>
+                <polygon points="105,98 112,126 106,128 98,100" fill="#3730A3"/>
+                <!-- Upward Growth Arrow Chart Behind Bull -->
+                <path d="M-5,110 Q25,85 45,70 T85,45 T130,15" fill="none" stroke="url(#chartLineGrad)" stroke-width="4.5" stroke-linecap="round"/>
+                <polyline points="120,15 130,15 130,25" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- Glowing Connecting Ribbon Pathway -->
+            <svg class="journey-trail" viewBox="0 0 920 540" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="trailGlowGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stop-color="#C084FC" stop-opacity="0.8"/>
+                  <stop offset="50%" stop-color="#818CF8" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.8"/>
+                </linearGradient>
+                <filter id="trailShadow" x="-10%" y="-20%" width="120%" height="150%">
+                  <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#7C3AED" flood-opacity="0.35"/>
+                </filter>
+              </defs>
+              <!-- Outer Translucent Glow Ribbon -->
+              <path class="trail-glow" d="M120,380 C210,340 260,260 330,270 C400,280 430,370 510,320 C580,270 630,210 700,240 C760,265 800,220 840,160" fill="none" stroke="url(#trailGlowGrad)" stroke-width="26" stroke-linecap="round" filter="url(#trailShadow)"/>
+              <!-- Inner White/Gold Stepper Dotted Path -->
+              <path class="trail-dash" d="M120,380 C210,340 260,260 330,270 C400,280 430,370 510,320 C580,270 630,210 700,240 C760,265 800,220 840,160" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18"/>
+            </svg>
+
+            <!-- Floating Scenery Clouds -->
+            <div class="map-cloud cloud-1" aria-hidden="true"></div>
+            <div class="map-cloud cloud-2" aria-hidden="true"></div>
+            <div class="map-cloud cloud-3" aria-hidden="true"></div>
+
+            <!-- Dynamic Islands Container (Rendered by journey.js) -->
+            <div class="islands-container" id="journey-islands">
+              <!-- Dynamically populated 5 Floating Islands -->
+            </div>
+
+            <!-- Interactive Map Subtitle Caption -->
+            <div class="map-caption" aria-live="polite">
+              <span>💡 Click any unlocked island to inspect chapters and launch your lessons</span>
+            </div>
+
+          </section>
+
+          <!-- Horizontal Course Progress Bar (Directly below Map matching image) -->
+          <div class="course-progress-strip glass-card" id="course-progress-strip">
+            
+            <!-- Left: Progress Circle & Lesson Counter -->
+            <div class="progress-col-main">
+              <div class="progress-circle-badge">
+                <strong id="journey-percent">0% complete</strong>
+              </div>
+              <div class="progress-info">
+                <span class="progress-label">Course Progress</span>
+                <span class="progress-count" id="journey-count">0 / 15 Lessons Completed</span>
+                <div class="progress-track" aria-label="Course completion track">
+                  <div class="progress-fill" id="journey-progress" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="strip-divider"></div>
+
+            <!-- Center: XP in this Course -->
+            <div class="progress-col-stat">
+              <div class="stat-icon-wrap xp-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6738E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </div>
+              <div class="stat-meta">
+                <span class="stat-title">XP in this Course</span>
+                <strong class="stat-val" id="journey-course-xp">0 / 750 XP</strong>
+              </div>
+            </div>
+
+            <div class="strip-divider"></div>
+
+            <!-- Right: Course Badge -->
+            <div class="progress-col-stat">
+              <div class="stat-icon-wrap badge-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9333EA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="7"></circle>
+                  <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                </svg>
+              </div>
+              <div class="stat-meta">
+                <span class="stat-title">Course Badge</span>
+                <strong class="stat-val badge-val" id="journey-badge-status">Not Earned Yet</strong>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Right Column: Interactive Chapter & Lesson Detail Panel -->
+        <aside class="journey-details journey-details-column" id="journey-details" aria-live="polite">
+          <!-- Dynamically populated by journey.js -->
+        </aside>
+
+      </div>
+
+      <!-- Bottom Dashboard Widgets: Today's Mission & Your Achievements -->
+      <div class="journey-bottom-widgets">
+        
+        <!-- Widget 1: Today's Mission -->
+        <div class="bottom-widget-card mission-card">
+          <div class="widget-icon-box target-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+          </div>
+          <div class="widget-content">
+            <span class="widget-eyebrow">Today's Mission</span>
+            <h3 class="widget-title" id="mission-title">Own your first virtual share</h3>
+            <p class="widget-desc" id="mission-desc">Complete Lesson 1 and earn <span class="reward-tag">+50 XP</span></p>
+          </div>
+          <div class="widget-visual-graphic" aria-hidden="true">
+            <svg width="70" height="45" viewBox="0 0 80 50">
+              <rect x="10" y="30" width="12" height="20" rx="3" fill="#20C9A8"/>
+              <rect x="28" y="20" width="12" height="30" rx="3" fill="#6738E8"/>
+              <rect x="46" y="10" width="12" height="40" rx="3" fill="#FFB938"/>
+              <path d="M10,25 Q35,15 65,5" fill="none" stroke="#FF8745" stroke-width="3" stroke-linecap="round"/>
+              <polyline points="58,5 65,5 65,12" fill="none" stroke="#FF8745" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Widget 2: Your Achievements -->
+        <div class="bottom-widget-card achievements-card">
+          <div class="widget-content">
+            <span class="widget-eyebrow">Your Achievements</span>
+            <div class="achievements-badges-row" id="journey-badges-row">
+              
+              <!-- Badge 1: First Lesson -->
+              <div class="achievement-badge-item unlocked" id="badge-item-first-lesson" title="First Lesson: Start your investing journey">
+                <div class="badge-hexagon">
+                  <span class="badge-emoji">🌱</span>
+                </div>
+                <span class="badge-title">First Lesson</span>
+              </div>
+
+              <!-- Badge 2: Quiz Master -->
+              <div class="achievement-badge-item locked" id="badge-item-quiz-master" title="Quiz Master: Score 100% on any module exam">
+                <div class="badge-hexagon">
+                  <span class="lock-icon">🔒</span>
+                </div>
+                <span class="badge-title">Quiz Master</span>
+              </div>
+
+              <!-- Badge 3: 3-Day Streak -->
+              <div class="achievement-badge-item locked" id="badge-item-streak" title="3-Day Streak: Practice 3 days in a row">
+                <div class="badge-hexagon">
+                  <span class="lock-icon">🔒</span>
+                </div>
+                <span class="badge-title">3-Day Streak</span>
+              </div>
+
+              <!-- Badge 4: Course Complete -->
+              <div class="achievement-badge-item locked" id="badge-item-course-complete" title="Course Complete: Master all 5 modules">
+                <div class="badge-hexagon">
+                  <span class="lock-icon">🔒</span>
+                </div>
+                <span class="badge-title">Course Complete</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Educational Safety Disclaimer Footer -->
+      <footer class="journey-page-footer">
+        <div class="footer-left">
+          <a href="dashboard.html" class="foot-link">← Return to Main Academy Dashboard</a>
+          <span class="foot-dot">&bull;</span>
+          <a href="hub.html" class="foot-link">Free Learning Video Library</a>
+        </div>
+        <div class="footer-right">
+          <span>⚠️ Educational Simulations Only &bull; Virtual Balance Has Zero Real Cash Value &bull; Not Investment Advice</span>
+        </div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="courses-db.js?v=2.0"></script>
+  <script src="lessons-db.js?v=2.0"></script>
+  <script src="journey.js?v=2.0" defer></script>
+</body>
+</html>
