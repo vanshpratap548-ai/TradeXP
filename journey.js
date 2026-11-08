@@ -460,6 +460,9 @@
     }
   }
 
+  // Expose for dynamic re-initialization on tab switch
+  window.initTradeXPJourney = initJourney;
+
   // Initial load
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initJourney);

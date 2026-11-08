@@ -51,8 +51,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const levelLabel = levelVal > 1 ? `Level ${levelVal}: Intermediate` : `Level 1: Rookie Trader`;
     const profileLevelLabel = document.querySelector('.dropdown-user-level');
     const welcomeLevelLabel = document.querySelector('.welcome-stat-pill:first-child .pill-value');
+    const heroLevelLabel = document.getElementById('welcome-level-label');
     if (profileLevelLabel) profileLevelLabel.textContent = levelLabel;
     if (welcomeLevelLabel) welcomeLevelLabel.textContent = levelLabel;
+    if (heroLevelLabel) heroLevelLabel.textContent = levelLabel;
+
+    const navXpVal = document.getElementById('nav-xp-val');
+    const navStreakVal = document.getElementById('nav-streak-val');
+    if (navXpVal) navXpVal.textContent = `${userXp} XP`;
+    if (navStreakVal) navStreakVal.textContent = `${userStreak} Days`;
 
     // Sync guest user name across dashboard UI
     if (window.TradeXPAuth && typeof window.TradeXPAuth.getCurrentUser === 'function') {
@@ -1104,4 +1111,57 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+  // ================= 11. ACADEMY DASHBOARD TAB CONTROLLER =================
+  const academyTabBtns = document.querySelectorAll('.academy-tab-btn');
+  const academyTabPanes = document.querySelectorAll('.academy-tab-pane');
+
+  function switchAcademyTab(targetTab) {
+    if (!targetTab) return;
+    academyTabBtns.forEach(b => {
+      const active = b.getAttribute('data-tab') === targetTab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+
+    academyTabPanes.forEach(pane => {
+      const active = pane.getAttribute('data-tab-content') === targetTab;
+      pane.classList.toggle('active', active);
+    });
+
+    if (targetTab === 'journey' && typeof window.initTradeXPJourney === 'function') {
+      window.initTradeXPJourney();
+    }
+
+    try {
+      history.replaceState(null, '', '#' + targetTab);
+    } catch(e) {}
+  }
+
+  academyTabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchAcademyTab(btn.getAttribute('data-tab'));
+    });
+  });
+
+  // Wire quick action buttons in sidebar to jump to tabs
+  const btnQuickFinLab = document.getElementById('btn-quick-finlab');
+  const btnQuickProgress = document.getElementById('btn-quick-progress');
+  const btnQuickRewards = document.getElementById('btn-quick-rewards');
+
+  if (btnQuickFinLab) {
+    btnQuickFinLab.addEventListener('click', () => switchAcademyTab('fin-lab'));
+  }
+  if (btnQuickProgress) {
+    btnQuickProgress.addEventListener('click', () => switchAcademyTab('progress'));
+  }
+  if (btnQuickRewards) {
+    btnQuickRewards.addEventListener('click', () => switchAcademyTab('rewards'));
+  }
+
+  // Handle URL hash deep linking (e.g. #courses, #fin-lab, #progress, #rewards)
+  const initialTab = window.location.hash ? window.location.hash.substring(1) : 'journey';
+  if (['journey', 'courses', 'fin-lab', 'skill-lab', 'progress', 'rewards'].includes(initialTab)) {
+    switchAcademyTab(initialTab);
+  }
 });
