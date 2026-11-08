@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ================= 2. USER STATE =================
-  let userXp = parseInt(localStorage.getItem('xp')) || 350;
+  let userXp = Number(localStorage.getItem('xp') ?? 0) || 0;
   const navUserXp = document.getElementById('nav-user-xp');
   if (navUserXp) navUserXp.textContent = `${userXp} XP`;
 
@@ -51,13 +51,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const moduleId = urlParams.get('module') || 'stock_m1';
   
-  const assessmentData = (window.MODULES_ASSESSMENT_DB && window.MODULES_ASSESSMENT_DB[moduleId]) 
-    ? window.MODULES_ASSESSMENT_DB[moduleId] 
-    : (window.MODULES_ASSESSMENT_DB ? window.MODULES_ASSESSMENT_DB['stock_m1'] : null);
+  // Invalid/unimplemented module IDs must never render Stock Module 1's questions.
+  const assessmentData = window.MODULES_ASSESSMENT_DB?.[moduleId] || null;
 
   if (!assessmentData) {
     alert('Assessment data not found. Returning to dashboard.');
     window.location.href = 'dashboard.html';
+    return;
+  }
+
+  const moduleList = (window.COURSES_DB || []).flatMap(c => c.modules || []);
+  const currentModuleIndex = moduleList.findIndex(m => m.id === moduleId);
+  const currentModule = moduleList[currentModuleIndex];
+  const completedLessonsForGate = (() => {
+    try { return JSON.parse(localStorage.getItem('completed_lessons')) || []; }
+    catch (_) { return []; }
+  })();
+  // Only let the learner take a module exam after completing all module lessons.
+  if (!currentModule || !currentModule.lessons.every(l => completedLessonsForGate.includes(l.id))) {
+    alert('Complete all lessons in this module before starting its assessment.');
+    window.location.replace('dashboard.html');
     return;
   }
 
@@ -67,7 +80,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const stepperModuleName = document.getElementById('stepper-module-name');
 
   if (navModuleTitle) navModuleTitle.textContent = assessmentData.moduleName;
-  if (stepperCourseName) stepperCourseName.textContent = "Stock Market Fundamentals";
+  const matchingCourse = (window.COURSES_DB || []).find(c => c.modules?.some(m => m.id === moduleId));
+  if (stepperCourseName) stepperCourseName.textContent = matchingCourse?.title || 'TradeXP Academy';
   if (stepperModuleName) stepperModuleName.textContent = assessmentData.title;
 
   // ================= 4. ASSESSMENT STEPPER STATE =================
@@ -438,7 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'stock_m2': 'stock_m3',
         'stock_m3': 'stock_m4',
         'stock_m4': 'stock_m5',
-        'stock_m5': 'tech_m1'
+        'stock_m5': null // Other courses need their own assessments before unlocking.
       };
       const nextModuleId = nextModMap[moduleId];
       if (nextModuleId && !unlockedModules.includes(nextModuleId)) {
