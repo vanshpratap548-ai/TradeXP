@@ -84,3 +84,23 @@ test('Learning Hub only exposes source-verified video recommendations',()=>{
     assert.ok(v.creator&&v.title);
   }
 });
+test('journey uses approved reference artwork and eliminates crude gradient blobs',()=>{
+  const css=read('journey.css');
+  const js=read('journey.js');
+  assert.match(css,/assets\/scene_3d_canvas_exact\.png/);
+  assert.doesNotMatch(css,/linear-gradient\(180deg, #4ADE80 0%, #22C55E 30%, #A16207/);
+  assert.match(js,/assets\/preview_graphic_abc_ltd\.png/);
+  for (const asset of [
+    'assets/scene_3d_canvas_exact.png',
+    'assets/preview_graphic_abc_ltd.png',
+    'assets/bottom_mission_graphic.png',
+    'assets/island_1_bse.png',
+    'assets/island_2_nse.png',
+    'assets/island_3_candles.png',
+    'assets/island_4_dividend.png',
+    'assets/island_5_target.png'
+  ]) {
+    assert.ok(fs.existsSync(path.join(root,asset)),'Missing asset: '+asset);
+    assert.ok(fs.statSync(path.join(root,asset)).size>500,'Asset file is too small: '+asset);
+  }
+});

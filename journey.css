@@ -442,85 +442,32 @@ body.journey-body {
   min-width: 0;
 }
 
-/* 3D Map Container */
+/* 3D Map Container — High Fidelity Illustrated Canvas matching Image A */
 .journey-map {
   position: relative;
   width: 100%;
-  height: 540px;
+  aspect-ratio: 656 / 352;
+  min-height: 380px;
   border-radius: 28px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
-  background: linear-gradient(180deg, #E0ECFB 0%, #F5ECFD 50%, #EDF3FE 100%);
+  background: url('assets/scene_3d_canvas_exact.png') no-repeat center center / cover;
   perspective: 1200px;
 }
 [data-theme="dark"] .journey-map {
-  background: linear-gradient(180deg, #131A38 0%, #201C46 50%, #151833 100%);
+  background: url('assets/scene_3d_canvas_exact.png') no-repeat center center / cover;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 
-/* Scenery Silhouettes */
-.map-sky-backdrop {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 25%, rgba(255, 237, 213, 0.45) 0%, transparent 60%);
-  pointer-events: none;
-}
-.map-mountain-silhouette {
-  position: absolute;
-  top: 40px;
-  left: 0;
-  right: 0;
-  height: 240px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0,300 L0,180 L180,80 L320,190 L520,40 L680,180 L840,90 L1020,210 L1200,120 L1200,300 Z' fill='%23C7D7F5' fill-opacity='0.45'/%3E%3Cpath d='M0,300 L0,220 L140,140 L280,240 L450,110 L620,220 L780,140 L950,230 L1200,160 L1200,300 Z' fill='%23D4C4F0' fill-opacity='0.4'/%3E%3C/svg%3E") no-repeat center bottom / cover;
-  pointer-events: none;
-}
-.map-gateway-silhouette {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 120px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,120 L0,90 Q300,85 600,90 T1200,85 L1200,120 Z' fill='%238EB5E8' fill-opacity='0.25'/%3E%3C/svg%3E") no-repeat center bottom / cover;
-  pointer-events: none;
-}
-
-/* Origami Bull on Cliff */
-.map-bull-cliff {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  z-index: 4;
-  pointer-events: none;
-  filter: drop-shadow(0 8px 16px rgba(46, 45, 77, 0.3));
-}
-
-/* Connecting Glowing Trail */
-.journey-trail {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* Floating Clouds */
+/* Redundant decorative SVGs hidden to reveal the pristine illustrated scene */
+.map-sky-backdrop,
+.map-mountain-silhouette,
+.map-gateway-silhouette,
+.map-bull-cliff,
+.journey-trail,
 .map-cloud {
-  position: absolute;
-  background: rgba(255, 255, 255, 0.85);
-  filter: blur(1px);
-  border-radius: 999px;
-  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.6);
-  pointer-events: none;
-  animation: floatCloud 24s ease-in-out infinite alternate;
-}
-.cloud-1 { top: 70px; left: 15%; width: 90px; height: 32px; animation-duration: 22s; }
-.cloud-2 { top: 120px; right: 18%; width: 120px; height: 38px; animation-duration: 28s; }
-.cloud-3 { bottom: 140px; left: 45%; width: 80px; height: 28px; animation-duration: 25s; }
-
-@keyframes floatCloud {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(35px); }
+  display: none !important;
 }
 
 /* Islands Container */
@@ -530,13 +477,9 @@ body.journey-body {
   z-index: 5;
 }
 
-/* 3D Floating Island Button */
+/* 3D Floating Island Interactive Hotspots */
 .journey-island {
   position: absolute;
-  left: var(--x, 10%);
-  top: var(--y, 40%);
-  width: 145px;
-  min-height: 150px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -545,97 +488,109 @@ body.journey-body {
   align-items: center;
   justify-content: flex-start;
   transform-style: preserve-3d;
-  transform: translate(-50%, -50%) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, outline 0.2s ease, filter 0.2s ease;
   outline: none;
+  border-radius: 20px;
+  z-index: 6;
 }
-.journey-island:hover {
-  transform: translate(-50%, -58%) scale(1.08) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+.journey-island:hover,
+.journey-island:focus-visible {
+  transform: scale(1.03) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  outline: 2px solid rgba(103, 56, 232, 0.7);
+  outline-offset: 4px;
+  box-shadow: 0 0 24px rgba(103, 56, 232, 0.4);
 }
 .journey-island.selected {
-  transform: translate(-50%, -58%) scale(1.08);
+  outline: 2.5px solid #6738E8;
+  outline-offset: 4px;
+  box-shadow: 0 0 28px rgba(103, 56, 232, 0.6);
 }
 .journey-island.is-locked {
-  filter: grayscale(0.55) opacity(0.78);
+  filter: grayscale(0.2) opacity(0.92);
 }
 
-/* 3D Rock Base */
-.island-3d-rock {
-  position: relative;
-  width: 130px;
-  height: 95px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+/* Island Hotspot Coordinates across the 656x352 Canvas */
+.journey-island[data-island="0"] {
+  left: 2%;
+  top: 18%;
+  width: 27%;
+  height: 78%;
 }
-
-.island-floating-ground {
-  width: 100%;
-  height: 100%;
-  border-radius: 48% 48% 40% 40% / 60% 60% 40% 40%;
-  background: linear-gradient(180deg, #4ADE80 0%, #22C55E 30%, #A16207 42%, #78350F 75%, #451A03 100%);
-  box-shadow: 
-    0 18px 0 rgba(120, 53, 15, 0.6),
-    0 24px 30px rgba(0, 0, 0, 0.3),
-    inset 0 4px 10px rgba(255, 255, 255, 0.6);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.journey-island[data-island="1"] {
+  left: 30%;
+  top: 30%;
+  width: 19%;
+  height: 52%;
 }
-
-/* Island Visual Artwork */
-.island-structure-artwork {
-  position: absolute;
-  top: -24px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 90px;
-  height: 80px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
-  pointer-events: none;
+.journey-island[data-island="2"] {
+  left: 49%;
+  top: 24%;
+  width: 17%;
+  height: 52%;
+}
+.journey-island[data-island="3"] {
+  left: 65%;
+  top: 17%;
+  width: 16%;
+  height: 53%;
+}
+.journey-island[data-island="4"] {
+  left: 80%;
+  top: 10%;
+  width: 18%;
+  height: 53%;
 }
 
 /* Island Badges & Meta */
 .island-number-circle {
   position: absolute;
-  top: -12px;
-  left: 6px;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: linear-gradient(135deg, #6738E8, #4F46E5);
   color: white;
   font-family: 'Outfit', sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 800;
   display: grid;
   place-items: center;
   border: 2px solid #FFFFFF;
   box-shadow: 0 4px 10px rgba(103, 56, 232, 0.4);
-  z-index: 6;
+  z-index: 7;
+}
+.journey-island[data-island="0"] .island-number-circle {
+  top: 10%;
+  left: 8%;
+}
+.journey-island[data-island="1"] .island-number-circle,
+.journey-island[data-island="2"] .island-number-circle,
+.journey-island[data-island="3"] .island-number-circle,
+.journey-island[data-island="4"] .island-number-circle {
+  top: 6%;
+  left: 6%;
 }
 
 .island-title-pill {
-  margin-top: 10px;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid var(--border-subtle);
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(103, 56, 232, 0.15);
   border-radius: 12px;
-  padding: 5px 12px;
-  font-size: 0.82rem;
+  padding: 4px 10px;
+  font-size: 0.76rem;
   font-weight: 800;
   color: var(--deep-navy);
   text-align: center;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  max-width: 140px;
+  max-width: 95%;
   overflow: hidden;
   text-overflow: ellipsis;
+  z-index: 7;
 }
 [data-theme="dark"] .island-title-pill {
   background: rgba(23, 28, 56, 0.95);
@@ -643,49 +598,59 @@ body.journey-body {
 }
 
 .island-status-pill {
-  margin-top: 4px;
-  font-size: 0.72rem;
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 2px 8px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  white-space: nowrap;
+  z-index: 7;
 }
 .island-status-pill.in-progress {
   background: #DCFCE7;
   color: #15803D;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  border: 1px solid rgba(34, 197, 94, 0.35);
 }
 .island-status-pill.locked {
   background: #F1F5F9;
   color: #64748B;
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  border: 1px solid rgba(148, 163, 184, 0.35);
 }
 .island-status-pill.completed {
   background: #EDE9FE;
   color: #6D28D9;
-  border: 1px solid rgba(124, 58, 237, 0.3);
+  border: 1px solid rgba(124, 58, 237, 0.35);
 }
 
-/* Glowing Play Button Below Island 1 */
+/* Glowing Purple Play Button on Island 1 */
 .island-play-btn {
-  width: 38px;
-  height: 38px;
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #7C3AED, #6D28D9);
+  background: linear-gradient(135deg, #7C3AED, #6738E8);
   color: white;
-  border: 3px solid #FFFFFF;
+  border: 2.5px solid #FFFFFF;
   display: grid;
   place-items: center;
-  font-size: 0.9rem;
-  margin-top: 6px;
+  font-size: 0.85rem;
+  text-decoration: none;
   box-shadow: 0 0 16px rgba(124, 58, 237, 0.6);
   animation: pulseGlow 2.5s infinite;
+  z-index: 8;
 }
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 14px rgba(124, 58, 237, 0.5); transform: scale(1); }
-  50% { box-shadow: 0 0 24px rgba(124, 58, 237, 0.8); transform: scale(1.08); }
+  0%, 100% { box-shadow: 0 0 14px rgba(124, 58, 237, 0.5); transform: translateX(-50%) scale(1); }
+  50% { box-shadow: 0 0 24px rgba(124, 58, 237, 0.8); transform: translateX(-50%) scale(1.08); }
 }
 
 /* Map Caption */
@@ -693,11 +658,11 @@ body.journey-body {
   position: absolute;
   bottom: 12px;
   right: 18px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(8px);
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
@@ -840,27 +805,42 @@ body.journey-body {
 
 .chapter-main-title {
   font-family: 'Outfit', sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.28rem;
   font-weight: 800;
   color: var(--deep-navy);
-  line-height: 1.25;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.play-icon-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--primary-purple);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  flex-shrink: 0;
 }
 
 .chapter-description {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
   line-height: 1.45;
 }
 
-/* 3D Preview Card (ABC Ltd & Pie Chart) */
+/* 3D Preview Card (ABC Ltd & Pie Chart matching Image A) */
 .chapter-preview-graphic-card {
-  background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+  background: linear-gradient(135deg, #F8FAFD 0%, #EFF6FF 100%);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  padding: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   position: relative;
   overflow: hidden;
 }
@@ -868,6 +848,12 @@ body.journey-body {
   background: linear-gradient(135deg, #1E293B 0%, #172554 100%);
 }
 
+.preview-graphic-img {
+  width: 100%;
+  max-height: 130px;
+  object-fit: contain;
+  border-radius: 12px;
+}
 .preview-graphic-svg {
   width: 100%;
   height: 130px;
@@ -1071,6 +1057,12 @@ body.journey-body {
 .widget-desc {
   font-size: 0.85rem;
   color: var(--text-muted);
+}
+.mission-growth-img {
+  width: 76px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08));
 }
 .reward-tag {
   background: #FFF8E7;

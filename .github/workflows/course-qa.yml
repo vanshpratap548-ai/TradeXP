@@ -1,7 +1,7 @@
 name: TradeXP Course QA
 on:
   push:
-    branches: ["fix/phase1-course1-data-integrity"]
+    branches: ["main", "fix/phase1-course1-data-integrity"]
   pull_request:
     paths:
       - "courses-db.js"
