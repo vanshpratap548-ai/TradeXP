@@ -1,1167 +1,855 @@
 /* 
 ================================================================
-   TRADEXP PREMIUM FINTECH STUDENT DASHBOARD LOGIC
-   Interactivity: Theme Manager, Daily Mission Loop, Confetti, SVGs
+   TRADEXP ACADEMY DASHBOARD MASTER CONTROLLER (V5.0)
+   Simple, Premium, Interactive, Course-First Academy Home
 ================================================================
 */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  'use strict';
 
-  // ================= STATE LOADING FROM LOCAL STORAGE =================
+  // ================= 1. THEME INITIALIZATION =================
+  const themeToggleBtn = document.getElementById('theme-toggle');
+  const getThemePref = () => localStorage.getItem('tradexp_theme') || localStorage.getItem('theme') || 'light';
+  
+  const applyTheme = (theme) => {
+    document.documentElement.setAttribute('data-theme', theme);
+  };
+  applyTheme(getThemePref());
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const target = current === 'dark' ? 'light' : 'dark';
+      applyTheme(target);
+      localStorage.setItem('tradexp_theme', target);
+      localStorage.setItem('theme', target);
+    });
+  }
+
+  // ================= 2. USER AUTHENTICATION & CORE STATS =================
   let userXp = Number(localStorage.getItem('xp') ?? 0) || 0;
   let userStreak = Number(localStorage.getItem('streak') ?? 0) || 0;
+  
   let completedLessons = [];
   try {
     completedLessons = JSON.parse(localStorage.getItem('completed_lessons')) || [];
-  } catch(e) {
+  } catch (e) {
     completedLessons = [];
   }
-  let userBadges = [];
+
+  let completedAssessments = [];
   try {
-    userBadges = JSON.parse(localStorage.getItem('badges')) || [];
-  } catch(e) {
-    userBadges = [];
+    completedAssessments = JSON.parse(localStorage.getItem('completed_assessments')) || [];
+  } catch (e) {
+    completedAssessments = [];
   }
 
-  const calculateLevel = (xp) => Math.floor(xp / 1000) + 1;
-  const calculateRank = () => '—'; // Rankings require actual cross-user leaderboard data.
+  let unlockedModules = [];
+  try {
+    unlockedModules = JSON.parse(localStorage.getItem('unlocked_modules')) || ['stock_m1'];
+  } catch (e) {
+    unlockedModules = ['stock_m1'];
+  }
 
-  const renderStats = () => {
-    const levelVal = calculateLevel(userXp);
-    const rankVal = calculateRank(userXp);
+  let currentUser = null;
+  if (window.TradeXPAuth) {
+    try {
+      if (typeof window.TradeXPAuth.ready === 'function') {
+        await window.TradeXPAuth.ready();
+      }
+      currentUser = typeof window.TradeXPAuth.getCurrentUser === 'function' ? window.TradeXPAuth.getCurrentUser() : null;
+    } catch (e) {
+      console.warn('TradeXPAuth init warning:', e);
+    }
+  }
 
+  const formatINR = (val) => '₹' + Math.round(val).toLocaleString('en-IN');
+
+  // Update Navbar & Welcome Banner
+  const updateUserDataUI = () => {
+    const navXp = document.getElementById('nav-xp-val');
+    const navStreak = document.getElementById('nav-streak-val');
+    const navAvatar = document.getElementById('dashboard-avatar-circle');
+    const navProfileName = document.getElementById('dashboard-profile-name');
+    const dropdownUserName = document.getElementById('dropdown-user-name');
+    const dropdownUserEmail = document.getElementById('popover-user-email');
+    const welcomeName = document.getElementById('dashboard-welcome-name');
+    const welcomeLevel = document.getElementById('welcome-level-label');
+    const dropdownLevel = document.getElementById('profile-dropdown-level');
     const userXpText = document.getElementById('user-xp-text');
-    const userXpNum = document.getElementById('user-xp-num');
-    const userLevelProgressBar = document.getElementById('user-level-progress-bar');
     const xpNeededText = document.getElementById('xp-needed-text');
-    const userRankPill = document.getElementById('user-rank-pill');
-    const userRankNum = document.getElementById('user-rank-num');
-    const claimRewardBtn = document.getElementById('claim-reward-btn');
-    const thursdayChartBar = document.getElementById('thursday-chart-bar');
-    const calToday = document.getElementById('cal-today');
-    const calTodayDot = document.getElementById('cal-today-dot');
+    const xpProgressBar = document.getElementById('user-level-progress-bar');
+    const sideStreakDays = document.getElementById('sidebar-streak-days');
 
-    if (userXpText) userXpText.textContent = `${userXp} / 1000 XP`;
-    if (userXpNum) userXpNum.textContent = userXp;
-    if (userLevelProgressBar) userLevelProgressBar.style.width = `${(userXp % 1000) / 10}%`;
-    if (xpNeededText) xpNeededText.textContent = `Earn ${1000 - (userXp % 1000)} XP more to level up!`;
-    if (userRankPill) userRankPill.textContent = `#${rankVal}`;
-    if (userRankNum) userRankNum.textContent = rankVal;
+    const userLevel = Math.floor(userXp / 1000) + 1;
+    const currentLvlXp = userXp % 1000;
+    const neededXp = 1000 - currentLvlXp;
+    const lvlStr = `Level ${userLevel}: ${userLevel > 1 ? 'Intermediate Trader' : 'Rookie Trader'}`;
 
-    const levelLabel = levelVal > 1 ? `Level ${levelVal}: Intermediate` : `Level 1: Rookie Trader`;
-    const profileLevelLabel = document.querySelector('.dropdown-user-level');
-    const welcomeLevelLabel = document.querySelector('.welcome-stat-pill:first-child .pill-value');
-    const heroLevelLabel = document.getElementById('welcome-level-label');
-    if (profileLevelLabel) profileLevelLabel.textContent = levelLabel;
-    if (welcomeLevelLabel) welcomeLevelLabel.textContent = levelLabel;
-    if (heroLevelLabel) heroLevelLabel.textContent = levelLabel;
+    if (navXp) navXp.textContent = `${userXp} XP`;
+    if (navStreak) navStreak.textContent = `${userStreak} Days`;
+    if (sideStreakDays) sideStreakDays.textContent = `${userStreak}`;
+    if (welcomeLevel) welcomeLevel.textContent = lvlStr;
+    if (dropdownLevel) dropdownLevel.textContent = lvlStr;
 
-    const navXpVal = document.getElementById('nav-xp-val');
-    const navStreakVal = document.getElementById('nav-streak-val');
-    if (navXpVal) navXpVal.textContent = `${userXp} XP`;
-    if (navStreakVal) navStreakVal.textContent = `${userStreak} Days`;
+    if (userXpText) userXpText.textContent = `${currentLvlXp} / 1000 XP`;
+    if (xpNeededText) xpNeededText.textContent = `Earn ${neededXp} XP more to level up`;
+    if (xpProgressBar) xpProgressBar.style.width = `${(currentLvlXp / 1000) * 100}%`;
 
-    // Sync guest user name across dashboard UI
-    if (window.TradeXPAuth && typeof window.TradeXPAuth.getCurrentUser === 'function') {
-      const user = window.TradeXPAuth.getCurrentUser();
-      if (user && user.name) {
-        const welcomeName = document.getElementById('dashboard-welcome-name');
-        if (welcomeName) welcomeName.textContent = user.name;
-        const profileSpans = document.querySelectorAll('.profile-name-span, .dropdown-user-name');
-        profileSpans.forEach(el => { el.textContent = user.name; });
-        const avCircles = document.querySelectorAll('.avatar-circle');
-        avCircles.forEach(el => { el.textContent = user.initials || user.name.charAt(0).toUpperCase(); });
-        const lbName = document.getElementById('leaderboard-user-name');
-        if (lbName) lbName.textContent = `${user.name} (You)`;
-        const lbAvatar = document.getElementById('leaderboard-user-avatar');
-        if (lbAvatar) lbAvatar.textContent = user.initials || user.name.charAt(0).toUpperCase();
-      }
+    const displayName = currentUser?.name || 'Trader';
+    if (welcomeName) welcomeName.textContent = displayName;
+    if (navProfileName) navProfileName.textContent = displayName;
+    if (dropdownUserName) dropdownUserName.textContent = displayName;
+
+    if (dropdownUserEmail && currentUser?.email) {
+      dropdownUserEmail.textContent = currentUser.email;
+      dropdownUserEmail.style.display = 'block';
     }
 
-    // Welcome Section Extended Stats
-    const welcomeTotalXp = document.getElementById('welcome-total-xp');
-    const welcomeCompletedLessons = document.getElementById('welcome-completed-lessons');
-    const welcomeCoursePercent = document.getElementById('welcome-course-percent');
-
-    if (welcomeTotalXp) welcomeTotalXp.textContent = `${userXp} XP`;
-    const firstCourse = (window.COURSES_DB || []).find(c => c.id === 'stock_fundamentals');
-    const firstCourseLessons = firstCourse ? firstCourse.modules.flatMap(m => m.lessons) : [];
-    const doneCount = firstCourseLessons.filter(l => completedLessons.includes(l.id)).length;
-    const totalCourseLessons = firstCourseLessons.length;
-    if (welcomeCompletedLessons) welcomeCompletedLessons.textContent = `${doneCount} / ${totalCourseLessons}`;
-    const overallPct = totalCourseLessons ? Math.round((doneCount / totalCourseLessons) * 100) : 0;
-    if (welcomeCoursePercent) welcomeCoursePercent.textContent = `${overallPct}%`;
-
-    // Mastery scores need topic-tagged assessment results; do not fabricate percentages.
-    const overallSkillScore = document.getElementById('overall-skill-score');
-    if (overallSkillScore) overallSkillScore.textContent = '—';
-    for (const name of ['fundamentals', 'technical', 'research', 'risk']) {
-      const valueEl = document.getElementById('skill-val-' + name);
-      const fillEl = document.getElementById('skill-fill-' + name);
-      if (valueEl) valueEl.textContent = '—';
-      if (fillEl) fillEl.style.width = '0%';
-    }
-
-    // Update achievements count
-    const achievementsCount = document.querySelector('.achievements-count');
-    if (achievementsCount) {
-      achievementsCount.textContent = `${userBadges.length} / 5 Unlocked`;
-    }
-
-    // Toggle Badge Visibilities
-    const badgeItems = document.querySelectorAll('.badge-item');
-    badgeItems.forEach(badge => {
-      const titleEl = badge.querySelector('.badge-title');
-      if (!titleEl) return;
-      const title = titleEl.textContent.trim();
-      
-      if (title === 'First Lesson') {
-        if (userBadges.includes('first_lesson')) {
-          badge.className = 'badge-item earned';
-        } else {
-          badge.className = 'badge-item locked';
-        }
-      }
-      if (title === 'Stock Explorer') {
-        if (userBadges.includes('stock_explorer')) {
-          badge.className = 'badge-item earned';
-        } else {
-          badge.className = 'badge-item locked';
-        }
-      }
-      if (title === 'Quiz Master') {
-        if (userBadges.includes('quiz_master')) {
-          badge.className = 'badge-item earned';
-        } else {
-          badge.className = 'badge-item locked';
-        }
-      }
-    });
-
-    // ================= DYNAMIC 6-COURSE ARCHITECTURE & ROADMAP (PHASE 2) =================
-    const modulesGridContainer = document.getElementById('modules-grid-container');
-    const coursesList = window.COURSES_DB || [];
-    
-    // Unlocked modules state
-    let unlockedModules = [];
-    try {
-      unlockedModules = JSON.parse(localStorage.getItem('unlocked_modules')) || ['stock_m1'];
-    } catch(e) {
-      unlockedModules = ['stock_m1'];
-    }
-
-    let completedAssessments = [];
-    try {
-      completedAssessments = JSON.parse(localStorage.getItem('completed_assessments')) || [];
-    } catch(e) {
-      completedAssessments = [];
-    }
-
-    if (modulesGridContainer && coursesList.length > 0) {
-      modulesGridContainer.innerHTML = '';
-
-      coursesList.forEach((course, cIdx) => {
-        // Calculate course completion
-        let totalLessonsInCourse = 0;
-        let completedLessonsInCourse = 0;
-        let totalModulesInCourse = course.modules ? course.modules.length : 0;
-        let completedModulesInCourse = 0;
-
-        if (course.modules) {
-          course.modules.forEach(m => {
-            if (completedAssessments.includes(m.id)) completedModulesInCourse++;
-            if (m.lessons) {
-              totalLessonsInCourse += m.lessons.length;
-              m.lessons.forEach(l => {
-                if (completedLessons.includes(l.id)) completedLessonsInCourse++;
-              });
-            }
-          });
-        }
-
-        const coursePercent = totalLessonsInCourse > 0 
-          ? Math.round((completedLessonsInCourse / totalLessonsInCourse) * 100) 
-          : 0;
-
-        // Phase 1: keep other courses locked until their lesson mappings and assessments are repaired.
-        const isCourseUnlocked = cIdx === 0;
-        const isCourseCompleted = coursePercent === 100 && totalLessonsInCourse > 0;
-
-        // Card Element
-        const card = document.createElement('div');
-        card.setAttribute('data-category', course.category);
-        card.className = `module-card glass-panel ${isCourseCompleted ? 'completed' : isCourseUnlocked ? 'ready' : 'locked'} ${cIdx === 0 ? 'expanded' : ''}`;
-
-        // Radial progress SVG
-        const radialMarkup = isCourseUnlocked ? `
-          <div class="module-radial-progress" style="--percent: ${coursePercent};">
-            <svg>
-              <circle cx="36" cy="36" r="30"></circle>
-              <circle cx="36" cy="36" r="30"></circle>
-            </svg>
-            <div class="radial-center-text">${coursePercent}%</div>
-          </div>
-        ` : `
-          <div class="module-radial-progress locked-radial">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lock-svg"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          </div>
-        `;
-
-        // Outcomes bullet list
-        let outcomesHtml = '';
-        if (course.outcomes && course.outcomes.length > 0) {
-          outcomesHtml = `
-            <div class="course-card-outcomes">
-              <span class="outcomes-title">Core Learning Outcomes</span>
-              <ul class="outcomes-list">
-                ${course.outcomes.slice(0, 3).map(o => `<li><span class="bullet-check">✓</span> <span>${o}</span></li>`).join('')}
-              </ul>
-            </div>
-          `;
-        }
-
-        // Build Module Roadmap HTML
-        let roadmapModulesHtml = '';
-        if (course.modules) {
-          course.modules.forEach((mod, mIdx) => {
-            const priorModule = course.modules[mIdx - 1];
-            const isModUnlocked = isCourseUnlocked && (mIdx === 0 || unlockedModules.includes(mod.id) ||
-              (priorModule && completedAssessments.includes(priorModule.id)));
-            const isModPassed = completedAssessments.includes(mod.id);
-
-            let lessonsListHtml = '';
-            if (mod.lessons) {
-              mod.lessons.forEach((les, lIdx) => {
-                const isLesDone = completedLessons.includes(les.id);
-                const previousLesson = mod.lessons[lIdx - 1];
-                const isLesUnlocked = isModUnlocked && (lIdx === 0 || isLesDone ||
-                  (previousLesson && completedLessons.includes(previousLesson.id)));
-                lessonsListHtml += `
-                  <div class="lesson-card-item ${isLesDone ? 'completed' : isLesUnlocked ? 'active' : 'locked'}" data-lesson-id="${les.id}" data-unlocked="${isLesUnlocked}">
-                    <div class="lesson-item-left">
-                      <span class="lesson-item-status-icon">${isLesDone ? '✓' : isLesUnlocked ? '⚡' : '🔒'}</span>
-                      <div class="lesson-item-title-col">
-                        <span class="lesson-item-title">Lesson ${mIdx + 1}.${lIdx + 1}: ${les.title}</span>
-                        <span class="lesson-item-meta">${les.duration} &bull; +${les.xp} XP</span>
-                      </div>
-                    </div>
-                    <div class="lesson-item-right">
-                      <button class="lesson-item-play-btn" ${!isLesUnlocked ? 'disabled' : ''} aria-label="Play Lesson">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                      </button>
-                    </div>
-                  </div>
-                `;
-              });
-            }
-
-            roadmapModulesHtml += `
-              <div class="roadmap-module-block ${isModUnlocked ? '' : 'locked'}">
-                <div class="roadmap-module-header">
-                  <div class="module-title-group">
-                    <div class="module-num-badge">M${mod.number || mIdx + 1}</div>
-                    <div>
-                      <h4 class="module-block-title">${mod.title}</h4>
-                      <span class="module-block-meta">⏱️ ${mod.timeEst} &bull; 3 Short Lessons &bull; End-of-Module Exam</span>
-                    </div>
-                  </div>
-                  <span class="module-badge ${isModPassed ? 'status-completed' : isModUnlocked ? 'status-ready' : 'status-locked'}">
-                    ${isModPassed ? '✓ Passed (80%+)' : isModUnlocked ? 'Active' : 'Locked'}
-                  </span>
-                </div>
-
-                <div class="module-lessons-list">
-                  ${lessonsListHtml}
-                </div>
-
-                <div class="module-assessment-btn-row">
-                  <span style="font-size: 0.75rem; color: var(--text-muted);">
-                    Pass smart assessment with <strong>80%+</strong> to unlock next module (+150 XP).
-                  </span>
-                  <a href="assessment.html?module=${mod.id}" class="btn-take-assessment ${isModPassed ? 'passed' : isModUnlocked ? '' : 'locked'}" ${!isModUnlocked ? 'tabindex="-1"' : ''}>
-                    ${isModPassed ? '✓ Retake Assessment' : 'Take Module Assessment 🎯'}
-                  </a>
-                </div>
-              </div>
-            `;
-          });
-        }
-
-        // Card Markup
-        card.innerHTML = `
-          <div class="module-header-row">
-            ${radialMarkup}
-            <div class="module-info" style="flex: 1;">
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-                <span class="module-badge ${isCourseCompleted ? 'status-completed' : isCourseUnlocked ? 'status-ready' : 'status-locked'}">
-                  ${isCourseCompleted ? 'Completed' : isCourseUnlocked ? 'Unlocked' : 'Locked'}
-                </span>
-                <span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; background: rgba(105, 86, 245, 0.15); color: var(--secondary); font-weight: 700;">${course.level}</span>
-                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">⏱️ ${course.duration}</span>
-                <span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; background: rgba(255, 194, 74, 0.12); color: var(--accent); font-weight: 700;">+${course.xpReward} XP</span>
-              </div>
-              <h3 class="module-title-text" style="margin-bottom: 4px;">
-                <span style="margin-right: 6px;">${course.icon}</span> Course ${cIdx + 1}: ${course.title}
-              </h3>
-              <p class="module-desc-text">${course.description}</p>
-              ${outcomesHtml}
-            </div>
-            <div class="module-action">
-              <button class="module-play-btn" aria-label="Toggle Course Modules">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" style="transform: ${cIdx === 0 ? 'rotate(-90deg)' : 'rotate(90deg)'}; transition: transform 0.3s ease;"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Expandable Module Roadmap -->
-          <div class="course-roadmap-container">
-            <h4 style="font-size: 0.88rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 14px;">
-              Course Roadmap &bull; ${course.modulesCount} Modules
-            </h4>
-            ${roadmapModulesHtml}
-          </div>
-        `;
-
-        // Card expand/collapse toggle
-        card.addEventListener('click', (e) => {
-          // Ignore clicks on assessment links or play buttons
-          if (e.target.closest('.btn-take-assessment') || e.target.closest('.lesson-card-item')) {
-            return;
-          }
-
-          if (!isCourseUnlocked) {
-            showToast(`Complete previous course modules to unlock ${course.title}!`, 'warning');
-            return;
-          }
-
-          card.classList.toggle('expanded');
-          const svg = card.querySelector('.module-play-btn svg');
-          if (svg) {
-            svg.style.transform = card.classList.contains('expanded') ? 'rotate(-90deg)' : 'rotate(90deg)';
-          }
-        });
-
-        // Lesson click triggers
-        const lessonItems = card.querySelectorAll('.lesson-card-item');
-        lessonItems.forEach(item => {
-          item.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const lessonId = item.getAttribute('data-lesson-id');
-            const unlocked = item.getAttribute('data-unlocked') === 'true';
-
-            if (unlocked) {
-              window.location.href = `lesson.html?id=${lessonId}`;
-            } else {
-              showToast("This module is currently locked! Pass the previous module assessment to unlock.", "warning");
-            }
-          });
-        });
-
-        modulesGridContainer.appendChild(card);
-      });
-
-      // Course filter tabs
-      const filterBtns = document.querySelectorAll('.course-filter-btn');
-      filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          filterBtns.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const filter = btn.getAttribute('data-filter');
-
-          const allCards = modulesGridContainer.querySelectorAll('.module-card');
-          allCards.forEach(card => {
-            const cardCat = card.getAttribute('data-category');
-            if (filter === 'all' || cardCat === filter) {
-              card.style.display = 'flex';
-            } else {
-              card.style.display = 'none';
-            }
-          });
-        });
-      });
-    }
-
-    // ================= INITIALIZE PERSONALIZED LEARNING ANALYTICS (SECTION 6) =================
-    const initPersonalizedAnalytics = () => {
-      let history = [];
-      try {
-        history = JSON.parse(localStorage.getItem('assessment_history')) || [];
-      } catch(e) {
-        history = [];
-      }
-
-      const totalAttempts = history.length;
-      const avgAccuracy = totalAttempts > 0 
-        ? Math.round(history.reduce((acc, h) => acc + h.percentage, 0) / totalAttempts)
-        : null;
-
-      const accuracyEl = document.getElementById('analytics-avg-accuracy');
-      if (accuracyEl) accuracyEl.textContent = avgAccuracy === null ? '—' : `${avgAccuracy}%`;
-
-      const coursesCompletedEl = document.getElementById('analytics-courses-completed');
-      if (coursesCompletedEl) {
-        const completedCoursesCount = completedAssessments.includes('stock_m5') ? 1 : 0;
-        coursesCompletedEl.textContent = `${completedCoursesCount} / 6`;
-      }
-
-      const currentModEl = document.getElementById('analytics-current-module');
-      if (currentModEl) {
-        if (completedAssessments.includes('stock_m4')) currentModEl.textContent = 'Module 5';
-        else if (completedAssessments.includes('stock_m3')) currentModEl.textContent = 'Module 4';
-        else if (completedAssessments.includes('stock_m2')) currentModEl.textContent = 'Module 3';
-        else if (completedAssessments.includes('stock_m1')) currentModEl.textContent = 'Module 2';
-        else currentModEl.textContent = 'Module 1';
-      }
-
-      const totalXpEl = document.getElementById('analytics-total-xp');
-      if (totalXpEl) totalXpEl.textContent = `${userXp} XP`;
-    };
-    initPersonalizedAnalytics();
-
-    // ================= INITIALIZE VISUAL LEARNING LAB (SECTION 3) =================
-    const initVisualLearningLab = () => {
-      // 1. Candlestick Anatomy Explorer
-      const candleBox = document.getElementById('candle-sentiment-box');
-      const candleParts = document.querySelectorAll('.candle-part');
-
-      const sentimentExplanations = {
-        'cp-upper-wick': '<strong>Selected: Upper Shadow / Wick</strong><br>Shows highest price reached (₹2,350) before sellers pushed the price back down to the close (₹2,300). Indicates upper price rejection.',
-        'cp-real-body': '<strong>Selected: Bullish Real Body (Open ₹2,100 → Close ₹2,300)</strong><br>Buyers dominated the session. Price closed ₹200 higher than it opened, proving net capital accumulation by bulls.',
-        'cp-lower-wick': '<strong>Selected: Lower Shadow / Tail</strong><br>Bears pushed price down to session low (₹2,050), but aggressive dip-buyers absorbed all supply and drove prices back up. Strong support!'
-      };
-
-      candleParts.forEach(part => {
-        part.addEventListener('click', () => {
-          candleParts.forEach(p => p.classList.remove('active'));
-          part.classList.add('active');
-          if (candleBox && sentimentExplanations[part.id]) {
-            candleBox.innerHTML = sentimentExplanations[part.id];
-          }
-        });
-      });
-
-      // 2. Company Ownership Pizza Slice Visualizer
-      const sliderVal = document.getElementById('slider-company-val');
-      const sliderShares = document.getElementById('slider-shares-owned');
-      const lblCompanyVal = document.getElementById('lbl-company-val');
-      const lblSharesOwned = document.getElementById('lbl-shares-owned');
-      const stakePercentEl = document.getElementById('pizza-stake-percent');
-      const rupeeValEl = document.getElementById('pizza-rupee-val');
-      const pizzaPath = document.getElementById('pizza-slice-path');
-
-      const updatePizzaVisualizer = () => {
-        if (!sliderVal || !sliderShares) return;
-        const compValCrores = parseFloat(sliderVal.value); // in Crores
-        const sharesOwned = parseFloat(sliderShares.value);
-        const totalCompanyShares = 100000; // 1 Lakh total shares benchmark
-
-        const stakePercentage = (sharesOwned / totalCompanyShares) * 100;
-        const totalValueRupees = (compValCrores * 10000000) * (stakePercentage / 100);
-
-        if (lblCompanyVal) lblCompanyVal.textContent = `₹${compValCrores} Crores`;
-        if (lblSharesOwned) lblSharesOwned.textContent = `${sharesOwned.toLocaleString()} Shares`;
-        if (stakePercentEl) stakePercentEl.textContent = `${stakePercentage.toFixed(2)}%`;
-        if (rupeeValEl) rupeeValEl.textContent = `₹${Math.round(totalValueRupees).toLocaleString()}`;
-
-        // Update SVG arc
-        if (pizzaPath) {
-          const angle = Math.min(359.9, Math.max(1, (stakePercentage / 100) * 360));
-          const rad = (angle - 90) * (Math.PI / 180);
-          const x = 50 + 42 * Math.cos(rad);
-          const y = 50 + 42 * Math.sin(rad);
-          const largeArc = angle > 180 ? 1 : 0;
-          pizzaPath.setAttribute('d', `M 50 50 L 50 8 A 42 42 0 ${largeArc} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z`);
-        }
-      };
-
-      if (sliderVal) sliderVal.addEventListener('input', updatePizzaVisualizer);
-      if (sliderShares) sliderShares.addEventListener('input', updatePizzaVisualizer);
-      updatePizzaVisualizer();
-
-      // 3. SIP Compounding Wealth Visualizer
-      const sipMonthlyInput = document.getElementById('sip-monthly-input');
-      const sipReturnInput = document.getElementById('sip-return-input');
-      const sipYearsInput = document.getElementById('sip-years-input');
-      const sipYearsVal = document.getElementById('sip-years-val');
-      const sipResInvested = document.getElementById('sip-res-invested');
-      const sipResGains = document.getElementById('sip-res-gains');
-      const sipResTotal = document.getElementById('sip-res-total');
-
-      const updateSipCalculator = () => {
-        if (!sipMonthlyInput || !sipReturnInput || !sipYearsInput) return;
-        const p = parseFloat(sipMonthlyInput.value) || 0;
-        const annualRate = parseFloat(sipReturnInput.value) || 0;
-        const years = parseInt(sipYearsInput.value) || 15;
-
-        if (sipYearsVal) sipYearsVal.textContent = `${years} Years`;
-
-        const months = years * 12;
-        const r = (annualRate / 100) / 12;
-
-        let totalValue = 0;
-        if (r > 0) {
-          totalValue = p * ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
-        } else {
-          totalValue = p * months;
-        }
-
-        const invested = p * months;
-        const gains = Math.max(0, totalValue - invested);
-
-        if (sipResInvested) sipResInvested.textContent = `₹${Math.round(invested).toLocaleString()}`;
-        if (sipResGains) sipResGains.textContent = `+₹${Math.round(gains).toLocaleString()}`;
-        if (sipResTotal) sipResTotal.textContent = `₹${Math.round(totalValue).toLocaleString()}`;
-      };
-
-      if (sipMonthlyInput) sipMonthlyInput.addEventListener('input', updateSipCalculator);
-      if (sipReturnInput) sipReturnInput.addEventListener('input', updateSipCalculator);
-      if (sipYearsInput) sipYearsInput.addEventListener('input', updateSipCalculator);
-      updateSipCalculator();
-
-      // 4. Risk-to-Reward Ratio Calculator
-      const rrEntry = document.getElementById('rr-entry-input');
-      const rrStop = document.getElementById('rr-stop-input');
-      const rrTarget = document.getElementById('rr-target-input');
-      const rrRiskVal = document.getElementById('rr-risk-val');
-      const rrRewardVal = document.getElementById('rr-reward-val');
-      const rrRatioVal = document.getElementById('rr-ratio-val');
-
-      const updateRrCalculator = () => {
-        if (!rrEntry || !rrStop || !rrTarget) return;
-        const entry = parseFloat(rrEntry.value) || 0;
-        const stop = parseFloat(rrStop.value) || 0;
-        const target = parseFloat(rrTarget.value) || 0;
-
-        const risk = Math.max(0.1, entry - stop);
-        const reward = Math.max(0, target - entry);
-        const ratio = (reward / risk).toFixed(1);
-
-        if (rrRiskVal) rrRiskVal.textContent = `₹${risk.toFixed(2)}`;
-        if (rrRewardVal) rrRewardVal.textContent = `₹${reward.toFixed(2)}`;
-        if (rrRatioVal) {
-          const isFavorable = parseFloat(ratio) >= 2.0;
-          rrRatioVal.style.color = isFavorable ? 'var(--primary)' : 'var(--danger)';
-          rrRatioVal.textContent = `1 : ${ratio} ${isFavorable ? '(Pass ✓)' : '(Too Low ⚠️)'}`;
-        }
-      };
-
-      if (rrEntry) rrEntry.addEventListener('input', updateRrCalculator);
-      if (rrStop) rrStop.addEventListener('input', updateRrCalculator);
-      if (rrTarget) rrTarget.addEventListener('input', updateRrCalculator);
-      updateRrCalculator();
-    };
-    initVisualLearningLab();
-
-
-    // ================= UPDATE CONTINUE LEARNING SECTION =================
-    const continueLessonTitle = document.getElementById('continue-lesson-title');
-    const continueLessonDesc = document.getElementById('continue-lesson-desc');
-    const coursePercentVal = document.getElementById('course-progress-percentage');
-    const courseProgressBar = document.getElementById('course-progress-bar');
-    const continueBtn = document.getElementById('continue-learning-btn');
-
-    if (continueLessonTitle && continueLessonDesc && coursePercentVal && courseProgressBar && continueBtn) {
-      const firstCourse = (window.COURSES_DB || []).find(c => c.id === 'stock_fundamentals');
-      const courseModules = firstCourse ? firstCourse.modules : [];
-      const lessonSequence = courseModules.flatMap(mod => mod.lessons.map(lesson => ({ ...lesson, module: mod.title, moduleId: mod.id })));
-      const isLessonUnlocked = (lessonId) => {
-        const idx = lessonSequence.findIndex(l => l.id === lessonId);
-        if (idx < 0) return false;
-        const candidate = lessonSequence[idx];
-        const modIdx = courseModules.findIndex(m => m.id === candidate.moduleId);
-        if (modIdx > 0 && !completedAssessments.includes(courseModules[modIdx - 1].id)) return false;
-        const moduleLessons = courseModules[modIdx].lessons;
-        const lessonIdx = moduleLessons.findIndex(l => l.id === lessonId);
-        return lessonIdx === 0 || completedLessons.includes(moduleLessons[lessonIdx - 1].id);
-      };
-
-      const nextLesson = lessonSequence.find(l => isLessonUnlocked(l.id) && !completedLessons.includes(l.id));
-      const totalLessons = lessonSequence.length;
-      const totalCompleted = lessonSequence.filter(l => completedLessons.includes(l.id)).length;
-      const overallProgress = totalLessons ? Math.round((totalCompleted / totalLessons) * 100) : 0;
-
-      coursePercentVal.textContent = `${overallProgress}%`;
-      courseProgressBar.style.width = `${overallProgress}%`;
-
-      if (nextLesson) {
-        continueLessonTitle.textContent = nextLesson.title;
-        continueLessonDesc.textContent = `Module: ${nextLesson.module} | Earn +${nextLesson.xp} XP to level up.`;
-        continueBtn.setAttribute('href', `lesson.html?id=${nextLesson.id}`);
-        continueBtn.innerHTML = `Continue Lesson <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="margin-left: 6px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+    if (navAvatar) {
+      if (currentUser?.name) {
+        const initials = currentUser.name.trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+        navAvatar.textContent = initials || 'TR';
       } else {
-        continueLessonTitle.textContent = "All Lessons Completed! 🎉";
-        continueLessonDesc.textContent = "Congratulations, you have completed the TradeXP Academy curriculum!";
-        continueBtn.setAttribute('href', `lesson.html?id=stock_basics_1`);
-        continueBtn.innerHTML = `Review Lessons <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="margin-left: 6px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+        navAvatar.textContent = 'TR';
       }
     }
 
-    // Daily Mission Progress check
-    const isMissionComplete = completedLessons.length > 0;
-    if (isMissionComplete && claimRewardBtn) {
-      const mBar = document.getElementById('mission-bar');
-      const mRatio = document.getElementById('mission-ratio');
-      if (mBar) mBar.style.width = '100%';
-      if (mRatio) mRatio.textContent = '1 / 1 completed';
-      
-      const claimedState = localStorage.getItem('daily_mission_claimed') === 'true';
-      if (claimedState) {
-        claimRewardBtn.disabled = true;
-        claimRewardBtn.textContent = 'Claimed';
-        claimRewardBtn.classList.remove('btn-primary');
-      } else {
-        claimRewardBtn.disabled = false;
-        claimRewardBtn.classList.add('btn-primary');
-      }
-    }
-    
-    // Update Current User Row in Leaderboard
-    const currentUserRow = document.getElementById('user-leaderboard-row');
-    if (currentUserRow) {
-      const rNum = currentUserRow.querySelector('.rank-num-span');
-      const xNum = currentUserRow.querySelector('.xp-num-span');
-      if (rNum) rNum.textContent = rankVal;
-      if (xNum) xNum.textContent = userXp;
-    }
-
-    // Update Thursday Chart Bar if claimed or earned
-    if (thursdayChartBar) {
-      if (completedLessons.length > 0) {
-        const isClaimed = localStorage.getItem('daily_mission_claimed') === 'true';
-        const totalThursdayXp = 50 + (isClaimed ? 50 : 0);
-        thursdayChartBar.setAttribute('height', `${totalThursdayXp * 0.8}`);
-        thursdayChartBar.setAttribute('y', `${140 - (totalThursdayXp * 0.8)}`);
-        thursdayChartBar.setAttribute('data-xp', `${totalThursdayXp}`);
-        thursdayChartBar.setAttribute('opacity', '0.85');
-        thursdayChartBar.style.fill = 'var(--accent)';
-      }
-    }
-
-    // Update Streak Calendar
-    if (calToday) {
-      if (completedLessons.length > 0) {
-        calToday.classList.add('completed');
-        if (calTodayDot) calTodayDot.textContent = '✓';
-      }
+    // 7-Day Streak Tracker UI
+    const dayCircles = document.querySelectorAll('#streak-week-tracker .streak-day-circle');
+    if (dayCircles.length === 7) {
+      const todayDay = (new Date().getDay() + 6) % 7; // Convert Sun(0)->6, Mon(1)->0
+      dayCircles.forEach((circle, idx) => {
+        circle.classList.remove('active', 'today');
+        if (idx === todayDay) {
+          circle.classList.add('today');
+          if (userStreak > 0) circle.classList.add('active');
+        } else if (idx < todayDay && (todayDay - idx) < userStreak) {
+          circle.classList.add('active');
+        }
+      });
     }
   };
 
+  updateUserDataUI();
 
-  // ================= 1. THEME SWITCHER LOGIC (UNIFIED) =================
-  const themeToggleBtn = document.getElementById('theme-toggle');
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (window.TradeXPTheme && typeof window.TradeXPTheme.toggleTheme === 'function') {
-        window.TradeXPTheme.toggleTheme();
-      } else {
-        const cur = document.documentElement.getAttribute('data-theme') || 'light';
-        const target = cur === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', target);
-        localStorage.setItem('theme', target);
-        localStorage.setItem('tradexp_theme', target);
-      }
-    });
-  }
-
-
-  // ================= 2. DROPDOWNS (NOTIFICATIONS & PROFILE) =================
-  const notifTrigger = document.getElementById('notification-trigger');
-  const notifDropdown = document.getElementById('notification-dropdown');
+  // Profile dropdown toggle
   const profileTrigger = document.getElementById('profile-trigger');
   const profileDropdown = document.getElementById('profile-dropdown');
-  const markReadBtn = document.getElementById('mark-read-btn');
-  const notifBadge = document.getElementById('notif-badge');
-
-  // Toggle Notifications (if present)
-  if (notifTrigger && notifDropdown) {
-    notifTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      notifDropdown.classList.toggle('active');
-      if (profileDropdown) profileDropdown.classList.remove('active');
-    });
-  }
-
-  // Toggle Profile
   if (profileTrigger && profileDropdown) {
     profileTrigger.addEventListener('click', (e) => {
       e.stopPropagation();
       profileDropdown.classList.toggle('active');
-      if (notifDropdown) notifDropdown.classList.remove('active');
+    });
+    document.addEventListener('click', () => {
+      profileDropdown.classList.remove('active');
     });
   }
 
-  // Header Settings trigger -> Opens Settings modal
-  const headerSettingsTrigger = document.getElementById('header-settings-trigger');
-  if (headerSettingsTrigger) {
-    headerSettingsTrigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (profileDropdown) profileDropdown.classList.remove('active');
-      const settingsModal = document.getElementById('tradexp-settings-modal');
-      if (settingsModal) settingsModal.classList.add('show');
-    });
-  }
-
-  // Clear notifications
-  if (markReadBtn && notifDropdown) {
-    markReadBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (notifBadge) {
-        notifBadge.style.display = 'none';
+  // Logout button
+  const logoutBtn = document.getElementById('dashboard-logout-link');
+  if (logoutBtn && window.TradeXPAuth) {
+    logoutBtn.addEventListener('click', async () => {
+      try {
+        await window.TradeXPAuth.logout();
+      } catch (e) {
+        localStorage.removeItem('tradexp_session');
+        window.location.replace('index.html');
       }
-      const unreadItems = notifDropdown.querySelectorAll('.dropdown-item.unread');
-      unreadItems.forEach(item => {
-        item.classList.remove('unread');
-        const dot = item.querySelector('.item-dot');
-        if (dot) dot.remove();
-      });
     });
   }
 
-  // Close dropdowns on clicking outside
-  document.addEventListener('click', () => {
-    if (notifDropdown) notifDropdown.classList.remove('active');
-    if (profileDropdown) profileDropdown.classList.remove('active');
-  });
+  // ================= 3. ACTIVE COURSE & MODULE TIMELINE =================
+  const coursesDb = window.COURSES_DB || [];
+  const activeCourse = coursesDb.find(c => c.id === 'stock_fundamentals') || coursesDb[0];
 
+  const courseSequence = activeCourse ? activeCourse.modules.flatMap((module, moduleIndex) =>
+    module.lessons.map((lesson, lessonIndex) => ({
+      ...lesson, moduleId: module.id, moduleTitle: module.title, moduleIndex, lessonIndex
+    }))) : [];
 
-  // ================= 3. SVG XP CHART TOOLTIPS =================
-  const chartBars = document.querySelectorAll('.chart-bar');
-  const chartTooltip = document.getElementById('chart-tooltip');
+  const updateCourseProgress = () => {
+    const totalLessons = courseSequence.length || 15;
+    const completedCount = courseSequence.filter(l => completedLessons.includes(l.id)).length;
+    const pct = Math.round((completedCount / totalLessons) * 100);
 
-  chartBars.forEach(bar => {
-    bar.addEventListener('mousemove', (e) => {
-      const day = bar.getAttribute('data-day');
-      const xp = bar.getAttribute('data-xp');
-      
-      chartTooltip.textContent = `${day}: ${xp} XP`;
-      chartTooltip.style.visibility = 'visible';
-      chartTooltip.style.opacity = '1';
-      
-      // Position tooltip relative to the SVG chart container
-      const containerRect = e.currentTarget.parentElement.getBoundingClientRect();
-      const x = e.clientX - containerRect.left + 10;
-      const y = e.clientY - containerRect.top - 35;
-      
-      chartTooltip.style.left = `${x}px`;
-      chartTooltip.style.top = `${y}px`;
-    });
+    const lessonsDoneEl = document.getElementById('course-lessons-done');
+    const progressPctEl = document.getElementById('course-progress-pct');
+    const progressFillEl = document.getElementById('course-progress-fill');
+    const badgeStatusEl = document.getElementById('course-badge-status-text');
 
-    bar.addEventListener('mouseleave', () => {
-      chartTooltip.style.visibility = 'hidden';
-      chartTooltip.style.opacity = '0';
-    });
-  });
+    if (lessonsDoneEl) lessonsDoneEl.textContent = `${completedCount} / ${totalLessons} Lessons Completed`;
+    if (progressPctEl) progressPctEl.textContent = `${pct}% Complete`;
+    if (progressFillEl) progressFillEl.style.width = `${pct}%`;
 
-
-  // ================= 4. INTERACTIVE MOCK LESSON & QUIZ MODAL =================
-  const continueBtn = document.getElementById('continue-learning-btn');
-  const mod2Play = document.getElementById('module-2-play');
-  const mod3Play = document.getElementById('module-3-play');
-  
-  const quizModal = document.getElementById('quiz-modal');
-  const closeQuizModal = document.getElementById('close-quiz-modal');
-  const modalProgressFill = document.getElementById('modal-progress-fill');
-  
-  const modalView1 = document.getElementById('modal-view-1');
-  const modalView2 = document.getElementById('modal-view-2');
-  
-  const nextView1Btn = document.getElementById('next-view-btn-1');
-  const quizOptions = document.querySelectorAll('.quiz-opt');
-  const quizFeedbackBox = document.getElementById('quiz-feedback-box');
-  const finishLessonBtn = document.getElementById('finish-lesson-btn');
-
-  let isLessonCompleted = false;
-
-  const openLessonModal = () => {
-    quizModal.classList.add('active');
-    modalView1.classList.add('active');
-    modalView2.classList.remove('active');
-    modalProgressFill.style.width = '30%';
-    isLessonCompleted = false;
-    
-    // Reset quiz options
-    quizOptions.forEach(opt => {
-      opt.classList.remove('correct', 'incorrect');
-      opt.disabled = false;
-    });
-    quizFeedbackBox.classList.add('hidden');
-    finishLessonBtn.disabled = true;
+    if (badgeStatusEl) {
+      if (completedCount === totalLessons && completedAssessments.length >= activeCourse.modules.length) {
+        badgeStatusEl.textContent = 'Course Badge: 🏆 Flagship Master (Earned)';
+        badgeStatusEl.style.color = 'var(--mint-green)';
+      } else {
+        badgeStatusEl.textContent = 'Course Badge: In Progress';
+      }
+    }
   };
 
-  // Dynamic routing: continueBtn and dynamic play buttons handle links directly,
-  // leaving the practice modal accessible only via quick actions.
+  updateCourseProgress();
 
-  // Initialize values
-  renderStats();
+  // Render Interactive Module Timeline
+  const timelineList = document.getElementById('modules-timeline-list');
+  const moduleIcons = ['🏢', '🏛️', '📊', '💰', '🛡️'];
 
-  closeQuizModal.addEventListener('click', () => {
-    quizModal.classList.remove('active');
-  });
+  const renderModuleTimeline = () => {
+    if (!timelineList || !activeCourse) return;
+    timelineList.innerHTML = '';
 
-  // Next view inside modal
-  nextView1Btn.addEventListener('click', () => {
-    modalView1.classList.remove('active');
-    modalView2.classList.add('active');
-    modalProgressFill.style.width = '70%';
-  });
+    activeCourse.modules.forEach((mod, idx) => {
+      // Module State evaluation
+      const modLessons = mod.lessons || [];
+      const completedModLessons = modLessons.filter(l => completedLessons.includes(l.id)).length;
+      const isAllLessonsDone = completedModLessons === modLessons.length;
+      const isExamPassed = completedAssessments.includes(mod.id);
+      const isCompleted = isAllLessonsDone && isExamPassed;
 
-  // Quiz Option Click Validation
-  quizOptions.forEach(option => {
-    option.addEventListener('click', () => {
-      const isCorrect = option.getAttribute('data-correct') === 'true';
-      
-      if (isCorrect) {
-        option.classList.add('correct');
-        // Disable all buttons once correct answer is chosen
-        quizOptions.forEach(opt => opt.disabled = true);
-        quizFeedbackBox.classList.remove('hidden');
-        finishLessonBtn.disabled = false;
-        modalProgressFill.style.width = '100%';
+      // Unlocked rule: Module 1 always unlocked. Next modules unlocked if previous module exam passed or in unlockedModules.
+      const isUnlocked = idx === 0 || completedAssessments.includes(activeCourse.modules[idx - 1].id) || unlockedModules.includes(mod.id);
+      const isActive = isUnlocked && !isCompleted;
+
+      let statusBadgeHtml = '<span class="mod-status-tag locked">🔒 Locked</span>';
+      let actionBtnHtml = `<button type="button" class="btn btn-muted btn-sm btn-locked-module" data-idx="${idx + 1}" data-prereq="Complete Chapter ${idx} and pass its exam first">Locked 🔒</button>`;
+
+      if (isCompleted) {
+        statusBadgeHtml = '<span class="mod-status-tag completed">✓ Completed</span>';
+        actionBtnHtml = `<button type="button" class="btn btn-outline btn-sm btn-open-module" data-module="${mod.id}">Review Module &rarr;</button>`;
+      } else if (isActive) {
+        statusBadgeHtml = `<span class="mod-status-tag active">● In Progress (${completedModLessons}/${modLessons.length})</span>`;
+        actionBtnHtml = `<button type="button" class="btn btn-primary btn-sm btn-open-module" data-module="${mod.id}">Start Module &rarr;</button>`;
+      }
+
+      const item = document.createElement('div');
+      item.className = `timeline-module-card ${isCompleted ? 'completed' : ''} ${isActive ? 'active' : ''} ${!isUnlocked ? 'locked' : ''}`;
+      item.dataset.moduleId = mod.id;
+
+      item.innerHTML = `
+        <div class="timeline-node-pin">
+          <span class="node-number">0${idx + 1}</span>
+          <span class="node-icon">${moduleIcons[idx] || '📘'}</span>
+        </div>
+        <div class="timeline-card-content">
+          <div class="timeline-card-header">
+            <div>
+              <span class="timeline-eyebrow">MODULE ${idx + 1}</span>
+              <h3 class="timeline-module-title">${mod.title}</h3>
+            </div>
+            ${statusBadgeHtml}
+          </div>
+          <p class="timeline-module-desc">${mod.description}</p>
+          <div class="timeline-card-footer">
+            <div class="timeline-meta-chips">
+              <span>⏱️ ${mod.timeEst}</span>
+              <span class="dot">&bull;</span>
+              <span>📚 ${modLessons.length} Lessons</span>
+              <span class="dot">&bull;</span>
+              <span>⭐ +${mod.xp} XP</span>
+            </div>
+            <div class="timeline-action-wrap">
+              ${actionBtnHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Click to open module overview if unlocked
+      if (isUnlocked) {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', (e) => {
+          if (e.target.closest('.btn-locked-module')) return;
+          openModuleOverviewModal(mod.id);
+        });
       } else {
-        option.classList.add('incorrect');
-        option.disabled = true;
+        item.querySelectorAll('.btn-locked-module').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showToast(`🔒 Module ${idx + 1} is locked. Pass Module ${idx} assessment first!`, 'warning');
+          });
+        });
+      }
+
+      timelineList.appendChild(item);
+    });
+  };
+
+  renderModuleTimeline();
+
+  // ================= 4. CONTINUE LEARNING (NEXT LESSON CARD) =================
+  const updateContinueLearningCard = () => {
+    // Find next uncompleted lesson in courseSequence
+    const nextLesson = courseSequence.find(l => !completedLessons.includes(l.id)) || courseSequence[0];
+    
+    const titleEl = document.getElementById('next-lesson-title');
+    const descEl = document.getElementById('next-lesson-desc');
+    const moduleTagEl = document.getElementById('next-lesson-module-tag');
+    const timeTagEl = document.getElementById('next-lesson-time-tag');
+    const xpTagEl = document.getElementById('next-lesson-xp-tag');
+    const resumeBtn = document.getElementById('btn-resume-lesson');
+
+    if (nextLesson) {
+      if (titleEl) titleEl.textContent = `${nextLesson.moduleIndex + 1}.${nextLesson.lessonIndex + 1} ${nextLesson.title}`;
+      if (descEl) descEl.textContent = `Master ${nextLesson.title} through interactive simulations, curated videos, and quiz.`;
+      if (moduleTagEl) moduleTagEl.textContent = `Module ${nextLesson.moduleIndex + 1}`;
+      if (timeTagEl) timeTagEl.textContent = `⏱️ ${nextLesson.duration || '5 Mins'}`;
+      if (xpTagEl) xpTagEl.textContent = `⭐ +${nextLesson.xp || 50} XP`;
+      if (resumeBtn) resumeBtn.href = `lesson.html?id=${nextLesson.id}`;
+    }
+  };
+
+  updateContinueLearningCard();
+
+  // ================= 5. TODAY'S MISSIONS & CLAIM REWARD =================
+  const updateMissionsUI = () => {
+    const lessonRatio = document.getElementById('mission-lesson-ratio');
+    const quizRatio = document.getElementById('mission-quiz-ratio');
+    const toolRatio = document.getElementById('mission-tool-ratio');
+    const claimBtn = document.getElementById('claim-reward-btn');
+
+    const isLessonDone = completedLessons.length > 0;
+    const isQuizDone = completedAssessments.length > 0;
+    const isToolDone = localStorage.getItem('tool_explored') === 'true';
+    const isClaimed = localStorage.getItem('daily_mission_claimed') === 'true';
+
+    if (lessonRatio) lessonRatio.textContent = isLessonDone ? '1 / 1 completed ✓' : '0 / 1 completed';
+    if (quizRatio) quizRatio.textContent = isQuizDone ? '1 / 1 completed ✓' : '0 / 1 completed';
+    if (toolRatio) toolRatio.textContent = isToolDone ? '1 / 1 tested ✓' : '0 / 1 tested';
+
+    if (claimBtn) {
+      if (isClaimed) {
+        claimBtn.disabled = true;
+        claimBtn.textContent = 'Daily Reward Claimed ✓';
+        claimBtn.classList.remove('btn-primary');
+        claimBtn.classList.add('btn-muted');
+      } else if (isLessonDone || isQuizDone || isToolDone) {
+        claimBtn.disabled = false;
+        claimBtn.textContent = 'Claim Daily Reward (+50 XP) 🎁';
+        claimBtn.classList.add('btn-primary');
+      } else {
+        claimBtn.disabled = true;
+        claimBtn.textContent = 'Claim Daily Mission Reward (+50 XP)';
+      }
+    }
+  };
+
+  updateMissionsUI();
+
+  // Claim Daily Mission Reward
+  const claimMissionBtn = document.getElementById('claim-reward-btn');
+  if (claimMissionBtn) {
+    claimMissionBtn.addEventListener('click', () => {
+      if (claimMissionBtn.disabled || localStorage.getItem('daily_mission_claimed') === 'true') return;
+
+      userXp += 50;
+      localStorage.setItem('xp', String(userXp));
+      localStorage.setItem('daily_mission_claimed', 'true');
+
+      if (userStreak === 0) {
+        userStreak = 1;
+        localStorage.setItem('streak', '1');
+      }
+
+      triggerConfetti();
+      updateUserDataUI();
+      updateMissionsUI();
+      showToast('🎉 +50 XP Claimed! Daily mission completed.', 'success');
+    });
+  }
+
+  // ================= 6. EXPLORE FINANCIAL TOOLS WORKSPACES =================
+  
+  // Track that user explored a tool
+  const markToolExplored = () => {
+    if (localStorage.getItem('tool_explored') !== 'true') {
+      localStorage.setItem('tool_explored', 'true');
+      updateMissionsUI();
+    }
+  };
+
+  // 1. SIP Calculator
+  const sipMonthly = document.getElementById('sip-monthly');
+  const sipRate = document.getElementById('sip-rate');
+  const sipYears = document.getElementById('sip-years');
+  const sipYearsOut = document.getElementById('sip-years-out');
+  const sipInvested = document.getElementById('sip-res-invested');
+  const sipReturns = document.getElementById('sip-res-returns');
+  const sipTotal = document.getElementById('sip-res-total');
+
+  const calcSIP = () => {
+    if (!sipMonthly || !sipRate || !sipYears) return;
+    const P = Math.max(100, Number(sipMonthly.value) || 5000);
+    const r = Math.max(0.1, Number(sipRate.value) || 12);
+    const y = Math.max(1, Number(sipYears.value) || 15);
+
+    if (sipYearsOut) sipYearsOut.textContent = `${y} Years`;
+
+    const i = r / 12 / 100;
+    const n = y * 12;
+    // Beginning of period annuity
+    const fv = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+    const invested = P * n;
+    const gain = fv - invested;
+
+    if (sipInvested) sipInvested.textContent = formatINR(invested);
+    if (sipReturns) sipReturns.textContent = `+${formatINR(gain)}`;
+    if (sipTotal) sipTotal.textContent = formatINR(fv);
+    markToolExplored();
+  };
+
+  [sipMonthly, sipRate, sipYears].forEach(el => el?.addEventListener('input', calcSIP));
+  calcSIP();
+
+  // 2. Lump-Sum Calculator
+  const lumpPrincipal = document.getElementById('lump-principal');
+  const lumpRate = document.getElementById('lump-rate');
+  const lumpYears = document.getElementById('lump-years');
+  const lumpYearsOut = document.getElementById('lump-years-out');
+  const lumpInvested = document.getElementById('lump-res-invested');
+  const lumpGain = document.getElementById('lump-res-gain');
+  const lumpTotal = document.getElementById('lump-res-total');
+
+  const calcLumpSum = () => {
+    if (!lumpPrincipal || !lumpRate || !lumpYears) return;
+    const P = Math.max(100, Number(lumpPrincipal.value) || 50000);
+    const r = Math.max(0.1, Number(lumpRate.value) || 12);
+    const y = Math.max(1, Number(lumpYears.value) || 10);
+
+    if (lumpYearsOut) lumpYearsOut.textContent = `${y} Years`;
+
+    const fv = P * Math.pow(1 + r / 100, y);
+    const gain = fv - P;
+
+    if (lumpInvested) lumpInvested.textContent = formatINR(P);
+    if (lumpGain) lumpGain.textContent = `+${formatINR(gain)}`;
+    if (lumpTotal) lumpTotal.textContent = formatINR(fv);
+    markToolExplored();
+  };
+
+  [lumpPrincipal, lumpRate, lumpYears].forEach(el => el?.addEventListener('input', calcLumpSum));
+  calcLumpSum();
+
+  // 3. SWP Retirement Planner
+  const swpCorpus = document.getElementById('swp-corpus');
+  const swpWithdrawal = document.getElementById('swp-withdrawal');
+  const swpYears = document.getElementById('swp-years');
+  const swpYearsOut = document.getElementById('swp-years-out');
+  const swpResWithdrawn = document.getElementById('swp-res-withdrawn');
+  const swpResRemaining = document.getElementById('swp-res-remaining');
+  const swpResStatus = document.getElementById('swp-res-status');
+
+  const calcSWP = () => {
+    if (!swpCorpus || !swpWithdrawal || !swpYears) return;
+    const corpus0 = Math.max(1000, Number(swpCorpus.value) || 5000000);
+    const W = Math.max(100, Number(swpWithdrawal.value) || 30000);
+    const y = Math.max(1, Number(swpYears.value) || 15);
+    const annualReturn = 9; // 9% assumed long term retirement portfolio return
+
+    if (swpYearsOut) swpYearsOut.textContent = `${y} Yrs @ ${annualReturn}%`;
+
+    const months = y * 12;
+    const monthlyRate = annualReturn / 12 / 100;
+    let balance = corpus0;
+    let totalWithdrawn = 0;
+    let depletedMonth = null;
+
+    for (let m = 1; m <= months; m++) {
+      balance = balance * (1 + monthlyRate) - W;
+      if (balance <= 0) {
+        depletedMonth = m;
+        totalWithdrawn += (W + balance); // only remaining portion
+        balance = 0;
+        break;
+      }
+      totalWithdrawn += W;
+    }
+
+    if (swpResWithdrawn) swpResWithdrawn.textContent = formatINR(totalWithdrawn);
+    if (swpResRemaining) swpResRemaining.textContent = formatINR(balance);
+
+    if (swpResStatus) {
+      if (depletedMonth) {
+        const depYrs = (depletedMonth / 12).toFixed(1);
+        swpResStatus.textContent = `⚠️ Depleted at Yr ${depYrs}`;
+        swpResStatus.className = 'text-coral';
+      } else {
+        swpResStatus.textContent = 'Sustainable ✓';
+        swpResStatus.className = 'text-mint';
+      }
+    }
+    markToolExplored();
+  };
+
+  [swpCorpus, swpWithdrawal, swpYears].forEach(el => el?.addEventListener('input', calcSWP));
+  calcSWP();
+
+  // 4. Risk-to-Reward Calculator
+  let tradeType = 'long';
+  const btnTradeLong = document.getElementById('btn-trade-long');
+  const btnTradeShort = document.getElementById('btn-trade-short');
+  const rrEntry = document.getElementById('rr-entry');
+  const rrSl = document.getElementById('rr-sl');
+  const rrTarget = document.getElementById('rr-target');
+  const rrRiskVal = document.getElementById('rr-risk-val');
+  const rrRewardVal = document.getElementById('rr-reward-val');
+  const rrRatioVal = document.getElementById('rr-ratio-val');
+
+  const calcRR = () => {
+    if (!rrEntry || !rrSl || !rrTarget) return;
+    const E = Number(rrEntry.value) || 100;
+    const SL = Number(rrSl.value) || 95;
+    const T = Number(rrTarget.value) || 115;
+
+    let risk = 0;
+    let reward = 0;
+
+    if (tradeType === 'long') {
+      risk = E - SL;
+      reward = T - E;
+    } else {
+      risk = SL - E;
+      reward = E - T;
+    }
+
+    if (risk <= 0 || reward <= 0) {
+      if (rrRiskVal) rrRiskVal.textContent = '—';
+      if (rrRewardVal) rrRewardVal.textContent = '—';
+      if (rrRatioVal) {
+        rrRatioVal.textContent = 'Invalid Setup ⚠️';
+        rrRatioVal.className = 'text-coral';
+      }
+      return;
+    }
+
+    const ratio = (reward / risk).toFixed(1);
+    if (rrRiskVal) rrRiskVal.textContent = `₹${risk.toFixed(2)}`;
+    if (rrRewardVal) rrRewardVal.textContent = `₹${reward.toFixed(2)}`;
+    if (rrRatioVal) {
+      const isGood = Number(ratio) >= 2.0;
+      rrRatioVal.textContent = `1 : ${ratio} (${isGood ? 'Pass ✓' : 'Caution ⚠️'})`;
+      rrRatioVal.className = isGood ? 'text-mint' : 'text-amber';
+    }
+    markToolExplored();
+  };
+
+  if (btnTradeLong && btnTradeShort) {
+    btnTradeLong.addEventListener('click', () => {
+      tradeType = 'long';
+      btnTradeLong.classList.add('active');
+      btnTradeShort.classList.remove('active');
+      if (Number(rrSl.value) > Number(rrEntry.value)) {
+        rrSl.value = String(Math.round(Number(rrEntry.value) * 0.95));
+        rrTarget.value = String(Math.round(Number(rrEntry.value) * 1.15));
+      }
+      calcRR();
+    });
+
+    btnTradeShort.addEventListener('click', () => {
+      tradeType = 'short';
+      btnTradeShort.classList.add('active');
+      btnTradeLong.classList.remove('active');
+      rrSl.value = String(Math.round(Number(rrEntry.value) * 1.05));
+      rrTarget.value = String(Math.round(Number(rrEntry.value) * 0.85));
+      calcRR();
+    });
+  }
+
+  [rrEntry, rrSl, rrTarget].forEach(el => el?.addEventListener('input', calcRR));
+  calcRR();
+
+  // 5. Compounding Growth Visualizer
+  const compYears = document.getElementById('comp-years');
+  const compYearsOut = document.getElementById('comp-years-out');
+  const compSimpleVal = document.getElementById('comp-simple-val');
+  const compCompoundVal = document.getElementById('comp-compound-val');
+  const compSimpleFill = document.getElementById('comp-simple-fill');
+  const compCompoundFill = document.getElementById('comp-compound-fill');
+  const compNote = document.getElementById('comp-multiplier-note');
+
+  const calcCompounding = () => {
+    if (!compYears) return;
+    const y = Math.max(5, Number(compYears.value) || 20);
+    const P = 10000;
+    const r = 12;
+
+    if (compYearsOut) compYearsOut.textContent = `${y} Years`;
+
+    const simple = P + (P * (r / 100) * y);
+    const compound = P * Math.pow(1 + r / 100, y);
+    const multiplier = (compound / simple).toFixed(1);
+
+    if (compSimpleVal) compSimpleVal.textContent = formatINR(simple);
+    if (compCompoundVal) compCompoundVal.textContent = formatINR(compound);
+    
+    // Scale fill bars relative to compound value
+    if (compSimpleFill) compSimpleFill.style.width = `${Math.round((simple / compound) * 100)}%`;
+    if (compCompoundFill) compCompoundFill.style.width = '100%';
+
+    if (compNote) {
+      compNote.innerHTML = `Compounding generates <strong>${multiplier}x</strong> more wealth than simple interest over ${y} years!`;
+    }
+    markToolExplored();
+  };
+
+  if (compYears) {
+    compYears.addEventListener('input', calcCompounding);
+    calcCompounding();
+  }
+
+  // ================= 7. TRADING PSYCHOLOGY MINI-SCENARIO =================
+  const scenarioButtons = document.querySelectorAll('.scenario-option-btn');
+  const scenarioFeedback = document.getElementById('scenario-feedback-box');
+
+  scenarioButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      scenarioButtons.forEach(b => {
+        b.classList.remove('selected', 'correct', 'incorrect');
+        b.disabled = false;
+      });
+
+      const isCorrect = btn.dataset.correct === 'true';
+      const feedbackText = btn.dataset.feedback || '';
+
+      btn.classList.add('selected', isCorrect ? 'correct' : 'incorrect');
+
+      if (scenarioFeedback) {
+        scenarioFeedback.classList.remove('hidden');
+        scenarioFeedback.innerHTML = `
+          <div class="feedback-badge ${isCorrect ? 'mint' : 'coral'}">${isCorrect ? '✅ Well Done!' : '⚠️ Learning Opportunity'}</div>
+          <p class="feedback-text">${feedbackText}</p>
+        `;
       }
     });
   });
 
+  // ================= 8. CURATED EDUCATIONAL VIDEOS (IN-PAGE PLAY) =================
+  document.querySelectorAll('.dashboard-video-card .play-source').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.dashboard-video-card');
+      const videoId = card?.dataset?.video;
+      if (!videoId) return;
 
-  // ================= 5. CLAIMING REWARD LOOP =================
-  const claimRewardBtn = document.getElementById('claim-reward-btn');
-  const missionBar = document.getElementById('mission-bar');
-  const missionRatio = document.getElementById('mission-ratio');
-  const courseProgressBar = document.getElementById('course-progress-bar');
-  const courseProgressPercentage = document.getElementById('course-progress-percentage');
-  const module2RadialText = document.getElementById('module-2-radial-text');
-  
-  const userXpText = document.getElementById('user-xp-text');
-  const userXpNum = document.getElementById('user-xp-num');
-  const userRankPill = document.getElementById('user-rank-pill');
-  const userRankNum = document.getElementById('user-rank-num');
-  const userLevelProgressBar = document.getElementById('user-level-progress-bar');
-  const xpNeededText = document.getElementById('xp-needed-text');
-  
-  const activityFeedList = document.getElementById('activity-feed-list');
-  const thursdayChartBar = document.getElementById('thursday-chart-bar');
-  const calToday = document.getElementById('cal-today');
-  const calTodayDot = document.getElementById('cal-today-dot');
+      const thumbWrap = card.querySelector('.video-thumb-wrap');
+      if (!thumbWrap) return;
 
-  // Finish Lesson clicked
-  finishLessonBtn.addEventListener('click', () => {
-    quizModal.classList.remove('active');
-    isLessonCompleted = true;
+      const iframe = document.createElement('iframe');
+      iframe.loading = 'lazy';
+      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
+      iframe.title = 'Educational Masterclass Video';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = 'none';
 
-    // 1. Fill Daily Mission progress to 100%
-    missionBar.style.width = '100%';
-    missionRatio.textContent = '1 / 1 completed';
+      thumbWrap.replaceChildren(iframe);
+    });
+  });
 
-    // 2. Enable Claim Reward button
-    claimRewardBtn.disabled = false;
-    claimRewardBtn.classList.add('btn-primary'); // Make sure it glows
+  // ================= 9. MODULE OVERVIEW MODAL =================
+  const moduleModal = document.getElementById('module-overview-modal');
+  const btnCloseModuleModal = document.getElementById('btn-close-module-modal');
+  const modalModuleNum = document.getElementById('modal-module-num');
+  const modalModuleTitle = document.getElementById('modal-module-title');
+  const modalModuleDesc = document.getElementById('modal-module-desc');
+  const modalProgressText = document.getElementById('modal-module-progress-text');
+  const modalProgressFill = document.getElementById('modal-module-progress-fill');
+  const modalLessonsList = document.getElementById('modal-lessons-list');
+  const btnModalAssessment = document.getElementById('btn-modal-assessment-cta');
 
-    // 3. Update course progress from 35% to 40%
-    courseProgressBar.style.width = '40%';
-    courseProgressPercentage.textContent = '40%';
+  const openModuleOverviewModal = (moduleId) => {
+    if (!moduleModal || !activeCourse) return;
+    const mod = activeCourse.modules.find(m => m.id === moduleId);
+    if (!mod) return;
 
-    // 4. Update Module 2 card progress to 40%
-    const module2Card = document.querySelector('.module-card.active');
-    if (module2Card) {
-      module2Card.style.setProperty('--percent', '40');
-      // Update circular dash offset programmatically
-      const circle2 = module2Card.querySelector('.module-radial-progress circle:nth-child(2)');
-      if (circle2) {
-        circle2.style.strokeDashoffset = 188.4 - (188.4 * 40) / 100;
-      }
-      if (module2RadialText) {
-        module2RadialText.textContent = '40%';
+    const modIdx = activeCourse.modules.findIndex(m => m.id === moduleId);
+    const modLessons = mod.lessons || [];
+    const completedCount = modLessons.filter(l => completedLessons.includes(l.id)).length;
+    const pct = Math.round((completedCount / modLessons.length) * 100);
+
+    if (modalModuleNum) modalModuleNum.textContent = `MODULE ${modIdx + 1}`;
+    if (modalModuleTitle) modalModuleTitle.textContent = mod.title;
+    if (modalModuleDesc) modalModuleDesc.textContent = mod.description;
+    if (modalProgressText) modalProgressText.textContent = `${completedCount} / ${modLessons.length} Lessons Completed (${pct}%)`;
+    if (modalProgressFill) modalProgressFill.style.width = `${pct}%`;
+
+    if (btnModalAssessment) {
+      btnModalAssessment.href = `assessment.html?module=${mod.id}`;
+      if (completedCount < modLessons.length) {
+        btnModalAssessment.classList.add('btn-secondary');
+        btnModalAssessment.classList.remove('btn-primary');
+        btnModalAssessment.textContent = 'Assessment Locked (Finish Lessons First) 🔒';
+        btnModalAssessment.style.pointerEvents = 'none';
+        btnModalAssessment.style.opacity = '0.6';
+      } else {
+        btnModalAssessment.classList.remove('btn-secondary');
+        btnModalAssessment.classList.add('btn-primary');
+        btnModalAssessment.textContent = 'Take Module Assessment →';
+        btnModalAssessment.style.pointerEvents = 'auto';
+        btnModalAssessment.style.opacity = '1';
       }
     }
 
-    // 5. Complete today's calendar streak tick
-    if (calToday) {
-      calToday.classList.add('completed');
-      if (calTodayDot) {
-        calTodayDot.textContent = '✓';
-      }
+    if (modalLessonsList) {
+      modalLessonsList.innerHTML = '';
+      modLessons.forEach((l, lIdx) => {
+        const isDone = completedLessons.includes(l.id);
+        const isUnlocked = lIdx === 0 || completedLessons.includes(modLessons[lIdx - 1].id);
+
+        const card = document.createElement('div');
+        card.className = `modal-lesson-card ${isDone ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}`;
+
+        card.innerHTML = `
+          <div class="lesson-num-badge">${modIdx + 1}.${lIdx + 1}</div>
+          <div class="lesson-meta-body">
+            <strong>${l.title}</strong>
+            <small>⏱️ ${l.duration || '5 Mins'} &bull; ⭐ +${l.xp || 50} XP &bull; ${isDone ? '<span class="text-mint">Passed ✓</span>' : 'Interactive'}</small>
+          </div>
+          <div class="lesson-action-btn">
+            ${isUnlocked ? `
+              <a href="lesson.html?id=${l.id}" class="btn btn-primary btn-sm">
+                ${isDone ? 'Review' : 'Start'} &rarr;
+              </a>
+            ` : `
+              <span class="locked-chip">Locked 🔒</span>
+            `}
+          </div>
+        `;
+
+        modalLessonsList.appendChild(card);
+      });
     }
 
-    // 6. Push temporary notification that lesson was completed
-    showToast('Lesson Completed! Claim your +50 XP on Daily Mission Card.', 'success');
-  });
+    moduleModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  };
 
-  // Claim XP Reward Action
-  claimRewardBtn.addEventListener('click', () => {
-    if (claimRewardBtn.disabled || localStorage.getItem('daily_mission_claimed') === 'true') return;
-    claimRewardBtn.disabled = true;
-    claimRewardBtn.textContent = 'Claimed';
+  const closeModuleModal = () => {
+    if (moduleModal) {
+      moduleModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+  };
 
-    // 1. Play Confetti
-    triggerConfetti();
+  if (btnCloseModuleModal) btnCloseModuleModal.addEventListener('click', closeModuleModal);
+  if (moduleModal) {
+    moduleModal.addEventListener('click', (e) => {
+      if (e.target === moduleModal) closeModuleModal();
+    });
+  }
 
-    // 2. Update user XP by +50 XP
-    userXp += 50;
-    localStorage.setItem('xp', userXp);
-    localStorage.setItem('daily_mission_claimed', 'true');
-    window.TradeXPProgress?.save?.('daily-mission');
+  // ================= 10. ALL COURSES DIRECTORY MODAL =================
+  const coursesModal = document.getElementById('courses-directory-modal');
+  const btnCloseCoursesModal = document.getElementById('btn-close-courses-modal');
+  const btnOpenCoursesHeader = document.getElementById('btn-browse-courses-header');
+  const btnOpenCoursesCard = document.getElementById('btn-open-courses-modal');
+  const coursesGrid = document.getElementById('courses-directory-grid');
 
-    // 3. Trigger visual feedback row glow
-    const currentUserRow = document.getElementById('user-leaderboard-row');
-    if (currentUserRow) {
-      currentUserRow.classList.add('feed-addition-animation');
-      currentUserRow.style.boxShadow = '0 0 20px rgba(139, 92, 246, 0.4)';
-      setTimeout(() => {
-        currentUserRow.style.boxShadow = 'none';
-        currentUserRow.classList.remove('feed-addition-animation');
-      }, 1500);
+  const openCoursesModal = () => {
+    if (!coursesModal) return;
+    if (coursesGrid && coursesDb.length > 0) {
+      coursesGrid.innerHTML = '';
+      coursesDb.forEach(c => {
+        const isCurrent = c.id === activeCourse.id;
+        const card = document.createElement('div');
+        card.className = `course-directory-card ${isCurrent ? 'active' : ''}`;
+
+        card.innerHTML = `
+          <div class="course-card-top">
+            <span class="course-icon">${c.icon || '🌱'}</span>
+            <span class="course-level-tag ${c.level?.toLowerCase()}">${c.level}</span>
+          </div>
+          <h3 class="course-card-title">${c.title}</h3>
+          <p class="course-card-desc">${c.description}</p>
+          <div class="course-card-meta">
+            <span>📚 ${c.modulesCount} Modules</span>
+            <span>⏱️ ${c.duration}</span>
+            <span>⭐ +${c.xpReward} XP</span>
+          </div>
+          <div class="course-card-action">
+            ${isCurrent ? `
+              <span class="current-course-badge">Active Learning Path ✓</span>
+            ` : `
+              <button type="button" class="btn btn-outline btn-sm btn-select-course" data-cid="${c.id}">
+                Explore Course &rarr;
+              </button>
+            `}
+          </div>
+        `;
+
+        coursesGrid.appendChild(card);
+      });
     }
 
-    // 4. Update stats panel indicators
-    const timeStat = document.getElementById('stat-learning-time');
-    const quizStat = document.getElementById('stat-quizzes-solved');
-    if (timeStat) timeStat.textContent = '4.8 hrs';
-    if (quizStat) quizStat.textContent = '13 / 16';
+    coursesModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  };
 
-    // 5. Log activity to recent feed
-    const newActivity = document.createElement('li');
-    newActivity.className = 'activity-feed-item feed-addition-animation';
-    newActivity.innerHTML = `
-      <div class="activity-badge f-amber">🎁</div>
-      <div class="activity-details">
-        <p class="activity-msg">Completed Daily Mission: <strong>Complete 1 Lesson (+50 XP)</strong></p>
-        <span class="activity-time">Just now</span>
-      </div>
-    `;
-    activityFeedList.insertBefore(newActivity, activityFeedList.firstChild);
+  const closeCoursesModal = () => {
+    if (coursesModal) {
+      coursesModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+  };
 
-    // 6. Rerender Stats
-    renderStats();
+  if (btnOpenCoursesHeader) btnOpenCoursesHeader.addEventListener('click', openCoursesModal);
+  if (btnOpenCoursesCard) btnOpenCoursesCard.addEventListener('click', openCoursesModal);
+  if (btnCloseCoursesModal) btnCloseCoursesModal.addEventListener('click', closeCoursesModal);
+  if (coursesModal) {
+    coursesModal.addEventListener('click', (e) => {
+      if (e.target === coursesModal) closeCoursesModal();
+    });
+  }
 
-    showToast('50 XP Claimed!', 'info');
+  // Keyboard Escape listener for modals
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModuleModal();
+      closeCoursesModal();
+    }
   });
 
-
-  // ================= 6. LOCKED MODULES MICRO-INTERACTION =================
-  const lockedModules = document.querySelectorAll('.module-card.locked');
-  lockedModules.forEach(mod => {
-    mod.addEventListener('click', () => {
-      const msg = mod.getAttribute('data-lock-msg') || 'This module is locked!';
-      showToast(msg, 'warning');
-      
-      // Pulse animation on the padlock circle
-      const radial = mod.querySelector('.locked-radial');
-      if (radial) {
-        radial.style.transform = 'scale(1.15)';
-        radial.style.borderColor = 'var(--danger)';
-        setTimeout(() => {
-          radial.style.transform = 'scale(1)';
-          radial.style.borderColor = 'var(--border-glass)';
-        }, 300);
-      }
-    });
-  });
-
-
-  // ================= 7. QUICK ACTION BUTTONS =================
-  const inviteBtn = document.getElementById('action-invite-btn');
-  const paperBtn = document.getElementById('action-paper-btn');
-  const quizPracticeBtn = document.getElementById('action-quiz-btn');
-  
-  const glossaryBtn = document.getElementById('action-glossary-btn');
-  const glossaryModal = document.getElementById('glossary-modal');
-  const closeGlossaryModal = document.getElementById('close-glossary-modal');
-
-  if (inviteBtn) {
-    inviteBtn.addEventListener('click', () => {
-      showToast('Invite code copied to clipboard! Send to friends to earn 100 XP.', 'info');
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText('TRADEXP-TRADER-STREAK');
-      }
-    });
-  }
-
-  if (paperBtn) {
-    paperBtn.addEventListener('click', () => {
-      showToast('Redirecting to the Paper Trading Sandbox... Get ready to place orders!', 'info');
-      setTimeout(() => {
-        window.location.href = 'paper-trading.html';
-      }, 1500);
-    });
-  }
-
-  if (quizPracticeBtn) {
-    quizPracticeBtn.addEventListener('click', openLessonModal);
-  }
-
-  if (glossaryBtn && glossaryModal) {
-    glossaryBtn.addEventListener('click', () => {
-      glossaryModal.classList.add('active');
-    });
-  }
-
-  if (closeGlossaryModal && glossaryModal) {
-    closeGlossaryModal.addEventListener('click', () => {
-      glossaryModal.classList.remove('active');
-    });
-  }
-
-  // Close modals clicking outside card
-  window.addEventListener('click', (e) => {
-    if (e.target === quizModal) quizModal.classList.remove('active');
-    if (e.target === glossaryModal) glossaryModal.classList.remove('active');
-  });
-
-
-  // ================= 8. UTILITIES (CONFETTI & TOASTS) =================
-  
-  // Confetti particles generator
+  // ================= 11. CONFETTI & ACCESSIBLE TOASTS =================
   function triggerConfetti() {
     const container = document.getElementById('confetti-container');
     if (!container) return;
-
-    const colors = ['#10b981', '#34d399', '#8b5cf6', '#a78bfa', '#f59e0b', '#ec4899'];
-    for (let i = 0; i < 60; i++) {
+    container.innerHTML = '';
+    const colors = ['#6738E8', '#20C9A8', '#FFB938', '#38BDF8', '#EC4899'];
+    for (let i = 0; i < 50; i++) {
       const piece = document.createElement('div');
-      piece.classList.add('confetti-piece');
-      
-      // Random coordinates & specs
+      piece.className = 'confetti-piece';
       piece.style.left = `${Math.random() * 100}vw`;
       piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-      piece.style.width = `${Math.random() * 8 + 6}px`;
-      piece.style.height = `${Math.random() * 12 + 8}px`;
-      piece.style.animationDelay = `${Math.random() * 0.4}s`;
+      piece.style.animationDelay = `${Math.random() * 0.5}s`;
       piece.style.transform = `rotate(${Math.random() * 360}deg)`;
-      
       container.appendChild(piece);
-      
-      // Cleanup DOM
-      setTimeout(() => {
-        piece.remove();
-      }, 3000);
     }
+    setTimeout(() => { container.innerHTML = ''; }, 3500);
   }
 
-  // Premium Toast System
   function showToast(message, type = 'info') {
-    // Check if toast container exists, if not create
-    let toastContainer = document.querySelector('.toast-container');
-    if (!toastContainer) {
-      toastContainer = document.createElement('div');
-      toastContainer.className = 'toast-container';
-      document.body.appendChild(toastContainer);
-      
-      // Inline styles for toast container
-      toastContainer.style.position = 'fixed';
-      toastContainer.style.bottom = '24px';
-      toastContainer.style.right = '24px';
-      toastContainer.style.display = 'flex';
-      toastContainer.style.flexDirection = 'column';
-      toastContainer.style.gap = '10px';
-      toastContainer.style.zIndex = '9999';
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'toast-container';
+      document.body.appendChild(container);
     }
 
     const toast = document.createElement('div');
-    toast.className = 'toast-notification glass-panel feed-addition-animation';
-    
-    // Icon mappings
-    let icon = 'ℹ️';
-    let borderLeftColor = 'var(--secondary)';
-    if (type === 'success') { icon = '🎉'; borderLeftColor = 'var(--primary)'; }
-    if (type === 'warning') { icon = '🔒'; borderLeftColor = 'var(--danger)'; }
-    
-    toast.innerHTML = `
-      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 20px;">
-        <span>${icon}</span>
-        <span style="font-size: 0.85rem; font-weight: 600;">${message}</span>
-      </div>
-    `;
-    
-    // Toast decoration styling
-    toast.style.borderLeft = `4px solid ${borderLeftColor}`;
-    toast.style.minWidth = '280px';
-    toast.style.maxWidth = '360px';
-    toast.style.background = 'var(--bg-card-solid)';
-    toast.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.4)';
-    toast.style.borderRadius = '8px';
-    toast.style.color = 'var(--text-main)';
-    
-    toastContainer.appendChild(toast);
-    
-    // Dismiss toast after 3 seconds
+    toast.className = `toast-pill ${type}`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `<span>${message}</span>`;
+    container.appendChild(toast);
+
     setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(15px)';
-      toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      toast.classList.add('fade-out');
       setTimeout(() => toast.remove(), 400);
     }, 3200);
   }
 
-  // ================= 10. MOBILE BOTTOM NAVIGATION CLICKS =================
-  const bottomNavItems = document.querySelectorAll('.bottom-nav-bar .bottom-nav-item');
-  bottomNavItems.forEach(item => {
-    item.addEventListener('click', (e) => {
-      const href = item.getAttribute('href');
-      if (href && href.startsWith('#')) {
-        const targetElement = document.querySelector(href);
-        if (targetElement) {
-          e.preventDefault();
-          targetElement.scrollIntoView({ behavior: 'smooth' });
-          bottomNavItems.forEach(i => i.classList.remove('active'));
-          item.classList.add('active');
-        }
-      }
-    });
-  });
-
-  // ================= 11. ACADEMY DASHBOARD TAB CONTROLLER =================
-  const academyTabBtns = document.querySelectorAll('.academy-tab-btn');
-  const academyTabPanes = document.querySelectorAll('.academy-tab-pane');
-
-  function switchAcademyTab(targetTab) {
-    if (!targetTab) return;
-    academyTabBtns.forEach(b => {
-      const active = b.getAttribute('data-tab') === targetTab;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', String(active));
-    });
-
-    academyTabPanes.forEach(pane => {
-      const active = pane.getAttribute('data-tab-content') === targetTab;
-      pane.classList.toggle('active', active);
-    });
-
-    if (targetTab === 'journey' && typeof window.initTradeXPJourney === 'function') {
-      window.initTradeXPJourney();
-    }
-
-    try {
-      history.replaceState(null, '', '#' + targetTab);
-    } catch(e) {}
-  }
-
-  academyTabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      switchAcademyTab(btn.getAttribute('data-tab'));
-    });
-  });
-
-  // Wire quick action buttons in sidebar to jump to tabs
-  const btnQuickFinLab = document.getElementById('btn-quick-finlab');
-  const btnQuickProgress = document.getElementById('btn-quick-progress');
-  const btnQuickRewards = document.getElementById('btn-quick-rewards');
-
-  if (btnQuickFinLab) {
-    btnQuickFinLab.addEventListener('click', () => switchAcademyTab('fin-lab'));
-  }
-  if (btnQuickProgress) {
-    btnQuickProgress.addEventListener('click', () => switchAcademyTab('progress'));
-  }
-  if (btnQuickRewards) {
-    btnQuickRewards.addEventListener('click', () => switchAcademyTab('rewards'));
-  }
-
-  // Handle URL hash deep linking (e.g. #courses, #fin-lab, #progress, #rewards)
-  const initialTab = window.location.hash ? window.location.hash.substring(1) : 'journey';
-  if (['journey', 'courses', 'fin-lab', 'skill-lab', 'progress', 'rewards'].includes(initialTab)) {
-    switchAcademyTab(initialTab);
-  }
 });
