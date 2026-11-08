@@ -17,7 +17,7 @@ const COURSES_DB = [
     duration: "80 Mins",
     modulesCount: 5,
     lessonsCount: 15,
-    xpReward: 1510,
+    xpReward: 1500,
     icon: "🌱",
     badge: "Flagship Course",
     accentColor: "#12BFA5",
@@ -63,11 +63,11 @@ const COURSES_DB = [
         number: 3,
         title: "Order Types, Candlesticks & Price Charts",
         timeEst: "18 Mins",
-        xp: 310,
+        xp: 300,
         description: "Understand market and limit orders, read the anatomy of a candlestick, and get introduced to price charts.",
         lessons: [
           { id: "paper_trade_2", title: "Market vs Limit Orders", duration: "5 Mins", xp: 50, type: "interactive" },
-          { id: "candlesticks_1", title: "Reading a Single Candle", duration: "6 Mins", xp: 60, type: "interactive" },
+          { id: "candlesticks_1", title: "Reading a Single Candle", duration: "6 Mins", xp: 50, type: "interactive" },
           { id: "tech_analysis_1", title: "Intro to Charts", duration: "5 Mins", xp: 50, type: "interactive" }
         ],
         assessmentId: "stock_m3_assessment"
