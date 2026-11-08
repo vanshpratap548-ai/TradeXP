@@ -554,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
       'stock_m2': { id: 'stock_m3', name: 'Module 3: Stock Prices & Candlesticks' },
       'stock_m3': { id: 'stock_m4', name: 'Module 4: Corporate Actions & Returns' },
       'stock_m4': { id: 'stock_m5', name: 'Module 5: Safe Investing & Compounding' },
-      'stock_m5': { id: 'stock_m1', name: 'Course Complete! Return to Academy' }
+      'stock_m5': { id: null, name: 'Course Completion Island' }
     };
     const nextMod = nextModInfo[moduleId] || { id: 'stock_m1', name: 'Return to Academy' };
 
@@ -578,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </h2>
         <p class="status-sub-msg">
           ${passed 
-            ? `Outstanding performance! You met the 80% threshold required by the TradeXP Smart Assessment Engine. The next module is officially unlocked.`
+            ? `Outstanding performance! You met the 80% threshold required by the TradeXP Smart Assessment Engine. Your learning milestone is recorded.`
             : `You scored ${percentage}%. TradeXP requires an 80% passing grade (${Math.ceil(total * 0.8)}/${total}) to ensure conceptual mastery before unlocking the next module. You have unlimited free retries!`}
         </p>
       </div>
@@ -605,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
             🔄 Retry Assessment (Unlimited)
           </button>
         `}
-        <a href="dashboard.html" class="btn btn-secondary">
+        <a href="course-journey.html" class="btn btn-secondary">
           Back to Course Roadmap
         </a>
       </div>
@@ -653,7 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnNextModuleAction = document.getElementById('btn-next-module-action');
     if (btnNextModuleAction) {
       btnNextModuleAction.addEventListener('click', () => {
-        window.location.href = `dashboard.html?course=stock_fundamentals&unlocked=${nextMod.id}`;
+        window.location.href = 'course-journey.html';
       });
     }
 
