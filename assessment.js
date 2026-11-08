@@ -461,6 +461,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    // The authenticated learner's course state can also be restored on another device.
+    if (passed) window.TradeXPProgress?.recordAssessment?.();
+
     // 3. Save to Assessment History in localStorage
     let assessmentHistory = [];
     try {
