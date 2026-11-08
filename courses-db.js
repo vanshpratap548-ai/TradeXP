@@ -14,10 +14,10 @@ const COURSES_DB = [
     title: "Stock Market Fundamentals",
     level: "Beginner",
     category: "beginner",
-    duration: "45 Mins",
+    duration: "80 Mins",
     modulesCount: 5,
     lessonsCount: 15,
-    xpReward: 1200,
+    xpReward: 1510,
     icon: "🌱",
     badge: "Flagship Course",
     accentColor: "#12BFA5",
@@ -25,7 +25,7 @@ const COURSES_DB = [
     outcomes: [
       "Understand fractional equity ownership & how companies list on NSE/BSE",
       "Master Demat vs Trading accounts, NSDL/CDSL custody, and SEBI regulations",
-      "Read order books, decode candlestick anatomy (OHLC), and avoid illiquidity traps",
+      "Understand order types, price charts and candlestick anatomy (OHLC)",
       "Evaluate corporate actions (dividends, splits, bonuses) and calculate returns",
       "Harness compound interest with long-term disciplined investing checklists"
     ],
@@ -35,12 +35,12 @@ const COURSES_DB = [
         number: 1,
         title: "Introduction to Equities & Shares",
         timeEst: "15 Mins",
-        xp: 250,
-        description: "Understand fractional ownership, how exchanges match buyer-seller orders, and the mechanics of Initial Public Offerings.",
+        xp: 300,
+        description: "Understand business ownership, major market indices, and the mechanics of Initial Public Offerings.",
         lessons: [
           { id: "stock_basics_1", title: "What is a Stock?", duration: "5 Mins", xp: 50, type: "interactive" },
-          { id: "stock_basics_2", title: "Stock Exchanges & Order Matching", duration: "4 Mins", xp: 50, type: "interactive" },
-          { id: "stock_basics_3", title: "Understanding IPOs & Public Listings", duration: "4 Mins", xp: 50, type: "interactive" }
+          { id: "stock_basics_2", title: "Stock Exchanges & Indices", duration: "4 Mins", xp: 50, type: "interactive" },
+          { id: "stock_basics_3", title: "Understanding IPOs", duration: "4 Mins", xp: 50, type: "interactive" }
         ],
         assessmentId: "stock_m1_assessment"
       },
@@ -49,26 +49,26 @@ const COURSES_DB = [
         number: 2,
         title: "Market Ecosystem & Key Participants",
         timeEst: "15 Mins",
-        xp: 250,
-        description: "Demystify SEBI, depositories (NSDL & CDSL), clearing corporations, broker gateways, and market cycles.",
+        xp: 300,
+        description: "Explore SEBI, financial intermediaries, depositories and the process of opening a Demat account.",
         lessons: [
           { id: "mkt_eco_1", title: "SEBI & Market Regulators", duration: "4 Mins", xp: 50, type: "interactive" },
-          { id: "mkt_eco_2", title: "Depositories, Custodians & Brokers", duration: "4 Mins", xp: 50, type: "interactive" },
-          { id: "mkt_eco_3", title: "Market Cycles: Bulls, Bears & Trends", duration: "4 Mins", xp: 50, type: "interactive" }
+          { id: "mkt_eco_2", title: "Financial Intermediaries", duration: "4 Mins", xp: 50, type: "interactive" },
+          { id: "mkt_eco_3", title: "Opening a Demat Account", duration: "4 Mins", xp: 50, type: "interactive" }
         ],
         assessmentId: "stock_m2_assessment"
       },
       {
         id: "stock_m3",
         number: 3,
-        title: "Stock Prices, Orders & Candlestick Anatomy",
+        title: "Order Types, Candlesticks & Price Charts",
         timeEst: "18 Mins",
-        xp: 270,
-        description: "Understand bid-ask spread, order book depth, market vs limit orders, OHLC candlestick anatomy, and trading volume.",
+        xp: 310,
+        description: "Understand market and limit orders, read the anatomy of a candlestick, and get introduced to price charts.",
         lessons: [
-          { id: "paper_2", title: "Bid-Ask Spread & Market vs. Limit Orders", duration: "5 Mins", xp: 50, type: "interactive" },
-          { id: "candlestick_1", title: "Anatomy of a Candlestick (OHLC)", duration: "6 Mins", xp: 60, type: "interactive" },
-          { id: "tech_1", title: "Volume & Liquidity in Price Discovery", duration: "5 Mins", xp: 50, type: "interactive" }
+          { id: "paper_trade_2", title: "Market vs Limit Orders", duration: "5 Mins", xp: 50, type: "interactive" },
+          { id: "candlesticks_1", title: "Reading a Single Candle", duration: "6 Mins", xp: 60, type: "interactive" },
+          { id: "tech_analysis_1", title: "Intro to Charts", duration: "5 Mins", xp: 50, type: "interactive" }
         ],
         assessmentId: "stock_m3_assessment"
       },
@@ -77,10 +77,10 @@ const COURSES_DB = [
         number: 4,
         title: "Corporate Actions & Shareholder Returns",
         timeEst: "16 Mins",
-        xp: 260,
+        xp: 300,
         description: "Calculate dividend yields, understand ex-dates, and decode stock splits, bonus shares, rights issues, and share buybacks.",
         lessons: [
-          { id: "stock_basics_4", title: "Dividends & Dividend Yield", duration: "5 Mins", xp: 50, type: "interactive" },
+          { id: "stock_basics_4", title: "Dividends & Corporate Actions", duration: "5 Mins", xp: 50, type: "interactive" },
           { id: "corp_act_2", title: "Stock Splits, Face Value & Bonus Shares", duration: "5 Mins", xp: 50, type: "interactive" },
           { id: "corp_act_3", title: "Rights Issues & Share Buybacks", duration: "5 Mins", xp: 50, type: "interactive" }
         ],
@@ -89,12 +89,12 @@ const COURSES_DB = [
       {
         id: "stock_m5",
         number: 5,
-        title: "Safe Investing & The Compounding Engine",
+        title: "Position Sizing & The Compounding Engine",
         timeEst: "16 Mins",
-        xp: 280,
-        description: "Master the risk-return spectrum, beat inflation with the Rule of 72, and construct your personal investing checklist.",
+        xp: 300,
+        description: "Understand position sizing, the power of compounding and a beginner-friendly investment checklist.",
         lessons: [
-          { id: "risk_1", title: "The Risk-Return Spectrum & Tradeoffs", duration: "5 Mins", xp: 50, type: "interactive" },
+          { id: "risk_mgmt_1", title: "Position Sizing", duration: "5 Mins", xp: 50, type: "interactive" },
           { id: "invest_comp_2", title: "The Compounding Engine & Time Horizon", duration: "5 Mins", xp: 50, type: "interactive" },
           { id: "invest_comp_3", title: "Building Your First Investment Checklist", duration: "5 Mins", xp: 50, type: "interactive" }
         ],
