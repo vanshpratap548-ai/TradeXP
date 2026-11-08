@@ -1699,6 +1699,7 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem('xp', userXp);
       localStorage.setItem('completed_lessons', JSON.stringify(completedLessons));
       localStorage.setItem('badges', JSON.stringify(userBadges));
+      window.TradeXPProgress?.recordLesson?.(activeLesson.id);
       localStorage.setItem('daily_mission_progress', 100);
 
       initStatsUI();
