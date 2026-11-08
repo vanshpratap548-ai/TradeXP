@@ -196,7 +196,8 @@ document.addEventListener('DOMContentLoaded', () => {
           ? Math.round((completedLessonsInCourse / totalLessonsInCourse) * 100) 
           : 0;
 
-        const isCourseUnlocked = cIdx === 0 || completedAssessments.includes('stock_m5');
+        // Phase 1: keep other courses locked until their lesson mappings and assessments are repaired.
+        const isCourseUnlocked = cIdx === 0;
         const isCourseCompleted = coursePercent === 100 && totalLessonsInCourse > 0;
 
         // Card Element
