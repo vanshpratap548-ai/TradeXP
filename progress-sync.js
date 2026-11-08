@@ -9,6 +9,7 @@
   const cleanArray=(v)=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'))]:[];
   const readJSON=(k,fallback)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??fallback}catch{return fallback}};
   const getAuthId=()=>{const u=window.TradeXPAuth?.getCurrentUser?.();return u && !u.isDemo && u.id ? String(u.id):null};
+  const getStorageOwner=()=>{const u=window.TradeXPAuth?.getCurrentUser?.();return u?.isDemo?'__demo__':(u?.id?String(u.id):'__guest__')};
   let currentId=null,loading=false,hydratedId=null;
   function snapshot(){
     return {
@@ -43,7 +44,14 @@
     }
     currentId=id;
   }
-  bootstrap(getAuthId()); // synchronous account isolation before page scripts execute
+  bootstrap(getStorageOwner()); // isolate guest/demo/each account before UI scripts read storage
+  window.addEventListener('tradexp:authchange',()=>{
+    const nextOwner=getStorageOwner();
+    if(nextOwner!==currentId){
+      bootstrap(nextOwner);
+      window.location.reload();
+    }
+  });
   function merge(local,remote){
     if(!remote)return local;
     const joined={};
