@@ -78,3 +78,8 @@ test('invalid lesson ID does not silently show Lesson 1',async ({page})=>{
   await page.goto('/lesson.html?id=missing_lesson');
   await expect(page).toHaveURL(/dashboard\.html/);
 });
+test('Learning Hub shows only verified creator videos',async ({page})=>{
+  await page.goto('/hub.html');
+  await expect(page.locator('.video-card')).toHaveCount(4);
+  await expect(page.locator('.video-card')).toContainText(['What is a Share?']);
+});
