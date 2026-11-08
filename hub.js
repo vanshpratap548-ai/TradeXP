@@ -65,13 +65,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnShowSaved = document.getElementById('btn-show-saved');
   const btnResetFilters = document.getElementById('btn-reset-filters');
 
-  // Convert duration string "MM:SS" to seconds for sorting
+  // Unknown video runtimes stay last; never invent exact durations.
   const parseDuration = (str) => {
-    if (!str) return 0;
+    if (!str) return null;
     const parts = str.split(':').map(Number);
-    if (parts.length === 2) return parts[0] * 60 + parts[1];
-    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-    return 0;
+    if (parts.length === 2 && parts.every(Number.isFinite)) return parts[0] * 60 + parts[1];
+    if (parts.length === 3 && parts.every(Number.isFinite)) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    const approximate = str.match(/^(\\d+)\\+?\\s*min/i);
+    return approximate ? Number(approximate[1]) * 60 : null;
+  };
+  const compareDuration = (a,b,longest=false)=>{
+    const x=parseDuration(a.duration), y=parseDuration(b.duration);
+    if(x===null) return y===null?0:1;
+    if(y===null) return -1;
+    return longest ? y-x : x-y;
   };
 
   // Render Videos
@@ -104,9 +111,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sorting
     if (currentSort === 'duration_short') {
-      filtered.sort((a, b) => parseDuration(a.duration) - parseDuration(b.duration));
+      filtered.sort((a, b) => compareDuration(a,b));
     } else if (currentSort === 'duration_long') {
-      filtered.sort((a, b) => parseDuration(b.duration) - parseDuration(a.duration));
+      filtered.sort((a, b) => compareDuration(a,b,true));
     } else if (currentSort === 'title') {
       filtered.sort((a, b) => a.title.localeCompare(b.title));
     }
