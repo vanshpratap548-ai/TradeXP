@@ -895,6 +895,7 @@ document.addEventListener('DOMContentLoaded', () => {
     userXp += 50;
     localStorage.setItem('xp', userXp);
     localStorage.setItem('daily_mission_claimed', 'true');
+    window.TradeXPProgress?.save?.('daily-mission');
 
     // 3. Trigger visual feedback row glow
     const currentUserRow = document.getElementById('user-leaderboard-row');
