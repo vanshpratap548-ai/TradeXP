@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the TradeXP Stock Market Fundamentals learning journey.">
+  <title>TradeXP | Stock Market Learning Journey</title>
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="journey.css?v=1.0">
+  <script src="theme.js"></script>
+  <script src="/api/auth-config?format=js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=3.0"></script>
+  <script src="auth.js?v=3.0"></script>
+  <script src="progress-sync.js?v=1.0"></script>
+</head>
+<body class="journey-body">
+  <a class="skip" href="#journey-map">Skip to learning map</a>
+  <header class="journey-header">
+    <a class="journey-brand" href="index.html" aria-label="TradeXP Home"><span class="brand-bars" aria-hidden="true">▂▅▇</span>Trade<span>XP</span></a>
+    <nav aria-label="Main navigation"><a class="active" href="course-journey.html">📖 Learn</a><a href="research.html">↗ Markets</a><a href="paper-trading.html">🎮 Practice</a><a href="dashboard.html">Dashboard</a></nav>
+    <div class="journey-account"><span class="pill" id="journey-xp">⭐ 0 XP</span><span class="pill fire" id="journey-streak">🔥 0 days</span></div>
+  </header>
+  <main class="journey-main">
+    <div class="journey-intro"><div><span class="eyebrow">TRADEXP ACADEMY · COURSE 01</span><h1>Your Learning <em>Journey</em></h1><p>Five worlds. Fifteen lessons. One mission: understand how investing really works.</p></div>
+      <div class="journey-overview"><span id="journey-count">0 / 15 lessons</span><div class="progress-track"><span id="journey-progress"></span></div><strong id="journey-percent">0% complete</strong></div>
+    </div>
+    <div class="journey-layout">
+      <section id="journey-map" class="journey-map" aria-label="Five-module learning path">
+        <div class="journey-sun" aria-hidden="true"></div><div class="journey-mountain" aria-hidden="true"></div>
+        <svg class="journey-trail" viewBox="0 0 920 550" preserveAspectRatio="none" aria-hidden="true"><path d="M100 345 C170 160 255 140 295 280 S430 450 500 265 S640 115 680 250 S785 420 845 170" fill="none" stroke="#d5b7f9" stroke-width="35" stroke-linecap="round"/><path d="M100 345 C170 160 255 140 295 280 S430 450 500 265 S640 115 680 250 S785 420 845 170" fill="none" stroke="#fff4cd" stroke-width="22" stroke-linecap="round" stroke-dasharray="5 18"/></svg>
+        <div class="map-cloud cloud-one" aria-hidden="true"></div><div class="map-cloud cloud-two" aria-hidden="true"></div>
+        <div class="islands" id="journey-islands"></div>
+        <span class="map-caption">Choose an unlocked island to explore its lessons</span>
+      </section>
+      <aside class="journey-details" id="journey-details" aria-live="polite">
+        <span class="eyebrow">YOUR NEXT ADVENTURE</span>
+        <h2>Stock Market Fundamentals</h2><p>Select an island to view its lessons.</p>
+      </aside>
+    </div>
+    <div class="journey-loop" aria-label="How learning works"><div>📚 <b>Learn</b></div><span>→</span><div>▶️ <b>Watch</b></div><span>→</span><div>🎮 <b>Practice</b></div><span>→</span><div>🏆 <b>Quiz</b></div></div>
+    <footer class="journey-foot"><a href="dashboard.html">← Back to Academy Dashboard</a><span>Educational simulations only · Not investment advice</span></footer>
+  </main>
+  <script src="courses-db.js?v=1.0"></script>
+  <script src="lessons-db.js?v=1.0"></script>
+  <script src="journey.js?v=1.0" defer></script>
+</body></html>
