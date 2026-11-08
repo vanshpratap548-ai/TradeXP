@@ -33,14 +33,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // ================= 2. LOCAL STORAGE CORE STATE =================
-  let userXp = parseInt(localStorage.getItem('xp')) || 350;
-  let userStreak = parseInt(localStorage.getItem('streak')) || 3;
+  let userXp = Number(localStorage.getItem('xp') ?? 0) || 0;
+  let userStreak = Number(localStorage.getItem('streak') ?? 0) || 0;
   
   let userBadges = [];
   try {
-    userBadges = JSON.parse(localStorage.getItem('badges')) || ["first_trade", "streak_3", "bull_run"];
+    userBadges = JSON.parse(localStorage.getItem('badges')) || [];
   } catch(e) {
-    userBadges = ["first_trade", "streak_3", "bull_run"];
+    userBadges = [];
   }
 
   let completedLessons = [];
@@ -90,12 +90,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const activeLessonId = urlParams.get('id') || 'stock_basics_1';
   
-  // Find active lesson in database
-  const activeLesson = LESSONS_DB.find(l => l.id === activeLessonId) || LESSONS_DB[0];
+  // Never silently fall back to a different lesson for a missing ID.
+  const activeLesson = LESSONS_DB.find(l => l.id === activeLessonId);
+  if (!activeLesson) { window.location.replace('dashboard.html'); return; }
+  const firstCourse = (window.COURSES_DB || []).find(c => c.id === 'stock_fundamentals');
+  const courseSequence = firstCourse ? firstCourse.modules.flatMap((module, moduleIndex) =>
+    module.lessons.map((lesson, lessonIndex) => ({
+      ...lesson, moduleId: module.id, moduleTitle: module.title, moduleIndex, lessonIndex
+    }))) : [];
+  const courseLessonIndex = courseSequence.findIndex(l => l.id === activeLessonId);
   const globalLessonIdx = LESSONS_DB.findIndex(l => l.id === activeLesson.id);
-  
-  // Check if next lesson exists
-  const nextLesson = LESSONS_DB[globalLessonIdx + 1] || null;
+  const displayLessonIndex = courseLessonIndex >= 0 ? courseLessonIndex : globalLessonIdx;
+  const displayLessonTotal = courseLessonIndex >= 0 ? courseSequence.length : LESSONS_DB.length;
+  const nextLesson = courseLessonIndex >= 0
+    ? (courseSequence[courseLessonIndex + 1] || null)
+    : (LESSONS_DB[globalLessonIdx + 1] || null);
+  const completedModules = (() => {
+    try { return JSON.parse(localStorage.getItem('completed_assessments')) || []; }
+    catch (_) { return []; }
+  })();
+  if (courseLessonIndex >= 0) {
+    const entry = courseSequence[courseLessonIndex];
+    const previousModule = firstCourse.modules[entry.moduleIndex - 1];
+    const previousLesson = firstCourse.modules[entry.moduleIndex].lessons[entry.lessonIndex - 1];
+    const moduleReady = !previousModule || completedModules.includes(previousModule.id);
+    const lessonReady = !previousLesson || completedLessons.includes(previousLesson.id);
+    if ((!moduleReady || !lessonReady) && !completedLessons.includes(activeLessonId)) {
+      window.location.replace('dashboard.html');
+      return;
+    }
+  }
 
   // Set breadcrumbs & meta headers
   document.title = `Lesson: ${activeLesson.title} - TradeXP Academy`;
@@ -107,8 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const badgeTime = document.getElementById('badge-time-est');
   const sideWidgetModuleTitle = document.getElementById('sidebar-widget-module-title');
 
-  if (breadcrumbModule) breadcrumbModule.textContent = activeLesson.module;
-  if (breadcrumbLesson) breadcrumbLesson.textContent = `Lesson ${globalLessonIdx + 1} of 32: ${activeLesson.title}`;
+  if (breadcrumbModule) breadcrumbModule.textContent = courseLessonIndex >= 0 ? courseSequence[courseLessonIndex].moduleTitle : activeLesson.module;
+  if (breadcrumbLesson) breadcrumbLesson.textContent = `Lesson ${displayLessonIndex + 1} of ${displayLessonTotal}: ${activeLesson.title}`;
   if (badgeDifficulty) {
     badgeDifficulty.textContent = activeLesson.difficulty;
     badgeDifficulty.className = 'meta-badge';
@@ -118,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (badgeXp) badgeXp.textContent = `+${activeLesson.xp} XP Reward`;
   if (badgeTime) badgeTime.textContent = `⏱️ ${activeLesson.timeEst}`;
-  if (sideWidgetModuleTitle) sideWidgetModuleTitle.textContent = `${activeLesson.module}`;
+  if (sideWidgetModuleTitle) sideWidgetModuleTitle.textContent = courseLessonIndex >= 0 ? courseSequence[courseLessonIndex].moduleTitle : activeLesson.module;
 
 
   // ================= 4. TAKEAWAYS DICTIONARY =================
@@ -708,14 +732,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!sidebarLessonsList) return;
     sidebarLessonsList.innerHTML = ''; // clear
 
-    // Filter database for lessons in the same module
-    const moduleLessons = LESSONS_DB.filter(l => l.module === activeLesson.module);
-
+    const courseEntry = courseSequence[courseLessonIndex];
+    const moduleLessons = courseEntry
+      ? firstCourse.modules[courseEntry.moduleIndex].lessons
+      : LESSONS_DB.filter(l => l.module === activeLesson.module);
     const isLessonUnlocked = (lessonId) => {
+      const courseIdx = courseSequence.findIndex(l => l.id === lessonId);
+      if (courseIdx >= 0) {
+        const candidate = courseSequence[courseIdx];
+        const previousModule = firstCourse.modules[candidate.moduleIndex - 1];
+        const previousLesson = firstCourse.modules[candidate.moduleIndex].lessons[candidate.lessonIndex - 1];
+        return (!previousModule || completedModules.includes(previousModule.id)) &&
+          (!previousLesson || completedLessons.includes(previousLesson.id));
+      }
       const idx = LESSONS_DB.findIndex(l => l.id === lessonId);
-      if (idx === 0) return true;
-      const prevLesson = LESSONS_DB[idx - 1];
-      return completedLessons.includes(prevLesson.id);
+      return idx === 0 || (idx > 0 && completedLessons.includes(LESSONS_DB[idx - 1].id));
     };
 
     moduleLessons.forEach((lesson) => {
@@ -739,7 +770,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Calculate global lesson index
-      const globalIdx = LESSONS_DB.findIndex(l => l.id === lesson.id) + 1;
+      const roadmapIdx = courseSequence.findIndex(l => l.id === lesson.id);
+      const globalIdx = roadmapIdx >= 0 ? roadmapIdx + 1 : LESSONS_DB.findIndex(l => l.id === lesson.id) + 1;
 
       const li = document.createElement('li');
       li.className = liClass;
@@ -1643,7 +1675,7 @@ document.addEventListener('DOMContentLoaded', () => {
         completedAssessments.push(activeLesson.id);
         localStorage.setItem('completed_assessments', JSON.stringify(completedAssessments));
       } else {
-        earnedXp = 10; // Practice Mode repeat bonus
+        earnedXp = 0; // Retakes are free practice without repeatable XP.
       }
 
       userXp += earnedXp;
@@ -1674,13 +1706,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. Build Teaser Markup
     let teaserMarkup = '';
-    const moduleAssessmentMap = {
-      'stock_basics_3': { id: 'stock_m1', title: 'Module 1 Assessment: Market Foundations' },
-      'ipo_primary_3': { id: 'stock_m2', title: 'Module 2 Assessment: Primary Market & IPOs' },
-      'order_mechanics_3': { id: 'stock_m3', title: 'Module 3 Assessment: Order Types & Execution' },
-      'corp_act_3': { id: 'stock_m4', title: 'Module 4 Assessment: Corporate Actions & Dividends' },
-      'invest_comp_3': { id: 'stock_m5', title: 'Module 5 Assessment: Compounding & Long-Term Investing' }
-    };
+    const moduleAssessmentMap = {};
+    if (courseLessonIndex >= 0) {
+      firstCourse.modules.forEach((mod, idx) => {
+        const last = mod.lessons[mod.lessons.length - 1];
+        moduleAssessmentMap[last.id] = { id: mod.id, title: `Module ${idx + 1} Assessment: ${mod.title}` };
+      });
+    }
     const endAssessment = moduleAssessmentMap[activeLesson.id];
 
     if (isPassed) {
