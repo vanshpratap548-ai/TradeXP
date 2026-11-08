@@ -1671,7 +1671,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (isPassed) {
       if (!alreadyPassed) {
-        earnedXp = activeLesson.xp + 15;
+        earnedXp = activeLesson.xp;
         completedAssessments.push(activeLesson.id);
         localStorage.setItem('completed_assessments', JSON.stringify(completedAssessments));
       } else {
