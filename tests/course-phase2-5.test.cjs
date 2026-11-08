@@ -74,3 +74,13 @@ test('all enhanced script files parse as JavaScript',()=>{
   assert.doesNotThrow(()=>new Function(read(p)),p+' syntax error');
  }
 });
+test('Learning Hub only exposes source-verified video recommendations',()=>{
+  const videos=data().LEARNING_HUB_DB;
+  assert.equal(videos.length,4);
+  assert.equal(new Set(videos.map(v=>v.youtubeId)).size,4);
+  for(const v of videos){
+    assert.equal(v.verifiedSource,true);
+    assert.match(v.watchUrl,/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/);
+    assert.ok(v.creator&&v.title);
+  }
+});
