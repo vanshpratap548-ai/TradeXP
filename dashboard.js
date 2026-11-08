@@ -8,8 +8,8 @@
 document.addEventListener('DOMContentLoaded', () => {
 
   // ================= STATE LOADING FROM LOCAL STORAGE =================
-  let userXp = parseInt(localStorage.getItem('xp')) || 350;
-  let userStreak = parseInt(localStorage.getItem('streak')) || 3;
+  let userXp = Number(localStorage.getItem('xp') ?? 0) || 0;
+  let userStreak = Number(localStorage.getItem('streak') ?? 0) || 0;
   let completedLessons = [];
   try {
     completedLessons = JSON.parse(localStorage.getItem('completed_lessons')) || [];
@@ -18,18 +18,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   let userBadges = [];
   try {
-    userBadges = JSON.parse(localStorage.getItem('badges')) || ["first_trade", "streak_3", "bull_run"];
+    userBadges = JSON.parse(localStorage.getItem('badges')) || [];
   } catch(e) {
-    userBadges = ["first_trade", "streak_3", "bull_run"];
+    userBadges = [];
   }
 
   const calculateLevel = (xp) => Math.floor(xp / 1000) + 1;
-  const calculateRank = (xp) => {
-    if (xp >= 500) return 10;
-    if (xp >= 450) return 13;
-    if (xp >= 400) return 14;
-    return 15;
-  };
+  const calculateRank = () => '—'; // Rankings require actual cross-user leaderboard data.
 
   const renderStats = () => {
     const levelVal = calculateLevel(userXp);
@@ -82,9 +77,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const welcomeCoursePercent = document.getElementById('welcome-course-percent');
 
     if (welcomeTotalXp) welcomeTotalXp.textContent = `${userXp} XP`;
-    const doneCount = completedLessons.length || 3;
-    if (welcomeCompletedLessons) welcomeCompletedLessons.textContent = `${doneCount} / 24`;
-    const overallPct = Math.min(100, Math.round((doneCount / 24) * 100));
+    const firstCourse = (window.COURSES_DB || []).find(c => c.id === 'stock_fundamentals');
+    const firstCourseLessons = firstCourse ? firstCourse.modules.flatMap(m => m.lessons) : [];
+    const doneCount = firstCourseLessons.filter(l => completedLessons.includes(l.id)).length;
+    const totalCourseLessons = firstCourseLessons.length;
+    if (welcomeCompletedLessons) welcomeCompletedLessons.textContent = `${doneCount} / ${totalCourseLessons}`;
+    const overallPct = totalCourseLessons ? Math.round((doneCount / totalCourseLessons) * 100) : 0;
     if (welcomeCoursePercent) welcomeCoursePercent.textContent = `${overallPct}%`;
 
     // TradeXP Skill Lab Dynamic Evaluations
@@ -238,24 +236,29 @@ document.addEventListener('DOMContentLoaded', () => {
         let roadmapModulesHtml = '';
         if (course.modules) {
           course.modules.forEach((mod, mIdx) => {
-            const isModUnlocked = isCourseUnlocked && (mIdx === 0 || unlockedModules.includes(mod.id) || completedAssessments.includes(`stock_m${mIdx}`));
+            const priorModule = course.modules[mIdx - 1];
+            const isModUnlocked = isCourseUnlocked && (mIdx === 0 || unlockedModules.includes(mod.id) ||
+              (priorModule && completedAssessments.includes(priorModule.id)));
             const isModPassed = completedAssessments.includes(mod.id);
 
             let lessonsListHtml = '';
             if (mod.lessons) {
               mod.lessons.forEach((les, lIdx) => {
                 const isLesDone = completedLessons.includes(les.id);
+                const previousLesson = mod.lessons[lIdx - 1];
+                const isLesUnlocked = isModUnlocked && (lIdx === 0 || isLesDone ||
+                  (previousLesson && completedLessons.includes(previousLesson.id)));
                 lessonsListHtml += `
-                  <div class="lesson-card-item ${isLesDone ? 'completed' : isModUnlocked ? 'active' : 'locked'}" data-lesson-id="${les.id}" data-unlocked="${isModUnlocked}">
+                  <div class="lesson-card-item ${isLesDone ? 'completed' : isLesUnlocked ? 'active' : 'locked'}" data-lesson-id="${les.id}" data-unlocked="${isLesUnlocked}">
                     <div class="lesson-item-left">
-                      <span class="lesson-item-status-icon">${isLesDone ? '✓' : isModUnlocked ? '⚡' : '🔒'}</span>
+                      <span class="lesson-item-status-icon">${isLesDone ? '✓' : isLesUnlocked ? '⚡' : '🔒'}</span>
                       <div class="lesson-item-title-col">
                         <span class="lesson-item-title">Lesson ${mIdx + 1}.${lIdx + 1}: ${les.title}</span>
                         <span class="lesson-item-meta">${les.duration} &bull; +${les.xp} XP</span>
                       </div>
                     </div>
                     <div class="lesson-item-right">
-                      <button class="lesson-item-play-btn" ${!isModUnlocked ? 'disabled' : ''} aria-label="Play Lesson">
+                      <button class="lesson-item-play-btn" ${!isLesUnlocked ? 'disabled' : ''} aria-label="Play Lesson">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                       </button>
                     </div>
@@ -402,10 +405,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const totalAttempts = history.length;
       const avgAccuracy = totalAttempts > 0 
         ? Math.round(history.reduce((acc, h) => acc + h.percentage, 0) / totalAttempts)
-        : 88;
+        : null;
 
       const accuracyEl = document.getElementById('analytics-avg-accuracy');
-      if (accuracyEl) accuracyEl.textContent = `${avgAccuracy}%`;
+      if (accuracyEl) accuracyEl.textContent = avgAccuracy === null ? '—' : `${avgAccuracy}%`;
 
       const coursesCompletedEl = document.getElementById('analytics-courses-completed');
       if (coursesCompletedEl) {
@@ -570,17 +573,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const continueBtn = document.getElementById('continue-learning-btn');
 
     if (continueLessonTitle && continueLessonDesc && coursePercentVal && courseProgressBar && continueBtn) {
+      const firstCourse = (window.COURSES_DB || []).find(c => c.id === 'stock_fundamentals');
+      const courseModules = firstCourse ? firstCourse.modules : [];
+      const lessonSequence = courseModules.flatMap(mod => mod.lessons.map(lesson => ({ ...lesson, module: mod.title, moduleId: mod.id })));
       const isLessonUnlocked = (lessonId) => {
-        const idx = LESSONS_DB.findIndex(l => l.id === lessonId);
-        if (idx === 0) return true;
-        const prevLesson = LESSONS_DB[idx - 1];
-        return completedLessons.includes(prevLesson.id);
+        const idx = lessonSequence.findIndex(l => l.id === lessonId);
+        if (idx < 0) return false;
+        const candidate = lessonSequence[idx];
+        const modIdx = courseModules.findIndex(m => m.id === candidate.moduleId);
+        if (modIdx > 0 && !completedAssessments.includes(courseModules[modIdx - 1].id)) return false;
+        const moduleLessons = courseModules[modIdx].lessons;
+        const lessonIdx = moduleLessons.findIndex(l => l.id === lessonId);
+        return lessonIdx === 0 || completedLessons.includes(moduleLessons[lessonIdx - 1].id);
       };
 
-      const nextLesson = LESSONS_DB.find(l => isLessonUnlocked(l.id) && !completedLessons.includes(l.id));
-      const totalLessons = LESSONS_DB.length;
-      const totalCompleted = completedLessons.length;
-      const overallProgress = Math.round((totalCompleted / totalLessons) * 100);
+      const nextLesson = lessonSequence.find(l => isLessonUnlocked(l.id) && !completedLessons.includes(l.id));
+      const totalLessons = lessonSequence.length;
+      const totalCompleted = lessonSequence.filter(l => completedLessons.includes(l.id)).length;
+      const overallProgress = totalLessons ? Math.round((totalCompleted / totalLessons) * 100) : 0;
 
       coursePercentVal.textContent = `${overallProgress}%`;
       courseProgressBar.style.width = `${overallProgress}%`;
