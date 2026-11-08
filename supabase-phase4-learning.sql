@@ -1,4 +1,4 @@
--- TradeXP Phase 4 (run once in Supabase SQL Editor AFTER existing supabase-schema.sql).
+-- TradeXP Phase 4 (run once in Supabase SQL Editor; requires Supabase Auth).
 -- Syncs practice progress, not cash balances or real-money holdings.
 -- Self-service progress is not a server-authoritative reward ledger.
 create table if not exists public.tradexp_learning_state (
