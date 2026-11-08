@@ -102,8 +102,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const globalLessonIdx = LESSONS_DB.findIndex(l => l.id === activeLesson.id);
   const displayLessonIndex = courseLessonIndex >= 0 ? courseLessonIndex : globalLessonIdx;
   const displayLessonTotal = courseLessonIndex >= 0 ? courseSequence.length : LESSONS_DB.length;
+  const nextCourseEntry = courseSequence[courseLessonIndex + 1] || null;
+  // At a module boundary, the learner must pass that module's assessment first.
   const nextLesson = courseLessonIndex >= 0
-    ? (courseSequence[courseLessonIndex + 1] || null)
+    ? (nextCourseEntry && nextCourseEntry.moduleId === courseSequence[courseLessonIndex].moduleId
+      ? nextCourseEntry : null)
     : (LESSONS_DB[globalLessonIdx + 1] || null);
   const completedModules = (() => {
     try { return JSON.parse(localStorage.getItem('completed_assessments')) || []; }
