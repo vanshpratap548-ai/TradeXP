@@ -69,7 +69,10 @@
       hydratedId=id;
       if(!data)return;
       const before=snapshot(),combined=merge(before,data);
-      if(JSON.stringify(before)!==JSON.stringify(combined)){
+      const changed=KEYS.some(key=>ARRAY_KEYS.has(key)
+        ? JSON.stringify(before[key])!==JSON.stringify(combined[key])
+        : before[key]!==combined[key]) || before.last_lesson_id!==combined.last_lesson_id;
+      if(changed){
         apply(combined);
         localStorage.setItem(SNAPSHOT_PREFIX+id,JSON.stringify(combined));
         // The legacy dashboard and lesson players read state once on load.
