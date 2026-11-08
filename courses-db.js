@@ -1418,6 +1418,58 @@ const LEARNING_HUB_DB = [
 ];
 
 // Attach everything to global window
+// Verified external video catalogue. Never publish scraped/demo IDs just because
+// a historic record has verifiedSource:true. Originals remain attributed to creators.
+const LEARNING_HUB_VERIFIED_DB = [
+  {
+    id: "verified_stock_hindi_1",
+    title: "What is a Share? (Hindi) | Stock Market for Beginners",
+    creator: "Samco Securities", channel: "Samco Securities",
+    youtubeId: "Hamu6UGrFFE", embedUrl: "https://www.youtube-nocookie.com/embed/Hamu6UGrFFE",
+    watchUrl: "https://www.youtube.com/watch?v=Hamu6UGrFFE",
+    thumbnail: "https://i.ytimg.com/vi/Hamu6UGrFFE/hqdefault.jpg",
+    category: "Stock Market for Beginners", level: "Beginner", language: "Hindi", duration: "Short Lesson",
+    verifiedSource: true, verifiedDate: "2026-11-08",
+    description: "Learn what a share represents and why it means fractional company ownership.",
+    keyTakeaways: ["What a share means", "Ownership vs lending", "Dividends are not guaranteed"]
+  },
+  {
+    id: "verified_stock_hindi_2",
+    title: "Basics of Share Market (Hindi) | Stock Market for Beginners",
+    creator: "Samco Securities", channel: "Samco Securities",
+    youtubeId: "28U8FvJZIiA", embedUrl: "https://www.youtube-nocookie.com/embed/28U8FvJZIiA",
+    watchUrl: "https://www.youtube.com/watch?v=28U8FvJZIiA",
+    thumbnail: "https://i.ytimg.com/vi/28U8FvJZIiA/hqdefault.jpg",
+    category: "Stock Market for Beginners", level: "Beginner", language: "Hindi", duration: "35+ min",
+    verifiedSource: true, verifiedDate: "2026-11-08",
+    description: "Detailed basics of shares, public listings, exchanges, brokers and Demat accounts.",
+    keyTakeaways: ["Share ownership", "IPO fundamentals", "NSE and BSE basics"]
+  },
+  {
+    id: "verified_exchanges_1",
+    title: "How Stock Exchanges Work in India",
+    creator: "Zerodha", channel: "Zerodha",
+    youtubeId: "4pjtvrYn714", embedUrl: "https://www.youtube-nocookie.com/embed/4pjtvrYn714",
+    watchUrl: "https://www.youtube.com/watch?v=4pjtvrYn714",
+    thumbnail: "https://i.ytimg.com/vi/4pjtvrYn714/hqdefault.jpg",
+    category: "Stock Market for Beginners", level: "Beginner", language: "English", duration: "Short Lesson",
+    verifiedSource: true, verifiedDate: "2026-11-08",
+    description: "Introduction to NSE/BSE, stock exchanges, price discovery and order placement.",
+    keyTakeaways: ["NSE and BSE", "Order types", "Order placement"]
+  },
+  {
+    id: "verified_candlesticks_1",
+    title: "The Right Way to Use Candlestick Patterns When Trading",
+    creator: "Zerodha Varsity", channel: "Zerodha Varsity",
+    youtubeId: "z0Rwoz6PduM", embedUrl: "https://www.youtube-nocookie.com/embed/z0Rwoz6PduM",
+    watchUrl: "https://www.youtube.com/watch?v=z0Rwoz6PduM",
+    thumbnail: "https://i.ytimg.com/vi/z0Rwoz6PduM/hqdefault.jpg",
+    category: "Technical Analysis", level: "Intermediate", language: "English", duration: "Short Lesson",
+    verifiedSource: true, verifiedDate: "2026-11-08",
+    description: "Interpret candlestick price action without memorizing every pattern.",
+    keyTakeaways: ["Price action", "Candlestick context", "Pattern limitations"]
+  }
+];
 window.COURSES_DB = COURSES_DB;
 window.MODULES_ASSESSMENT_DB = MODULES_ASSESSMENT_DB;
-window.LEARNING_HUB_DB = LEARNING_HUB_DB;
+window.LEARNING_HUB_DB = LEARNING_HUB_VERIFIED_DB;
