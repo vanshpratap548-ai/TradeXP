@@ -874,18 +874,25 @@
           }
         }
 
-        // Hero CTA on Landing Page
+        // Hero CTA on Landing Page (Phase 1.4 Approved Dual CTA)
         const heroCtaContainer = document.getElementById('hero-auth-cta-container');
         if (heroCtaContainer) {
           heroCtaContainer.innerHTML = `
-            <a href="dashboard.html" class="btn btn-primary" style="padding: 14px 32px; font-size: 1.05rem;">
-              <span>Go to Dashboard (${firstName})</span>
+            <a href="dashboard.html" class="btn btn-primary btn-hero-primary" id="btn-hero-continue-learning" style="padding: 14px 30px; font-size: 1rem; text-decoration: none;">
+              <span>Continue Learning</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
-            <a href="#overview" class="btn btn-secondary" style="padding: 14px 28px;">
-              <span>Explore TradeXP</span>
-            </a>
+            <button type="button" class="btn btn-secondary btn-hero-secondary" id="btn-hero-live-demo" style="padding: 14px 28px; cursor: pointer;">
+              <span>Explore Live Demo</span>
+            </button>
           `;
+          const btnDemo = document.getElementById('btn-hero-live-demo');
+          if (btnDemo) {
+            btnDemo.addEventListener('click', () => {
+              const term = document.getElementById('market-terminal') || document.querySelector('.hero-mockup-wrapper');
+              if (term) term.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+          }
         }
 
       } else {
@@ -925,22 +932,29 @@
           chipWrapper.style.display = 'inline-flex';
         }
 
-        // Hero CTA: Reset to Start Learning (Triggers Sign Up Drawer)
+        // Hero CTA: Reset to Start Learning Free (Triggers Sign Up Modal)
         const heroCtaContainer = document.getElementById('hero-auth-cta-container');
         if (heroCtaContainer) {
           heroCtaContainer.innerHTML = `
-            <button type="button" class="btn btn-primary" id="btn-hero-start-learning" style="padding: 14px 32px; font-size: 1.05rem;">
-              <span>Start Learning</span>
+            <button type="button" class="btn btn-primary btn-hero-primary" id="btn-hero-start-learning" style="padding: 14px 30px; font-size: 1rem; cursor: pointer;">
+              <span>Start Learning Free</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
-            <a href="#overview" class="btn btn-secondary" style="padding: 14px 28px;">
-              <span>Explore TradeXP</span>
-            </a>
+            <button type="button" class="btn btn-secondary btn-hero-secondary" id="btn-hero-live-demo" style="padding: 14px 28px; cursor: pointer;">
+              <span>Explore Live Demo</span>
+            </button>
           `;
           const btnHeroStart = document.getElementById('btn-hero-start-learning');
           if (btnHeroStart) {
             btnHeroStart.addEventListener('click', () => {
               this.openLoginDrawer({ featureName: 'TradeXP Academy & Courses', tab: 'signup' });
+            });
+          }
+          const btnDemo = document.getElementById('btn-hero-live-demo');
+          if (btnDemo) {
+            btnDemo.addEventListener('click', () => {
+              const term = document.getElementById('market-terminal') || document.querySelector('.hero-mockup-wrapper');
+              if (term) term.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
           }
         }
@@ -1123,6 +1137,21 @@
           }
           this.openLoginDrawer({ tab: 'login' });
           this.showDrawerAlert('Sign-in cancelled or failed: ' + decodeURIComponent(oauthError).replace(/\+/g, ' '), 'error');
+        }
+
+        // Check for one-time auth trigger (?auth=1 or ?auth=1&tab=signup) & safely consume
+        if (urlParams.get('auth') === '1') {
+          const reqTab = urlParams.get('tab') === 'signup' ? 'signup' : 'login';
+          try {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('auth');
+            if (cleanUrl.searchParams.has('tab')) cleanUrl.searchParams.delete('tab');
+            window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search ? cleanUrl.search : '') + cleanUrl.hash);
+          } catch (e) {}
+
+          if (!this.isLoggedIn()) {
+            this.openLoginDrawer({ tab: reqTab, featureName: 'TradeXP Student Portal' });
+          }
         }
 
         // Cross-tab synchronization via storage event

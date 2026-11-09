@@ -890,3 +890,37 @@
     bottom: 10px;
   }
 }
+
+/* Copy Response Button & Markdown Alerts */
+.bubble-copy-btn {
+  background: rgba(105, 86, 245, 0.08);
+  border: 1px solid rgba(105, 86, 245, 0.2);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px 8px;
+  transition: all 0.18s ease;
+}
+
+.bubble-copy-btn:hover {
+  background: #6956F5;
+  color: #FFFFFF;
+  border-color: #6956F5;
+}
+
+.chat-bubble-content blockquote {
+  border-left: 3px solid #6956F5;
+  background: rgba(105, 86, 245, 0.06);
+  padding: 8px 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 8px 0;
+  font-size: 0.86rem;
+}
+
+[data-theme="dark"] .chat-bubble-content blockquote {
+  background: rgba(105, 86, 245, 0.15);
+  border-left-color: #A78BFA;
+  color: #E2E8F0;
+}

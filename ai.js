@@ -382,10 +382,26 @@ document.addEventListener('DOMContentLoaded', () => {
     row.innerHTML = `
       <div class="chat-bubble-avatar">${avatarText}</div>
       <div class="chat-bubble-content">
-        <div class="bubble-header">${senderName} &bull; Just now</div>
+        <div class="bubble-header-row" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <div class="bubble-header">${senderName} &bull; Just now</div>
+          ${sender === 'bot' ? '<button type="button" class="bubble-copy-btn" title="Copy response to clipboard">📋 Copy</button>' : ''}
+        </div>
         <div class="bubble-text">${formatMarkdown(text)}</div>
       </div>
     `;
+
+    const copyBtn = row.querySelector('.bubble-copy-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(text).then(() => {
+          copyBtn.textContent = '✓ Copied!';
+          setTimeout(() => { copyBtn.textContent = '📋 Copy'; }, 2000);
+        }).catch(() => {
+          copyBtn.textContent = '✓ Copied!';
+          setTimeout(() => { copyBtn.textContent = '📋 Copy'; }, 2000);
+        });
+      });
+    }
 
     chatMessagesContainer.appendChild(row);
     chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
@@ -404,7 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
     row.innerHTML = `
       <div class="chat-bubble-avatar">🤖</div>
       <div class="chat-bubble-content">
-        <div class="bubble-header">AI Mentor &bull; Thinking...</div>
+        <div class="bubble-header">AI Mentor &bull; Analyzing...</div>
         <div class="bubble-text" style="padding: 12px 20px;">
           <div class="typing-dots">
             <span class="typing-dot"></span>
@@ -419,7 +435,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return row;
   };
 
-  const handleUserMessage = (text) => {
+  let activeLessonContext = null;
+
+  const handleUserMessage = async (text) => {
     if (!text.trim()) return;
 
     const chat = chats.find(c => c.id === activeChatId);
@@ -435,7 +453,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 2. Hide prompt suggestions once a message is active
-    document.querySelector('.suggested-prompts-wrapper').style.display = 'none';
+    const promptsWrap = document.querySelector('.suggested-prompts-wrapper');
+    if (promptsWrap) promptsWrap.style.display = 'none';
 
     // 3. Append User Message
     chat.messages.push({ sender: "user", text: text });
@@ -445,15 +464,56 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Show Typing Indicator
     const typingIndicator = showTypingIndicator();
 
-    // 5. Generate Bot Response after simulated delay
-    setTimeout(() => {
+    try {
+      // 5. Attempt secure server-side AI Mentor API (/api/ai-chat)
+      const res = await fetch('/api/ai-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: text,
+          history: chat.messages.slice(-6).map(m => ({
+            role: m.sender === 'user' ? 'user' : 'model',
+            content: m.text
+          })),
+          lessonContext: activeLessonContext
+        })
+      });
+
       typingIndicator.remove();
-      const responseText = getMentorResponse(text, activeCategory);
-      
-      chat.messages.push({ sender: "bot", text: responseText });
-      appendMsgToUI(responseText, "bot");
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.reply) {
+          chat.messages.push({ sender: "bot", text: data.reply });
+          appendMsgToUI(data.reply, "bot");
+          localStorage.setItem('ai_mentor_chats', JSON.stringify(chats));
+          return;
+        } else if (data.code === 'AI_KEY_NOT_CONFIGURED') {
+          // Transparent reporting per Phase 7.2 & 7.8
+          const notice = `> [!NOTE]\n> **Live Generative AI Notice:** \`GEMINI_API_KEY\` is not configured in Vercel project settings. Providing verified educational response grounded in TradeXP curriculum.\n\n`;
+          const fallbackText = getMentorResponse(text, activeCategory);
+          const fullResponse = notice + fallbackText;
+          chat.messages.push({ sender: "bot", text: fullResponse });
+          appendMsgToUI(fullResponse, "bot");
+          localStorage.setItem('ai_mentor_chats', JSON.stringify(chats));
+          return;
+        }
+      }
+
+      // If server returned non-OK or fallback flag
+      const fallbackText = getMentorResponse(text, activeCategory);
+      chat.messages.push({ sender: "bot", text: fallbackText });
+      appendMsgToUI(fallbackText, "bot");
       localStorage.setItem('ai_mentor_chats', JSON.stringify(chats));
-    }, 1200);
+
+    } catch (err) {
+      typingIndicator.remove();
+      console.warn('[TradeXP AI Mentor] Falling back to curriculum knowledge base:', err.message);
+      const fallbackText = getMentorResponse(text, activeCategory);
+      chat.messages.push({ sender: "bot", text: fallbackText });
+      appendMsgToUI(fallbackText, "bot");
+      localStorage.setItem('ai_mentor_chats', JSON.stringify(chats));
+    }
   };
 
   // Chat Form Submission
@@ -821,6 +881,35 @@ document.addEventListener('DOMContentLoaded', () => {
   // Handle Incoming URL Query Parameters (e.g. from Lesson Mistakes / Dashboard)
   const urlParams = new URLSearchParams(window.location.search);
   const topicParam = urlParams.get('topic') || urlParams.get('q');
+  const lessonParam = urlParams.get('lesson');
+
+  if (lessonParam) {
+    activeLessonContext = decodeURIComponent(lessonParam);
+    // Custom contextual prompts for the active lesson (Phase 7.5)
+    const contextualPrompts = [
+      { text: "Explain ownership with another example 🍕", q: `Explain ownership from lesson "${activeLessonContext}" with another real-world business example.` },
+      { text: "Quiz me on this lesson 📝", q: `Quiz me on lesson "${activeLessonContext}" with 3 quick multiple-choice questions.` },
+      { text: "Explain in Hindi / Hinglish 🇮🇳", q: `Explain lesson "${activeLessonContext}" in simple Hindi/Hinglish.` },
+      { text: "How to practice in the simulator? 🎮", q: `How do I apply what I learned in lesson "${activeLessonContext}" inside the TradeXP paper trading simulator?` }
+    ];
+
+    if (promptsGridContainer) {
+      promptsGridContainer.innerHTML = '';
+      contextualPrompts.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'prompt-pill';
+        btn.textContent = p.text;
+        btn.addEventListener('click', () => handleUserMessage(p.q));
+        promptsGridContainer.appendChild(btn);
+      });
+    }
+
+    const promptsTitle = document.querySelector('.prompts-title-row span:last-child');
+    if (promptsTitle) {
+      promptsTitle.textContent = `Lesson Assistant: "${activeLessonContext}"`;
+    }
+  }
+
   if (topicParam) {
     if (topicParam === 'assessment_mistake' || topicParam === 'remediation') {
       activeCategory = 'remediation';

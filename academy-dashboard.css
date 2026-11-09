@@ -22,9 +22,9 @@
   --border-glow-mint: #00F5A0;
 
   /* Typography */
-  --text-dark: #1E1B4B;
-  --text-muted: #64748B;
-  --text-light: #94A3B8;
+  --text-dark: #0F172A;
+  --text-muted: #475569;
+  --text-light: #64748B;
 
   /* Brand Accents */
   --primary-purple: #7C3AED;
@@ -49,8 +49,8 @@
   --bg-card-subtle: #1C1833;
   --border-card: rgba(139, 92, 246, 0.18);
   --text-dark: #F8FAFC;
-  --text-muted: #94A3B8;
-  --text-light: #64748B;
+  --text-muted: #CBD5E1;
+  --text-light: #94A3B8;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
@@ -69,6 +69,7 @@ body.academy-body-ref {
   min-height: 100vh;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  padding-top: 0 !important; /* Resets dashboard.css padding-top: 104px offset */
   background-image: 
     radial-gradient(at 10% 15%, rgba(196, 181, 253, 0.18) 0px, transparent 50%),
     radial-gradient(at 90% 10%, rgba(167, 139, 250, 0.15) 0px, transparent 50%),
@@ -265,7 +266,7 @@ body.academy-body-ref {
 .ref-main-container {
   max-width: 1640px;
   margin: 0 auto;
-  padding: 22px 28px 48px;
+  padding: 16px 28px 24px;
 }
 
 /* Welcome Section */
