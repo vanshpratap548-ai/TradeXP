@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="100%" height="100%" fill="none">
+  <defs>
+    <filter id="m5-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#EF4444" flood-opacity="0.25"/>
+    </filter>
+
+    <!-- Target Ring Gradients -->
+    <linearGradient id="m5-red-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F87171"/>
+      <stop offset="50%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+    <linearGradient id="m5-white-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="m5-target-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#991B1B"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+
+    <!-- Arrow Gradients -->
+    <linearGradient id="m5-arrow-shaft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="m5-fletch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Wooden/Stand Ground Shadow -->
+  <ellipse cx="100" cy="128" rx="55" ry="12" fill="#000" opacity="0.1" filter="blur(4px)"/>
+
+  <!-- Target 3D Rim / Side Depth -->
+  <g filter="url(#m5-glow)">
+    <path d="M 60 75 C 60 48 78 30 100 30 C 122 30 140 48 140 75 C 140 102 122 120 100 120 C 78 120 60 102 60 75 Z" fill="url(#m5-target-rim)" transform="translate(6, 6)"/>
+
+    <!-- Concentric Rings (Tilted 3D Isometric View) -->
+    <!-- Outer Red Ring -->
+    <ellipse cx="100" cy="75" rx="42" ry="42" fill="url(#m5-red-ring)"/>
+    <!-- Outer White Ring -->
+    <ellipse cx="100" cy="75" rx="32" ry="32" fill="url(#m5-white-ring)"/>
+    <!-- Inner Red Ring -->
+    <ellipse cx="100" cy="75" rx="22" ry="22" fill="url(#m5-red-ring)"/>
+    <!-- Inner White Ring -->
+    <ellipse cx="100" cy="75" rx="13" ry="13" fill="url(#m5-white-ring)"/>
+    <!-- Center Bullseye -->
+    <circle cx="100" cy="75" r="6" fill="#DC2626"/>
+
+    <!-- Glossy Glare Reflection Arc -->
+    <path d="M 70 65 A 35 35 0 0 1 125 45" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Arrow Striking Bullseye (coming from top-right) -->
+  <g>
+    <!-- Arrow Shadow -->
+    <line x1="102" y1="77" x2="148" y2="35" stroke="#000" stroke-width="4" stroke-linecap="round" opacity="0.15"/>
+
+    <!-- Arrow Shaft -->
+    <line x1="100" y1="75" x2="145" y2="33" stroke="url(#m5-arrow-shaft)" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Arrow Fletching (Feathers at top right) -->
+    <path d="M 143 35 L 156 23 L 152 38 Z" fill="url(#m5-fletch)"/>
+    <path d="M 145 33 L 138 18 L 132 28 Z" fill="url(#m5-fletch)"/>
+    
+    <!-- Arrow Impact Ripple Rings -->
+    <circle cx="100" cy="75" r="9" fill="none" stroke="#FDE047" stroke-width="1.5" opacity="0.8"/>
+  </g>
+</svg>

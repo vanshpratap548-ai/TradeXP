@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" fill="none">
+  <defs>
+    <linearGradient id="tcomp-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#tcomp-bg)"/>
+  <!-- Ascending Bars -->
+  <rect x="16" y="38" width="6" height="12" rx="1.5" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="25" y="30" width="6" height="20" rx="1.5" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="34" y="24" width="6" height="26" rx="1.5" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="43" y="16" width="6" height="34" rx="1.5" fill="#FEF08A"/>
+  <!-- Upward Trend Line -->
+  <path d="M 15 36 Q 30 28 47 14" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <polyline points="42 13 48 13 48 19" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

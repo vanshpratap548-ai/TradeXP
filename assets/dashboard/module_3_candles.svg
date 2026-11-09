@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="100%" height="100%" fill="none">
+  <defs>
+    <filter id="m3-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#10B981" flood-opacity="0.25"/>
+    </filter>
+
+    <linearGradient id="m3-plat-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EDE9FE"/>
+    </linearGradient>
+    <linearGradient id="m3-plat-side" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+
+    <!-- Bullish Green 3D Candle -->
+    <linearGradient id="m3-green-front" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="m3-green-side" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="m3-green-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+
+    <!-- Bearish Red 3D Candle -->
+    <linearGradient id="m3-red-front" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F87171"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="m3-red-side" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B91C1C"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+    <linearGradient id="m3-red-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCA5A5"/>
+      <stop offset="100%" stop-color="#F87171"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Platform -->
+  <g filter="url(#m3-glow)">
+    <path d="M 32 118 L 150 118 Q 166 118 170 125 L 170 130 Q 166 138 150 138 L 48 138 Q 32 138 28 130 L 28 120 Z" fill="url(#m3-plat-side)"/>
+    <path d="M 32 118 C 32 110 52 106 100 106 C 148 106 168 110 168 118 C 168 126 148 130 100 130 C 52 130 32 126 32 118 Z" fill="url(#m3-plat-top)" stroke="#E9D5FF" stroke-width="1.5"/>
+  </g>
+
+  <!-- CANDLE 1: Green (Small, left) -->
+  <g>
+    <!-- Upper Wick -->
+    <line x1="52" y1="58" x2="52" y2="70" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Lower Wick -->
+    <line x1="52" y1="102" x2="52" y2="114" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Body Front -->
+    <path d="M 44 72 L 58 72 L 58 102 L 44 102 Z" fill="url(#m3-green-front)" rx="2"/>
+    <!-- Body Side -->
+    <path d="M 58 72 L 64 68 L 64 98 L 58 102 Z" fill="url(#m3-green-side)"/>
+    <!-- Top Cap -->
+    <path d="M 44 72 L 50 68 L 64 68 L 58 72 Z" fill="url(#m3-green-top)"/>
+  </g>
+
+  <!-- CANDLE 2: Green (Tall Bullish Leader) -->
+  <g filter="url(#m3-glow)">
+    <!-- Upper Wick -->
+    <line x1="82" y1="30" x2="82" y2="46" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+    <!-- Lower Wick -->
+    <line x1="82" y1="108" x2="82" y2="118" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+    <!-- Body Front -->
+    <path d="M 72 46 L 90 46 L 90 108 L 72 108 Z" fill="url(#m3-green-front)" rx="2"/>
+    <!-- Body Side -->
+    <path d="M 90 46 L 98 40 L 98 102 L 90 108 Z" fill="url(#m3-green-side)"/>
+    <!-- Top Cap -->
+    <path d="M 72 46 L 80 40 L 98 40 L 90 46 Z" fill="url(#m3-green-top)"/>
+    <!-- Shimmer reflection line -->
+    <line x1="74" y1="48" x2="74" y2="106" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+  </g>
+
+  <!-- CANDLE 3: Red (Bearish Reversal) -->
+  <g>
+    <!-- Upper Wick -->
+    <line x1="120" y1="42" x2="120" y2="56" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/>
+    <!-- Lower Wick -->
+    <line x1="120" y1="102" x2="120" y2="114" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/>
+    <!-- Body Front -->
+    <path d="M 110 56 L 128 56 L 128 102 L 110 102 Z" fill="url(#m3-red-front)" rx="2"/>
+    <!-- Body Side -->
+    <path d="M 128 56 L 136 50 L 136 96 L 128 102 Z" fill="url(#m3-red-side)"/>
+    <!-- Top Cap -->
+    <path d="M 110 56 L 118 50 L 136 50 L 128 56 Z" fill="url(#m3-red-top)"/>
+    <line x1="112" y1="58" x2="112" y2="100" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+  </g>
+
+  <!-- CANDLE 4: Red (Small, right) -->
+  <g>
+    <!-- Upper Wick -->
+    <line x1="152" y1="64" x2="152" y2="76" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Lower Wick -->
+    <line x1="152" y1="104" x2="152" y2="112" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Body Front -->
+    <path d="M 144 76 L 158 76 L 158 104 L 144 104 Z" fill="url(#m3-red-front)" rx="2"/>
+    <!-- Body Side -->
+    <path d="M 158 76 L 164 71 L 164 99 L 158 104 Z" fill="url(#m3-red-side)"/>
+    <!-- Top Cap -->
+    <path d="M 144 76 L 150 71 L 164 71 L 158 76 Z" fill="url(#m3-red-top)"/>
+  </g>
+</svg>
