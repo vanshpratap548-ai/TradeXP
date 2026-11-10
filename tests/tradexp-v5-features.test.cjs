@@ -142,6 +142,9 @@ test('V5 Global Dark Mode — CSS Tokens & Theme Synchronization', () => {
 
 test('V5 Academy Dashboard — Spacing & Contrast Fixes', () => {
   const acadCss = read('academy-dashboard.css');
+  const dashHtml = read('dashboard.html');
+  const journeyHtml = read('course-journey.html');
+  const journeyJs = read('journey.js');
 
   // Header spacing fix
   assert.match(acadCss, /body\.academy-body-ref\s*\{[\s\S]*?padding-top:\s*0\s*!important;/, 'Overrides padding-top to fix header spacing');
@@ -152,6 +155,12 @@ test('V5 Academy Dashboard — Spacing & Contrast Fixes', () => {
   // Contrast tokens
   assert.match(acadCss, /--text-dark:\s*#0F172A;/, 'High contrast text-dark');
   assert.match(acadCss, /--text-muted:\s*#475569;/, 'WCAG AA compliant text-muted');
+
+  // Seamless Dashboard <-> 3D Course Journey Integration
+  assert.match(dashHtml, /href=["']course-journey\.html["']/, 'Dashboard links to course-journey.html');
+  assert.match(dashHtml, /class=["'][^"']*ref-btn-3d-journey[^"']*["']/, 'Dashboard has 3D Learning Journey button');
+  assert.match(journeyHtml, /href=["']dashboard\.html["']/, 'Course Journey links back to dashboard.html');
+  assert.match(journeyJs, /Start Lesson &rarr;/, 'Approved Start Lesson CTA in journey.js');
 });
 
 test('V5 AI Mentor Serverless API & Secure Fallback', () => {

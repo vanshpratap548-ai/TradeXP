@@ -970,13 +970,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     coursesDb.forEach(course => {
       const card = document.createElement('div');
       card.className = 'course-dir-card';
+      const isStockFundamentals = course.id === 'stock_fundamentals';
       card.innerHTML = `
         <span class="course-dir-badge">${course.level.toUpperCase()}</span>
         <h3 class="course-dir-title">${course.icon} ${course.title}</h3>
         <p class="course-dir-desc">${course.description}</p>
-        <div style="font-size: 0.78rem; color: #64748B; margin-top: auto; display: flex; justify-content: space-between;">
+        <div style="font-size: 0.78rem; color: #64748B; margin-top: auto; display: flex; justify-content: space-between; align-items: center;">
           <span>📚 ${course.modulesCount} Modules &bull; ${course.lessonsCount} Lessons</span>
           <span style="font-weight: 700; color: #7C3AED;">+${course.xpReward} XP</span>
+        </div>
+        <div style="margin-top: 12px; display: flex; gap: 8px;">
+          ${isStockFundamentals ? `
+            <a href="course-journey.html?course=${course.id}" class="btn btn-primary btn-sm" style="flex: 1; text-align: center; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+              <span>Launch 3D Journey</span> 🗺️
+            </a>
+          ` : `
+            <span class="btn btn-outline btn-sm" style="flex: 1; text-align: center; opacity: 0.6; cursor: not-allowed; padding: 8px 14px; border-radius: 8px;">
+              Coming Soon
+            </span>
+          `}
         </div>
       `;
       coursesDirectoryList.appendChild(card);
