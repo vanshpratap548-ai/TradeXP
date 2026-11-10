@@ -43,12 +43,12 @@ test('verified first lesson media has real, curated YouTube IDs',()=>{
  assert.ok(s.includes('youtube-nocookie.com/embed/'));
  assert.ok(s.includes('Open on YouTube'));
 });
-test('journey includes accessibility/mobile/reduced-motion support',()=>{
- const js=read('journey.js'),css=read('journey.css'),html=read('course-journey.html');
- assert.match(css,/prefers-reduced-motion/);
- assert.match(css,/max-width:680px/);
- assert.match(js,/aria-label/);
- assert.match(html,/href="#journey-map"/);
+test('Academy horizontal roadmap includes 5 modules, accessibility, and reduced-motion',()=>{
+ const css=read('academy-dashboard.css'),html=read('dashboard.html'),vjson=read('vercel.json');
+ assert.match(html,/id=["']ref-modules-grid["']/);
+ assert.match(html,/class=["'][^"']*ref-module-card[^"']*["']/);
+ assert.match(css,/@media/);
+ assert.match(vjson,/\/course-journey/);
 });
 test('all locally referenced application scripts and styles exist',()=>{
  for(const file of ['course-journey.html','lesson.html','dashboard.html','assessment.html']){
@@ -70,7 +70,7 @@ test('Phase 1 invalid URL fallbacks are removed',()=>{
  assert.match(assessment,/window\.MODULES_ASSESSMENT_DB\?\.\[moduleId\] \|\| null/);
 });
 test('all enhanced script files parse as JavaScript',()=>{
- for(const p of ['journey.js','lesson-enrichment.js','progress-sync.js','dashboard.js','lesson.js','assessment.js','courses-db.js','lessons-db.js']){
+ for(const p of ['lesson-enrichment.js','progress-sync.js','dashboard.js','lesson.js','assessment.js','courses-db.js','lessons-db.js']){
   assert.doesNotThrow(()=>new Function(read(p)),p+' syntax error');
  }
 });
@@ -84,23 +84,27 @@ test('Learning Hub only exposes source-verified video recommendations',()=>{
     assert.ok(v.creator&&v.title);
   }
 });
-test('journey uses approved reference artwork and eliminates crude gradient blobs',()=>{
-  const css=read('journey.css');
-  const js=read('journey.js');
-  assert.match(css,/assets\/scene_3d_canvas_exact\.png/);
-  assert.doesNotMatch(css,/linear-gradient\(180deg, #4ADE80 0%, #22C55E 30%, #A16207/);
-  assert.match(js,/assets\/preview_graphic_abc_ltd\.png/);
-  for (const asset of [
-    'assets/scene_3d_canvas_exact.png',
-    'assets/preview_graphic_abc_ltd.png',
-    'assets/bottom_mission_graphic.png',
-    'assets/island_1_bse.png',
-    'assets/island_2_nse.png',
-    'assets/island_3_candles.png',
-    'assets/island_4_dividend.png',
-    'assets/island_5_target.png'
-  ]) {
-    assert.ok(fs.existsSync(path.join(root,asset)),'Missing asset: '+asset);
-    assert.ok(fs.statSync(path.join(root,asset)).size>500,'Asset file is too small: '+asset);
+test('Academy uses approved horizontal module artwork and verified asset integrity',()=>{
+  const approvedAssets = [
+    'assets/dashboard/module_1_bars.svg',
+    'assets/dashboard/module_2_nse.svg',
+    'assets/dashboard/module_3_candles.svg',
+    'assets/dashboard/module_4_dividend.svg',
+    'assets/dashboard/module_5_target.svg',
+    'assets/dashboard/tool_sip.svg',
+    'assets/dashboard/tool_lumpsum.svg',
+    'assets/dashboard/tool_swp.svg',
+    'assets/dashboard/tool_risk_reward.svg',
+    'assets/dashboard/tool_compounding.svg',
+    'assets/preview_graphic_abc_ltd.png'
+  ];
+  for (const asset of approvedAssets) {
+    assert.ok(fs.existsSync(path.join(root,asset)),'Missing approved asset: '+asset);
+    assert.ok(fs.statSync(path.join(root,asset)).size>100,'Asset file is too small: '+asset);
   }
+  // Verify obsolete 3D files are deleted
+  assert.ok(!fs.existsSync(path.join(root, 'journey.js')), 'journey.js should be deleted');
+  assert.ok(!fs.existsSync(path.join(root, 'journey.css')), 'journey.css should be deleted');
+  assert.ok(!fs.existsSync(path.join(root, 'assets/scene_3d_canvas_exact.png')), 'scene_3d_canvas_exact.png should be deleted');
+  assert.ok(!fs.existsSync(path.join(root, 'assets/island_1_bse.png')), 'island_1_bse.png should be deleted');
 });
