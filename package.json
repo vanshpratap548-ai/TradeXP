@@ -1,0 +1,20 @@
+{
+  "name": "tradexp",
+  "version": "6.0.0",
+  "description": "TradeXP — Interactive Finance and Stock Market Learning Platform",
+  "scripts": {
+    "test": "node --test tests/course-phase2-5.test.cjs tests/tradexp-v5-features.test.cjs",
+    "validate": "node scripts/validate.cjs",
+    "start": "python3 scripts/dev-server.py"
+  },
+  "keywords": [
+    "finance",
+    "stock-market",
+    "education",
+    "learning-academy",
+    "paper-trading"
+  ],
+  "author": "TradeXP Team",
+  "license": "UNLICENSED",
+  "private": true
+}
