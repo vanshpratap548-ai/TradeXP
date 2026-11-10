@@ -82,7 +82,7 @@ async function executeGeminiRequest(modelName, apiKey, contents, withSystemInstr
     contents: contents,
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 1000,
+      maxOutputTokens: 2000,
       topP: 0.95
     }
   };
@@ -236,8 +236,23 @@ export default async function handler(req, res) {
         if (geminiRes.status === 404 && i === 0) {
           const discovery = await discoverAvailableModels(apiKey);
           if (discovery.models && discovery.models.length > 0) {
-            // Add any newly discovered models to the front of the retry queue
-            for (const dm of discovery.models) {
+            // Sort to prioritize general conversational models (flash, 2.0, 1.5, pro)
+            const sortedDiscovered = [...discovery.models].sort((a, b) => {
+              const score = (name) => {
+                let s = 0;
+                if (name.includes('flash')) s += 100;
+                if (name.includes('2.0') || name.includes('2.5')) s += 50;
+                if (name.includes('1.5')) s += 40;
+                if (name.includes('pro')) s += 30;
+                if (name.includes('robotics')) s -= 50;
+                return s;
+              };
+              return score(b) - score(a);
+            });
+
+            // Insert discovered models right after current index
+            for (let d = sortedDiscovered.length - 1; d >= 0; d--) {
+              const dm = sortedDiscovered[d];
               if (!modelsToTry.includes(dm)) {
                 modelsToTry.splice(i + 1, 0, dm);
               }
