@@ -3,7 +3,7 @@
   "version": "6.0.0",
   "description": "TradeXP — Interactive Finance and Stock Market Learning Platform",
   "scripts": {
-    "test": "node --test tests/course-phase2-5.test.cjs tests/tradexp-v5-features.test.cjs",
+    "test": "node --test tests/course-phase2-5.test.cjs tests/tradexp-v5-features.test.cjs tests/course-registry.test.cjs",
     "validate": "node scripts/validate.cjs",
     "start": "python3 scripts/dev-server.py"
   },
