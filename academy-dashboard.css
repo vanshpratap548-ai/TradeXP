@@ -504,48 +504,6 @@ body.academy-body-ref {
   transition: width 0.5s ease;
 }
 
-.ref-btn-3d-journey {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  background: rgba(124, 58, 237, 0.08);
-  border: 1px solid rgba(124, 58, 237, 0.22);
-  border-radius: 999px;
-  color: #7C3AED;
-  font-family: 'Outfit', sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-top: 4px;
-}
-
-.ref-btn-3d-journey:hover {
-  background: var(--primary-purple);
-  color: #FFFFFF;
-  border-color: var(--primary-purple);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
-}
-
-[data-theme="dark"] .ref-btn-3d-journey {
-  background: rgba(139, 92, 246, 0.15);
-  border-color: rgba(139, 92, 246, 0.35);
-  color: #C4B5FD;
-}
-
-[data-theme="dark"] .ref-btn-3d-journey:hover {
-  background: #7C3AED;
-  color: #FFFFFF;
-}
-
-.ref-btn-resume-secondary:hover {
-  background: rgba(124, 58, 237, 0.16) !important;
-  border-color: rgba(124, 58, 237, 0.4) !important;
-  transform: translateY(-1px);
-}
-
 /* Horizontal 5-Module Roadmap Track */
 .ref-modules-roadmap-wrap {
   position: relative;

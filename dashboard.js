@@ -981,9 +981,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
         <div style="margin-top: 12px; display: flex; gap: 8px;">
           ${isStockFundamentals ? `
-            <a href="course-journey.html?course=${course.id}" class="btn btn-primary btn-sm" style="flex: 1; text-align: center; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-              <span>Launch 3D Journey</span> 🗺️
-            </a>
+            <button type="button" class="btn btn-primary btn-sm btn-view-course-path" data-course-id="${course.id}" style="flex: 1; text-align: center; padding: 8px 14px; border-radius: 8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
+              <span>View Learning Path</span> &rarr;
+            </button>
           ` : `
             <span class="btn btn-outline btn-sm" style="flex: 1; text-align: center; opacity: 0.6; cursor: not-allowed; padding: 8px 14px; border-radius: 8px;">
               Coming Soon
@@ -999,6 +999,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!coursesDirectoryModal) return;
     renderCoursesDirectory();
     coursesDirectoryModal.classList.remove('hidden');
+
+    const viewBtn = coursesDirectoryModal.querySelector('.btn-view-course-path');
+    if (viewBtn) {
+      viewBtn.onclick = () => {
+        coursesDirectoryModal.classList.add('hidden');
+        const grid = document.getElementById('ref-modules-grid');
+        if (grid) {
+          grid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      };
+    }
   };
 
   const navBtnCourses = document.getElementById('nav-btn-courses');
