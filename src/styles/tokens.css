@@ -1,0 +1,110 @@
+/**
+ * TRADEXP DESIGN TOKENS (V6.0)
+ * Single Source of Truth for Colors, Typography, Spacing, Elevation, and Breakpoints.
+ */
+
+:root {
+  /* ================= 1. BRAND PALETTE ================= */
+  --brand-teal: #12BFA5;
+  --brand-teal-dark: #0D9488;
+  --brand-teal-light: #5EEAD4;
+  --brand-teal-glow: rgba(18, 191, 165, 0.35);
+
+  --primary-purple: #7C3AED;
+  --primary-purple-dark: #6D28D9;
+  --primary-purple-deep: #5B21B6;
+  --primary-purple-light: #A78BFA;
+  --primary-purple-glow: rgba(124, 58, 237, 0.32);
+  --primary-gradient: linear-gradient(135deg, #7C3AED 0%, #6366F1 50%, #06B6D4 100%);
+  --primary-gradient-subtle: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(99, 102, 241, 0.08) 100%);
+
+  /* Accent Colors */
+  --accent-amber: #F59E0B;
+  --accent-amber-light: #FDE68A;
+  --accent-coral: #EF4444;
+  --accent-coral-light: #FCA5A5;
+  --accent-emerald: #10B981;
+  --accent-emerald-light: #A7F3D0;
+  --accent-sky: #0EA5E9;
+
+  /* ================= 2. LIGHT THEME TOKENS (DEFAULT) ================= */
+  --bg-primary: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-hover: rgba(124, 58, 237, 0.04);
+
+  --text-dark: #0F172A;
+  --text-main: #1E293B;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-light: #94A3B8;
+
+  --border-subtle: rgba(226, 232, 240, 0.85);
+  --border-card: #E2E8F0;
+  --border-focus: #7C3AED;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.09);
+  --shadow-card: 0 4px 20px rgba(124, 58, 237, 0.06);
+  --shadow-purple: 0 8px 24px rgba(124, 58, 237, 0.35);
+
+  /* ================= 3. TYPOGRAPHY ================= */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Menlo, monospace;
+
+  /* ================= 4. SPACING SCALE ================= */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ================= 5. BORDER RADII ================= */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+
+  /* ================= 6. BREAKPOINTS (REFERENCE) ================= */
+  --bp-mobile-sm: 375px;
+  --bp-mobile: 480px;
+  --bp-tablet: 768px;
+  --bp-desktop: 1024px;
+  --bp-desktop-lg: 1440px;
+  --bp-wide: 1920px;
+}
+
+/* ================= 7. DARK THEME OVERRIDES ================= */
+[data-theme="dark"] {
+  --bg-primary: #0B0E14;
+  --bg-surface: #121722;
+  --bg-surface-elevated: #1A2234;
+  --bg-subtle: #161D2C;
+  --bg-hover: rgba(139, 92, 246, 0.08);
+
+  --text-dark: #F8FAFC;
+  --text-main: #F1F5F9;
+  --text-secondary: #E2E8F0;
+  --text-muted: #94A3B8;
+  --text-light: #64748B;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-card: rgba(255, 255, 255, 0.12);
+  --border-focus: #A78BFA;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.45);
+  --shadow-purple: 0 8px 24px rgba(124, 58, 237, 0.5);
+}
