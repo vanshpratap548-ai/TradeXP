@@ -2436,7 +2436,7 @@ body.tradexp-homepage-body {
 /* 3 Independently Interactive Floating Elements (Phase 2.5) */
 .hero-floating-card {
   position: absolute;
-  z-index: 10;
+  z-index: 20;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -2449,6 +2449,8 @@ body.tradexp-homepage-body {
   box-shadow: 0 14px 34px rgba(105, 86, 245, 0.16), 0 4px 12px rgba(15, 23, 42, 0.05);
   text-decoration: none;
   color: #0F172A;
+  pointer-events: auto !important;
+  cursor: pointer !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   animation: floatBob 4s ease-in-out infinite alternate;
 }
@@ -2777,4 +2779,220 @@ body.tradexp-homepage-body {
 [data-theme="dark"] .footer-educational-card strong {
   color: #FFFFFF;
 }
+
+/* ================================================================
+   SECTION 3.5 — SIMPLE 3-STEP JOURNEY (HOW TRADEXP WORKS)
+   Reference: media_1793561948141_189e9e5e.png
+================================================================ */
+.home-journey-section {
+  padding: 40px 20px 70px;
+  position: relative;
+  z-index: 1;
+}
+
+.journey-header {
+  max-width: 680px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+.journey-tag-pill {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(105, 86, 245, 0.08);
+  border: 1px solid rgba(105, 86, 245, 0.22);
+  color: #6956F5;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.journey-main-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--home-text-primary);
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
+}
+
+.journey-subtitle {
+  font-size: 1.02rem;
+  color: var(--home-text-secondary);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.journey-steps-grid {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.journey-step-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 24px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.journey-step-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(105, 86, 245, 0.1);
+  border-color: rgba(105, 86, 245, 0.3);
+}
+
+.step-card-learn {
+  background: linear-gradient(180deg, #FAF7FF 0%, #FFFFFF 100%);
+  border-top: 3px solid #6956F5;
+}
+
+.step-card-explore {
+  background: linear-gradient(180deg, #F0FDF9 0%, #FFFFFF 100%);
+  border-top: 3px solid #0D9488;
+}
+
+.step-card-practice {
+  background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+  border-top: 3px solid #10B981;
+}
+
+.step-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.step-card-num {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: rgba(100, 116, 139, 0.22);
+  line-height: 1;
+}
+
+.step-badge-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.pill-purple {
+  background: rgba(105, 86, 245, 0.1);
+  color: #6956F5;
+}
+
+.pill-teal {
+  background: rgba(13, 148, 136, 0.1);
+  color: #0D9488;
+}
+
+.pill-emerald {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+.step-card-body {
+  flex-grow: 1;
+  margin-bottom: 24px;
+}
+
+.step-card-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--home-text-primary);
+  margin: 0 0 10px;
+}
+
+.step-card-desc {
+  font-size: 0.92rem;
+  color: var(--home-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.step-card-footer {
+  margin-top: auto;
+}
+
+.step-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.link-purple { color: #6956F5; }
+.link-teal { color: #0D9488; }
+.link-emerald { color: #059669; }
+
+.step-action-link:hover {
+  transform: translateX(3px);
+}
+
+/* Dark Theme Support for 3-Step Journey */
+[data-theme="dark"] .journey-main-title {
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .journey-subtitle {
+  color: #94A3B8;
+}
+
+[data-theme="dark"] .journey-step-card {
+  background: #111C44;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .step-card-learn {
+  background: linear-gradient(180deg, #172454 0%, #111C44 100%);
+}
+
+[data-theme="dark"] .step-card-explore {
+  background: linear-gradient(180deg, #0F2D3A 0%, #111C44 100%);
+}
+
+[data-theme="dark"] .step-card-practice {
+  background: linear-gradient(180deg, #0D2E2B 0%, #111C44 100%);
+}
+
+[data-theme="dark"] .step-card-title {
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .step-card-desc {
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .step-card-num {
+  color: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 992px) {
+  .journey-steps-grid {
+    grid-template-columns: 1fr;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+}
+
 

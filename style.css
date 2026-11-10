@@ -1277,7 +1277,8 @@ button, input {
   align-items: center;
   gap: 10px;
   z-index: 5;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   animation: float-slow 4s ease-in-out infinite;
 }
 

@@ -54,64 +54,7 @@
     <div class="ambient-orb orb-sky"></div>
   </div>
 
-  <!-- ================= 5. TRADEXP PREMIUM ANIMATED STARTUP SCREEN (PHASE 2) ================= -->
-  <div id="tradexp-splash-screen" class="tradexp-splash-overlay" aria-hidden="true">
-    <div class="splash-ambient-mesh" aria-hidden="true">
-      <div class="splash-orb orb-1"></div>
-      <div class="splash-orb orb-2"></div>
-    </div>
-    <div class="splash-content">
-      <div class="splash-logo-glow"></div>
-      <div class="splash-logo-mark">
-        <img src="logo.png?v=2" alt="TradeXP Logo" class="splash-logo-img">
-      </div>
-      <div class="splash-brand-text">Trade<span class="brand-accent">XP</span></div>
-      
-      <!-- Subtle Candlestick Visual Accents -->
-      <div class="splash-candlestick-strip" aria-hidden="true">
-        <span class="splash-candle red" style="height: 18px; animation-delay: 0.1s;"></span>
-        <span class="splash-candle green" style="height: 28px; animation-delay: 0.2s;"></span>
-        <span class="splash-candle red" style="height: 14px; animation-delay: 0.3s;"></span>
-        <span class="splash-candle green" style="height: 38px; animation-delay: 0.4s;"></span>
-        <span class="splash-candle green" style="height: 46px; animation-delay: 0.5s;"></span>
-      </div>
-      
-      <!-- Exact Tagline Required by Phase 2 -->
-      <p class="splash-tagline">Learn. Practice. Grow.</p>
 
-      <!-- 3-Second Precision Progress Tracker -->
-      <div class="splash-progress-track" aria-hidden="true">
-        <div class="splash-progress-fill"></div>
-      </div>
-    </div>
-  </div>
-  <script>
-    (function() {
-      var splash = document.getElementById('tradexp-splash-screen');
-      if (!splash) return;
-
-      // 1. Immediate Bypass for OAuth Callbacks (Phase 2 Rule: Never delay OAuth)
-      var h = window.location.hash || '';
-      var s = window.location.search || '';
-      if (h.includes('access_token=') || h.includes('refresh_token=') || s.includes('code=') || s.includes('error=')) {
-        splash.style.display = 'none';
-        return;
-      }
-
-      // 2. Do not repeat splash on route changes (Phase 2 Rule)
-      if (sessionStorage.getItem('tradexp_splash_shown')) {
-        splash.style.display = 'none';
-        return;
-      }
-
-      // 3. Precision ~3-second Brand Animation
-      setTimeout(function() {
-        splash.classList.add('fade-out');
-        sessionStorage.setItem('tradexp_splash_shown', '1');
-        setTimeout(function() { splash.style.display = 'none'; }, 400);
-      }, 2800);
-    })();
-  </script>
 
   <!-- ================= SECTION 1 — HEADER ================= -->
   <header class="home-floating-header" id="home-header">
@@ -405,6 +348,26 @@
               </div>
             </div>
 
+            <!-- Stats Row: Capital & P&L Cards (from approved reference) -->
+            <div class="mockup-stats-row">
+              <div class="mockup-stat-card capital-card">
+                <div class="stat-card-meta">
+                  <span class="stat-card-label">Virtual Capital</span>
+                  <span class="stat-card-badge">₹10L Sandbox</span>
+                </div>
+                <div class="stat-card-val">₹10,00,000</div>
+                <div class="stat-card-sub">Available Trading Balance</div>
+              </div>
+              <div class="mockup-stat-card pnl-card">
+                <div class="stat-card-meta">
+                  <span class="stat-card-label">Today's P&amp;L</span>
+                  <span class="stat-card-trend-badge">+1.25% ▲</span>
+                </div>
+                <div class="stat-card-val text-green">+₹12,450.00</div>
+                <div class="stat-card-sub">Simulated Realized Profit</div>
+              </div>
+            </div>
+
             <!-- Interactive Lightweight Charts Indian Market Chart Box -->
             <div class="mockup-chart-box" id="home-market-chart-box">
               
@@ -580,6 +543,87 @@
     </div>
   </section>
 
+  <!-- ================= SECTION 3.5 — SIMPLE 3-STEP JOURNEY (HOW TRADEXP WORKS) ================= -->
+  <section class="home-journey-section" id="how-tradexp-works" aria-label="How TradeXP Works">
+    <div class="container">
+      
+      <!-- Section Header -->
+      <div class="journey-header text-center">
+        <div class="journey-tag-pill">SIMPLE 3-STEP JOURNEY</div>
+        <h2 class="journey-main-title">How TradeXP Works</h2>
+        <p class="journey-subtitle">
+          From zero knowledge to confident execution in three simple steps.
+        </p>
+      </div>
+
+      <!-- 3 Steps Grid -->
+      <div class="journey-steps-grid">
+        
+        <!-- Step 1: Learn -->
+        <div class="journey-step-card step-card-learn">
+          <div class="step-card-top">
+            <span class="step-card-num">01</span>
+            <div class="step-badge-pill pill-purple">STEP 01</div>
+          </div>
+          <div class="step-card-body">
+            <h3 class="step-card-title">1. Learn</h3>
+            <p class="step-card-desc">
+              Master stock market fundamentals through colorful, bite-sized chapters, real-world Indian company analogies, and interactive quizzes.
+            </p>
+          </div>
+          <div class="step-card-footer">
+            <a href="dashboard.html" class="step-action-link link-purple">
+              <span>Explore Academy Lessons</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 2: Explore -->
+        <div class="journey-step-card step-card-explore">
+          <div class="step-card-top">
+            <span class="step-card-num">02</span>
+            <div class="step-badge-pill pill-teal">STEP 02</div>
+          </div>
+          <div class="step-card-body">
+            <h3 class="step-card-title">2. Explore</h3>
+            <p class="step-card-desc">
+              Analyze India's top 10 listed equities including Reliance, TCS, and HDFC Bank with TradingView candlestick charts and key valuation ratios.
+            </p>
+          </div>
+          <div class="step-card-footer">
+            <a href="research.html" class="step-action-link link-teal">
+              <span>Open Research Terminal</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 3: Practice -->
+        <div class="journey-step-card step-card-practice">
+          <div class="step-card-top">
+            <span class="step-card-num">03</span>
+            <div class="step-badge-pill pill-emerald">STEP 03</div>
+          </div>
+          <div class="step-card-body">
+            <h3 class="step-card-title">3. Practice</h3>
+            <p class="step-card-desc">
+              Build conviction by executing simulated market and limit orders with ₹10,00,000 in virtual sandbox capital before ever risking real money.
+            </p>
+          </div>
+          <div class="step-card-footer">
+            <a href="paper-trading.html" class="step-action-link link-emerald">
+              <span>Launch Paper Simulator</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
   <!-- ================= SECTION 4 — EXPLORE TRADEXP SECTION ================= -->
   <section class="home-explore-section" id="explore-tradexp">
     <div class="container">
@@ -697,11 +741,11 @@
       <div class="cta-card">
         <h2 class="cta-title">Your Trading Journey Starts Today</h2>
         <p class="cta-subtitle">
-          Join thousands of Indian students and beginners mastering the stock market with TradeXP.
+          Learn market fundamentals, analyze real-time charts, and practice risk-free with virtual capital.
         </p>
         <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
           <a href="dashboard.html" class="btn-hero-primary" style="padding: 14px 32px; font-size: 1.05rem;">
-            <span>Start Learning as Guest</span>
+            <span>Start Learning Free</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
         </div>

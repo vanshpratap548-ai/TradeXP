@@ -69,6 +69,21 @@ test('V5 Market Command Center Terminal & 3 Floating Cards', () => {
   assert.match(html, /data-range=["']1W["']/, '1W timeframe pill');
   assert.match(html, /data-range=["']1M["']/, '1M timeframe pill');
   assert.match(html, /data-range=["']1Y["']/, '1Y timeframe pill');
+
+  // Terminal stats row
+  assert.match(html, /class=["'][^"']*mockup-stats-row[^"']*["']/, 'Terminal stats row present');
+  assert.match(html, /Virtual Capital/, 'Virtual Capital card present in terminal');
+  assert.match(html, /Today's P&amp;L/, 'Simulated P&L card present in terminal');
+
+  // Simple 3-step Journey
+  assert.match(html, /SIMPLE 3-STEP JOURNEY/, '3-Step Journey tag present');
+  assert.match(html, /How TradeXP Works/, 'How TradeXP Works title present');
+  assert.match(html, /1\. Learn/, 'Step 1 Learn present');
+  assert.match(html, /2\. Explore/, 'Step 2 Explore present');
+  assert.match(html, /3\. Practice/, 'Step 3 Practice present');
+
+  // Blocking splash screen removed
+  assert.doesNotMatch(html, /id=["']tradexp-splash-screen["']/, 'Blocking splash screen removed for instant rendering');
 });
 
 test('V5 Smart Search — Indexing, Shortcuts & Hinglish Support', () => {
