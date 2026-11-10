@@ -21,7 +21,7 @@ try:
     def health():
         return {"status": "ok", "app": "TradeXP"}
 
-    base_dir = os.path.dirname(os.path.abspath(__file__))
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     app.mount("/", StaticFiles(directory=base_dir, html=True), name="static")
 
     if __name__ == "__main__":
