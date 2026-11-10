@@ -4,9 +4,11 @@
  * 
  * Features:
  * - Server-side key protection (never exposes API keys to client)
+ * - Auto-discovery & fallback cascade across Gemini models (2.0-flash, 1.5-flash, 2.5-flash, etc.)
+ * - Secure header-based authentication (x-goog-api-key)
  * - Input validation & rate-limiting bounds
  * - Grounded Indian Stock Market educational prompt
- * - Transparent status reporting when GEMINI_API_KEY is not configured
+ * - Transparent status reporting with sanitized error details
  */
 
 const SYSTEM_PROMPT = `You are TradeXP AI Mentor, a friendly, patient, and knowledgeable financial education mentor for Indian stock market learners.
@@ -26,6 +28,91 @@ Guidelines:
    - Module 5: Smart Investing & Compounding (Power of Compounding, SIP, Asset Allocation)
    Where relevant, encourage the student to practice in TradeXP's Virtual Paper Trading Simulator or explore the Lesson Player.
 7. Keep responses structured, easy to skim (use bullet points and bold key terms), and encouraging.`;
+
+const CANDIDATE_MODELS = [
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+  'gemini-2.5-flash',
+  'gemini-1.5-flash-latest',
+  'gemini-1.5-pro',
+  'gemini-pro'
+];
+
+let cachedWorkingModel = null;
+
+function sanitizeError(text, key) {
+  if (!text) return '';
+  let str = typeof text === 'string' ? text : JSON.stringify(text);
+  if (key) {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    str = str.replace(new RegExp(escaped, 'g'), '[REDACTED]');
+  }
+  return str.substring(0, 500);
+}
+
+async function discoverAvailableModels(apiKey) {
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {
+      method: 'GET',
+      headers: {
+        'x-goog-api-key': apiKey
+      }
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      return { models: [], error: err, status: res.status };
+    }
+
+    const data = await res.json();
+    const models = (data.models || [])
+      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => m.name.replace(/^models\//, ''));
+
+    return { models, error: null, status: 200 };
+  } catch (err) {
+    return { models: [], error: err.message, status: 500 };
+  }
+}
+
+async function executeGeminiRequest(modelName, apiKey, contents, withSystemInstruction = true) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const payload = {
+    contents: contents,
+    generationConfig: {
+      temperature: 0.7,
+      maxOutputTokens: 1000,
+      topP: 0.95
+    }
+  };
+
+  if (withSystemInstruction) {
+    payload.systemInstruction = {
+      parts: [{ text: SYSTEM_PROMPT }]
+    };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    return res;
+  } catch (err) {
+    clearTimeout(timeoutId);
+    throw err;
+  }
+}
 
 export default async function handler(req, res) {
   // CORS & Security Headers
@@ -53,10 +140,13 @@ export default async function handler(req, res) {
     }
 
     // Check for configured AI API key (Gemini preferred)
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+    let rawKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+    let apiKey = rawKey.trim();
+    if ((apiKey.startsWith('"') && apiKey.endsWith('"')) || (apiKey.startsWith("'") && apiKey.endsWith("'"))) {
+      apiKey = apiKey.slice(1, -1).trim();
+    }
 
     if (!apiKey) {
-      // Clean, honest status reporting per Phase 7.2 & 7.8
       return res.status(200).json({
         success: false,
         configured: false,
@@ -67,7 +157,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // Prepare conversation messages for Gemini API (gemini-1.5-flash or gemini-2.0-flash)
+    // Prepare conversation messages for Gemini API
     const contents = [];
 
     // Include recent history (up to last 6 messages)
@@ -94,48 +184,90 @@ export default async function handler(req, res) {
       parts: [{ text: promptText }]
     });
 
-    const modelName = 'gemini-1.5-flash';
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-
-    const geminiPayload = {
-      systemInstruction: {
-        parts: [{ text: SYSTEM_PROMPT }]
-      },
-      contents: contents,
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 1000,
-        topP: 0.95
+    // Build model list to try: cachedWorkingModel first, then candidates
+    const modelsToTry = [];
+    if (cachedWorkingModel && !modelsToTry.includes(cachedWorkingModel)) {
+      modelsToTry.push(cachedWorkingModel);
+    }
+    for (const m of CANDIDATE_MODELS) {
+      if (!modelsToTry.includes(m)) {
+        modelsToTry.push(m);
       }
-    };
+    }
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000); // 12-second timeout
+    let lastStatus = 500;
+    let lastErrorText = '';
+    let successfulData = null;
+    let successfulModel = null;
 
-    const geminiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(geminiPayload),
-      signal: controller.signal
-    });
+    for (let i = 0; i < modelsToTry.length; i++) {
+      const model = modelsToTry[i];
+      try {
+        let geminiRes = await executeGeminiRequest(model, apiKey, contents, true);
 
-    clearTimeout(timeoutId);
+        if (geminiRes.ok) {
+          successfulData = await geminiRes.json();
+          successfulModel = model;
+          cachedWorkingModel = model;
+          break;
+        }
 
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      console.error(`[TradeXP AI API] Gemini API error (${geminiRes.status}):`, errText);
+        lastStatus = geminiRes.status;
+        lastErrorText = await geminiRes.text();
+
+        // If systemInstruction is rejected (e.g., 400 on older model/API version), retry without systemInstruction
+        if (geminiRes.status === 400 && lastErrorText.includes('systemInstruction')) {
+          const fallbackContents = [
+            {
+              role: 'user',
+              parts: [{ text: `[System Instruction: ${SYSTEM_PROMPT}]\n\n${promptText}` }]
+            }
+          ];
+          const retryRes = await executeGeminiRequest(model, apiKey, fallbackContents, false);
+          if (retryRes.ok) {
+            successfulData = await retryRes.json();
+            successfulModel = model;
+            cachedWorkingModel = model;
+            break;
+          }
+        }
+
+        // If 404, also attempt dynamic model discovery if not yet done
+        if (geminiRes.status === 404 && i === 0) {
+          const discovery = await discoverAvailableModels(apiKey);
+          if (discovery.models && discovery.models.length > 0) {
+            // Add any newly discovered models to the front of the retry queue
+            for (const dm of discovery.models) {
+              if (!modelsToTry.includes(dm)) {
+                modelsToTry.splice(i + 1, 0, dm);
+              }
+            }
+          } else if (discovery.error) {
+            lastErrorText = discovery.error;
+            lastStatus = discovery.status;
+          }
+        }
+
+      } catch (reqErr) {
+        lastErrorText = reqErr.message;
+        lastStatus = reqErr.name === 'AbortError' ? 408 : 500;
+      }
+    }
+
+    if (!successfulData) {
+      console.error(`[TradeXP AI API] All Gemini models failed (${lastStatus}):`, sanitizeError(lastErrorText, apiKey));
       return res.status(200).json({
         success: false,
         configured: true,
         code: 'AI_PROVIDER_ERROR',
         message: 'The AI service encountered a temporary error. Falling back to TradeXP curriculum knowledge base.',
-        status: geminiRes.status,
+        status: lastStatus,
+        errorDetails: sanitizeError(lastErrorText, apiKey),
         fallbackAvailable: true
       });
     }
 
-    const data = await geminiRes.json();
-    const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const replyText = successfulData?.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!replyText) {
       return res.status(200).json({
@@ -150,7 +282,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       configured: true,
-      model: modelName,
+      model: successfulModel,
       reply: replyText.trim(),
       timestamp: new Date().toISOString()
     });
