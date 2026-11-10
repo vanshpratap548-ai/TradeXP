@@ -9,8 +9,6 @@ on:
       - "lesson*"
       - "assessment*"
       - "dashboard*"
-      - "journey*"
-      - "course-journey.html"
       - "progress-sync.js"
       - "supabase-phase4-learning.sql"
       - "tests/**"

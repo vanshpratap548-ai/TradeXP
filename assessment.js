@@ -605,8 +605,8 @@ document.addEventListener('DOMContentLoaded', () => {
             🔄 Retry Assessment (Unlimited)
           </button>
         `}
-        <a href="course-journey.html" class="btn btn-secondary">
-          Back to Course Roadmap
+        <a href="dashboard.html" class="btn btn-secondary">
+          Back to Academy Dashboard
         </a>
       </div>
     `;
@@ -653,7 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnNextModuleAction = document.getElementById('btn-next-module-action');
     if (btnNextModuleAction) {
       btnNextModuleAction.addEventListener('click', () => {
-        window.location.href = 'course-journey.html';
+        window.location.href = 'dashboard.html';
       });
     }
 

@@ -12,6 +12,16 @@
       "source": "/home.html",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/course-journey",
+      "destination": "/dashboard.html",
+      "permanent": false
+    },
+    {
+      "source": "/course-journey.html",
+      "destination": "/dashboard.html",
+      "permanent": false
     }
   ],
   "rewrites": [
