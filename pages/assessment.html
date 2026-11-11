@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Assessment Engine - TradeXP Academy</title>
+  <meta name="description" content="Interactive End-of-Module Smart Assessment with 5 MCQs, numerical challenges, and visual chart questions.">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="auth.css?v=3.0">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.5">
+  <link rel="stylesheet" href="assessment.css?v=2.5">
+
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=3.0"></script>
+  <script src="auth.js?v=3.0"></script>
+  <script src="progress-sync.js?v=1.1"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      if (window.TradeXPAuth) {
+        if (typeof window.TradeXPAuth.ready === 'function') {
+          await window.TradeXPAuth.ready();
+        }
+        if (!window.TradeXPAuth.isLoggedIn()) {
+          const currentUrl = (window.location.pathname || '') + (window.location.search || '');
+          window.TradeXPAuth.requireAuth('Module Knowledge Assessment', { returnUrl: currentUrl });
+        }
+      }
+    });
+  </script>
+</head>
+<body class="assessment-body">
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <nav class="assessment-navbar">
+    <div class="assessment-nav-container">
+      <div class="nav-left">
+        <a href="dashboard.html" class="assessment-logo">
+          <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="34" height="28">
+          <span>Trade<span style="color: #12BFA5;">XP</span></span>
+        </a>
+        <span class="nav-pipe"></span>
+        <div class="assessment-badge-group">
+          <span class="exam-pill">SMART ASSESSMENT</span>
+          <span class="module-title-pill" id="nav-module-title">Module 1: Equities &amp; Shares</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <!-- Live XP -->
+        <div class="nav-stat-chip">
+          <span class="chip-icon">🏆</span>
+          <span class="chip-val" id="nav-user-xp">350 XP</span>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Exit button -->
+        <a href="dashboard.html" class="btn-exit-assessment" id="btn-exit" title="Exit to Course Roadmap">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <span>Exit</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="assessment-container">
+    
+    <!-- Assessment Active Card -->
+    <div class="assessment-card glass-panel" id="assessment-main-card">
+      
+      <!-- Stepper / Question Progress Tracker -->
+      <div class="assessment-stepper-header">
+        <div class="stepper-meta-row">
+          <div class="stepper-title-col">
+            <span class="stepper-course-name" id="stepper-course-name">Stock Market Fundamentals</span>
+            <h2 class="stepper-active-module" id="stepper-module-name">Module 1 Assessment: Equities &amp; Shares</h2>
+          </div>
+          <div class="stepper-rules-badge">
+            <span class="rule-icon">🎯</span>
+            <span>Passing Grade: <strong>80%</strong> &bull; +150 XP</span>
+          </div>
+        </div>
+
+        <!-- Question Pills Nav (1 to 7) -->
+        <div class="questions-nav-strip" id="questions-nav-strip">
+          <!-- Dynamically populated question pills -->
+        </div>
+
+        <!-- Linear Progress Bar -->
+        <div class="stepper-progress-bar-wrap">
+          <div class="stepper-progress-fill" id="stepper-progress-fill" style="width: 14%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Viewport -->
+      <div class="question-viewport" id="question-viewport">
+        <!-- Dynamically injected active question -->
+      </div>
+
+      <!-- Action Navigation Footer -->
+      <div class="assessment-action-footer">
+        <button type="button" class="btn btn-secondary" id="btn-prev-q" disabled>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Previous
+        </button>
+
+        <div class="footer-center-hint" id="footer-center-hint">
+          <span>Question 1 of 7</span>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btn-next-q">
+          Next Question
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-submit-assessment" id="btn-submit-assessment" style="display: none;">
+          Submit Assessment
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Results Screen (Initially Hidden) -->
+    <div class="results-card glass-panel" id="assessment-results-card" style="display: none;">
+      <!-- Dynamically populated results view -->
+    </div>
+
+  </main>
+
+  <!-- Confetti Container -->
+  <div class="confetti-container" id="confetti-container"></div>
+
+  <!-- Scripts -->
+  <script src="courses-db.js?v=4.0"></script>
+  <script src="lessons-db.js?v=4.0"></script>
+  <script src="sidebar-nav.js"></script>
+  <script src="assessment.js?v=4.0"></script>
+</body>
+</html>

@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeXP — Your Trading Journey Starts Here</title>
+  <meta name="description" content="India's premier stock market learning platform and simulated trading arena. Learn, analyse, practice, and trade virtually with zero financial risk.">
+  
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="auth.css?v=5.0">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.5">
+  <link rel="stylesheet" href="homepage.css?v=5.0">
+  <link rel="stylesheet" href="search.css?v=5.0">
+
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=3.0"></script>
+  <script src="auth.js?v=5.0"></script>
+
+  <!-- Global Smart Search Command Palette -->
+  <script src="search.js?v=5.0" defer></script>
+
+  <!-- TradingView Lightweight Charts Library (Open Source, Zero Exchange Restrictions) -->
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body class="tradexp-homepage-body">
+
+  <!-- Ambient Radiant Glow Background Elements -->
+  <div class="home-ambient-glows" aria-hidden="true">
+    <div class="ambient-orb orb-purple"></div>
+    <div class="ambient-orb orb-mint"></div>
+    <div class="ambient-orb orb-sky"></div>
+  </div>
+
+
+
+  <!-- ================= SECTION 1 — HEADER ================= -->
+  <header class="home-floating-header" id="home-header">
+    <div class="home-header-inner container">
+      
+      <!-- Left: Logo & Brand -->
+      <a href="index.html" class="home-brand" aria-label="TradeXP Homepage">
+        <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="34" height="28">
+        <span class="home-brand-text">Trade<span class="brand-accent">XP</span></span>
+      </a>
+
+      <!-- Subtle Vertical Divider after Logo -->
+      <div class="nav-vertical-divider" aria-hidden="true"></div>
+
+      <!-- Center: Navigation Links with Exact Reference Colorful Icons -->
+      <!-- Center: Navigation Links: Home | Learn | Markets | Practice | Explore (Phase 1.3) -->
+      <nav class="home-nav-center" aria-label="Main Navigation">
+        <!-- 1. Home (Active) -->
+        <a href="index.html" class="home-nav-item active">
+          <svg class="nav-icon nav-icon-purple" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+          </svg>
+          <span>Home</span>
+        </a>
+
+        <!-- 2. Learn -->
+        <a href="dashboard.html" class="home-nav-item nav-learn">
+          <svg class="nav-icon nav-icon-violet" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>Learn</span>
+        </a>
+
+        <!-- 3. Markets -->
+        <a href="research.html" class="home-nav-item nav-markets">
+          <svg class="nav-icon nav-icon-teal" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Markets</span>
+        </a>
+
+        <!-- 4. Practice -->
+        <a href="paper-trading.html" class="home-nav-item nav-practice">
+          <svg class="nav-icon nav-icon-purple" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4m-2-2v4m7-1h.01m3-2h.01"></path>
+          </svg>
+          <span>Practice</span>
+        </a>
+
+        <!-- 5. Explore Dropdown (Phase 1.3) -->
+        <div class="home-nav-dropdown-wrap" id="explore-nav-wrap">
+          <button type="button" class="home-nav-item nav-explore" id="explore-nav-btn" aria-haspopup="true" aria-expanded="false">
+            <svg class="nav-icon nav-icon-cyan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+            <span>Explore</span>
+            <svg class="dropdown-chevron-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="home-nav-dropdown-menu" id="explore-nav-menu" role="menu">
+            <a href="hub.html" class="nav-dropdown-item" role="menuitem">
+              <span class="dropdown-item-icon">🧮</span>
+              <div class="dropdown-item-info">
+                <strong>Financial Tools</strong>
+                <small>SIP, Lumpsum, SWP &amp; Risk Calculators</small>
+              </div>
+            </a>
+            <a href="ai.html" class="nav-dropdown-item" role="menuitem">
+              <span class="dropdown-item-icon">🤖</span>
+              <div class="dropdown-item-info">
+                <strong>AI Market Mentor</strong>
+                <small>24/7 Educational Tutor in English &amp; Hinglish</small>
+              </div>
+            </a>
+            <a href="assessment.html" class="nav-dropdown-item" role="menuitem">
+              <span class="dropdown-item-icon">🏆</span>
+              <div class="dropdown-item-info">
+                <strong>Quizzes &amp; Assessments</strong>
+                <small>Test knowledge and earn module badges</small>
+              </div>
+            </a>
+            <a href="hub.html" class="nav-dropdown-item" role="menuitem">
+              <span class="dropdown-item-icon">🎥</span>
+              <div class="dropdown-item-info">
+                <strong>Video Learning Hub</strong>
+                <small>Masterclasses from Zerodha Varsity &amp; more</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Subtle Vertical Divider before Right Controls -->
+      <div class="nav-vertical-divider" aria-hidden="true"></div>
+
+      <!-- Right: Header Actions -->
+      <div class="home-nav-right">
+        
+        <!-- Search Button with Command Palette Trigger (⌘K) -->
+        <button type="button" class="home-icon-btn search-circular-btn" id="header-search-btn" title="Search TradeXP (⌘K)" aria-label="Search TradeXP">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <kbd class="nav-kbd-badge">⌘K</kbd>
+        </button>
+
+        <!-- Theme Toggle Button (Light / Dark) -->
+        <button type="button" class="home-icon-btn theme-toggle-btn" id="theme-toggle" title="Switch Theme" aria-label="Switch Theme">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Session Timer Pill (Only shown for active guest demo mode) -->
+        <div class="home-session-pill" id="home-session-pill" title="Active Guest Session Countdown" style="display: none;">
+          <svg class="session-stopwatch-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="5" x2="12" y2="2"></line>
+            <path d="M5 3L2 6"></path>
+            <path d="M22 6L19 3"></path>
+          </svg>
+          <span class="session-timer-text"><span class="guest-countdown-timer" id="hero-countdown-timer">00:00:00</span></span>
+        </div>
+
+        <!-- Notification Icon (Soft Circular Button with Red Badge Dot) -->
+        <button type="button" class="home-icon-btn notif-btn notif-circular-btn" id="header-notif-btn" title="Notifications" aria-label="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="notif-badge-dot"></span>
+        </button>
+
+        <!-- User Profile Chip with Cyan/Blue Avatar Circle, Name & Dropdown Arrow -->
+        <div class="home-user-chip-wrapper" id="home-user-chip-wrapper">
+          <!-- Loading skeleton placeholder (prevents flashing wrong state) -->
+          <div class="nav-auth-skeleton" id="nav-auth-skeleton" aria-hidden="true" title="Checking session...">
+            <div class="skeleton-avatar"></div>
+            <div class="skeleton-text"></div>
+          </div>
+
+          <!-- Logged-Out Action Buttons -->
+          <div class="nav-auth-buttons" id="tradexp-navbar-auth-actions" style="display: none;">
+            <button type="button" class="btn-nav-login" id="btn-navbar-login">Log In</button>
+            <button type="button" class="btn-nav-signup" id="btn-navbar-signup">Sign Up</button>
+          </div>
+
+          <!-- Logged-In User Profile Chip -->
+          <div class="home-user-chip" id="home-user-chip" style="display: none;" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" title="Account Menu">
+            <div class="user-avatar-circle" id="home-user-avatar">XP</div>
+            <span class="user-name-text" id="home-user-name">Trader</span>
+            <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          
+          <!-- User Dropdown Popover Menu -->
+          <div class="home-user-popover" id="home-user-popover" role="menu">
+            <div class="popover-user-info">
+              <div class="popover-name" id="popover-full-name">User</div>
+              <div class="popover-email" id="popover-user-email" style="display:none; font-size:0.75rem; color:#64748B; margin-top:2px; word-break:break-all;"></div>
+              <div class="popover-status" id="popover-status">Active</div>
+            </div>
+            <div class="popover-divider"></div>
+            <a href="dashboard.html" class="popover-item auth-protected-link" data-feature="Interactive Academy" role="menuitem">
+              <span>🎓</span> My Dashboard
+            </a>
+            <a href="dashboard.html#profile" class="popover-item auth-protected-link" data-feature="My Profile" role="menuitem">
+              <span>👤</span> My Profile
+            </a>
+            <a href="paper-trading.html" class="popover-item auth-protected-link" data-feature="Paper Simulator" role="menuitem">
+              <span>💼</span> Paper Simulator
+            </a>
+            <div class="popover-divider"></div>
+            <button type="button" class="popover-item logout-item" id="btn-home-logout" role="menuitem">
+              <span>🚪</span> Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Hamburger Button -->
+        <button type="button" class="home-hamburger-btn tradexp-hamburger-btn" id="home-hamburger-btn" aria-label="Toggle mobile menu" data-tradexp-drawer-trigger>
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= SECTION 2 — HERO SECTION ================= -->
+  <section class="home-hero-section" id="hero">
+    <div class="container home-hero-grid">
+      
+      <!-- Left Hero Column -->
+      <div class="hero-text-col">
+        
+        <!-- Small top badge (Phase 1.4) -->
+        <div class="hero-top-badge">
+          <span class="badge-sparkle">✨</span>
+          <span class="badge-text">India's Interactive Stock Market Learning Platform</span>
+        </div>
+
+        <!-- Main Headline (Phase 1.4 Spec) -->
+        <h1 class="hero-main-title">
+          Learn Finance.<br>
+          Experience Markets.<br>
+          <span class="hero-turquoise-accent">Build Real Skills.</span>
+        </h1>
+
+        <!-- Supporting text (Phase 1.4 Spec) -->
+        <p class="hero-lead-text">
+          From your first stock to your first virtual trade — learn by doing.
+        </p>
+
+        <!-- Two main buttons (Phase 1.4 Spec) -->
+        <div class="hero-action-buttons" id="hero-auth-cta-container">
+          <button type="button" class="btn-hero-primary" id="btn-hero-start-learning">
+            <span>Start Learning Free</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+          <button type="button" class="btn-hero-secondary" id="btn-hero-live-demo">
+            <span>Explore Live Demo</span>
+          </button>
+        </div>
+
+        <!-- 3 short platform capabilities below buttons (Phase 1.4) -->
+        <div class="hero-highlights-strip">
+          <div class="highlight-item">
+            <span class="highlight-icon">📚</span>
+            <span class="highlight-label">Structured Learning</span>
+          </div>
+          <div class="highlight-divider"></div>
+          <div class="highlight-item">
+            <span class="highlight-icon">🛡️</span>
+            <span class="highlight-label">Hands-on Practice</span>
+          </div>
+          <div class="highlight-divider"></div>
+          <div class="highlight-item">
+            <span class="highlight-icon">📊</span>
+            <span class="highlight-label">Market Analysis Tools</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Hero Column: Interactive Live Market Command Center (Phase 2) -->
+      <div class="hero-device-col hero-mockup-col" id="hero-device-col">
+        <div class="hero-mockup-wrapper" id="market-terminal">
+          
+          <!-- 3 Floating Interactive Elements surrounding the Command Center (Phase 2.5) -->
+          <a href="dashboard.html" class="hero-floating-card card-learn" aria-label="Go to Learning Academy">
+            <span class="floating-icon">🎓</span>
+            <div class="floating-info">
+              <strong>Interactive Academy</strong>
+              <span>5 Modules &bull; 15 Lessons</span>
+            </div>
+            <span class="floating-arrow">&rarr;</span>
+          </a>
+
+          <a href="paper-trading.html" class="hero-floating-card card-practice" aria-label="Open Virtual Paper Trading">
+            <span class="floating-icon">💼</span>
+            <div class="floating-info">
+              <strong>Virtual Trading</strong>
+              <span>₹10,00,000 Portfolio</span>
+            </div>
+            <span class="floating-arrow">&rarr;</span>
+          </a>
+
+          <a href="research.html" class="hero-floating-card card-markets" aria-label="Open Market Screener">
+            <span class="floating-icon">📈</span>
+            <div class="floating-info">
+              <strong>Live Screener</strong>
+              <span>NSE &amp; BSE Analytics</span>
+            </div>
+            <span class="floating-arrow">&rarr;</span>
+          </a>
+
+          <!-- Large Floating Laptop / Dashboard Glass Window Mockup -->
+          <div class="hero-dashboard-mockup">
+            
+            <!-- Window Titlebar Header (Phase 2.1) -->
+            <div class="mockup-header-bar">
+              <div class="mockup-window-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+              </div>
+              <div class="mockup-title-tab">
+                <span class="tab-live-dot"></span>
+                <span>TradeXP Market Command Center v5.0</span>
+              </div>
+              <div class="mockup-header-stats">
+                <span class="feed-active-pill" id="terminal-feed-pill">ACTIVE FEED</span>
+              </div>
+            </div>
+
+            <!-- Stats Row: Capital & P&L Cards (from approved reference) -->
+            <div class="mockup-stats-row">
+              <div class="mockup-stat-card capital-card">
+                <div class="stat-card-meta">
+                  <span class="stat-card-label">Virtual Capital</span>
+                  <span class="stat-card-badge">₹10L Sandbox</span>
+                </div>
+                <div class="stat-card-val">₹10,00,000</div>
+                <div class="stat-card-sub">Available Trading Balance</div>
+              </div>
+              <div class="mockup-stat-card pnl-card">
+                <div class="stat-card-meta">
+                  <span class="stat-card-label">Today's P&amp;L</span>
+                  <span class="stat-card-trend-badge">+1.25% ▲</span>
+                </div>
+                <div class="stat-card-val text-green">+₹12,450.00</div>
+                <div class="stat-card-sub">Simulated Realized Profit</div>
+              </div>
+            </div>
+
+            <!-- Interactive Lightweight Charts Indian Market Chart Box -->
+            <div class="mockup-chart-box" id="home-market-chart-box">
+              
+              <!-- 1. Quick Instrument Switcher Tabs -->
+              <div class="chart-instruments-bar">
+                <div class="chart-instruments-list" role="tablist" aria-label="Select Indian Market Instrument">
+                  <button type="button" class="inst-tab-btn active" data-symbol="NIFTY" data-name="NIFTY 50" data-exchange="NSE" data-tv="https://www.tradingview.com/symbols/NSE-NIFTY/" role="tab" aria-selected="true">
+                    <span>NIFTY 50</span>
+                    <span class="inst-tab-badge">NSE Index</span>
+                  </button>
+                  <button type="button" class="inst-tab-btn" data-symbol="SENSEX" data-name="SENSEX" data-exchange="BSE" data-tv="https://www.tradingview.com/symbols/BSE-SENSEX/" role="tab" aria-selected="false">
+                    <span>SENSEX</span>
+                    <span class="inst-tab-badge">BSE Index</span>
+                  </button>
+                  <button type="button" class="inst-tab-btn" data-symbol="BANKNIFTY" data-name="BANK NIFTY" data-exchange="NSE" data-tv="https://www.tradingview.com/symbols/NSE-BANKNIFTY/" role="tab" aria-selected="false">
+                    <span>BANK NIFTY</span>
+                    <span class="inst-tab-badge">NSE Index</span>
+                  </button>
+                  <button type="button" class="inst-tab-btn" data-symbol="RELIANCE" data-name="RELIANCE" data-exchange="NSE" data-tv="https://www.tradingview.com/symbols/NSE-RELIANCE/" role="tab" aria-selected="false">
+                    <span>RELIANCE</span>
+                    <span class="inst-tab-badge">Stock</span>
+                  </button>
+                  <button type="button" class="inst-tab-btn" data-symbol="TCS" data-name="TCS" data-exchange="NSE" data-tv="https://www.tradingview.com/symbols/NSE-TCS/" role="tab" aria-selected="false">
+                    <span>TCS</span>
+                    <span class="inst-tab-badge">Stock</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2. Active Instrument Meta, Timeframes & Terminal Link -->
+              <div class="chart-controls-bar">
+                <div class="chart-symbol-status">
+                  <span class="active-symbol-title" id="active-symbol-display">NIFTY 50 (NSE)</span>
+                  <div class="chart-spot-price-box">
+                    <span class="chart-spot-val" id="chart-spot-price">--</span>
+                    <span class="chart-spot-change green" id="chart-spot-change">--</span>
+                  </div>
+                  <span class="data-feed-badge badge-delayed" id="chart-status-badge" title="Data licensing and exchange status">
+                    <span class="data-feed-dot"></span>
+                    <span id="chart-status-text">15-Min Delayed Exchange Data</span>
+                  </span>
+                </div>
+
+                <div class="chart-actions-group">
+                  <!-- Timeframe selector -->
+                  <div class="chart-timeframe-pills" role="group" aria-label="Select Timeframe">
+                    <button type="button" class="chart-tf-btn active" data-range="1D" title="1 Day Intraday (15m candles)">1D</button>
+                    <button type="button" class="chart-tf-btn" data-range="1W" title="1 Week (30m candles)">1W</button>
+                    <button type="button" class="chart-tf-btn" data-range="1M" title="1 Month (Daily candles)">1M</button>
+                    <button type="button" class="chart-tf-btn" data-range="1Y" title="1 Year (Daily candles)">1Y</button>
+                  </div>
+
+                  <!-- External TV Link (For Users Requiring Direct Real-Time Streaming) -->
+                  <a href="https://www.tradingview.com/symbols/NSE-NIFTY/" target="_blank" rel="noopener nofollow" class="btn-external-tv" id="chart-external-tv-link" title="Open Official Symbol Page on TradingView">
+                    <span>View on TV</span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+
+                  <!-- Open Full Chart in Research Terminal -->
+                  <a href="research.html" class="btn-view-terminal" title="Launch Full Terminal with Advanced Technicals">
+                    <span>Terminal</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </a>
+                </div>
+              </div>
+
+              <!-- 3. Interactive Crosshair OHLC + Volume Bar -->
+              <div class="chart-ohlc-strip" id="chart-ohlc-strip" aria-label="Selected Candlestick OHLC">
+                <span class="ohlc-item"><strong class="ohlc-lbl">O:</strong> <span class="ohlc-val" id="ohlc-open">--</span></span>
+                <span class="ohlc-item"><strong class="ohlc-lbl">H:</strong> <span class="ohlc-val" id="ohlc-high">--</span></span>
+                <span class="ohlc-item"><strong class="ohlc-lbl">L:</strong> <span class="ohlc-val" id="ohlc-low">--</span></span>
+                <span class="ohlc-item"><strong class="ohlc-lbl">C:</strong> <span class="ohlc-val text-green" id="ohlc-close">--</span></span>
+                <span class="ohlc-item"><strong class="ohlc-lbl">Vol:</strong> <span class="ohlc-val" id="ohlc-vol">--</span></span>
+                <span class="ohlc-item" style="margin-left: auto; color: var(--home-text-muted);"><span id="ohlc-time">--</span></span>
+              </div>
+
+              <!-- 4. Chart Viewport with Skeleton Loader and Lightweight Charts Mount -->
+              <div class="tv-chart-viewport" id="tv-viewport">
+                <!-- Skeleton / Loading Indicator -->
+                <div class="chart-loading-overlay" id="chart-loader">
+                  <div class="chart-spinner"></div>
+                  <span>Loading Indian Market OHLC Data...</span>
+                </div>
+
+                <!-- Error State Fallback -->
+                <div class="chart-error-state" id="chart-error" style="display: none;">
+                  <p id="chart-error-msg">⚠️ Unable to load live market feed. Please check your internet connection.</p>
+                  <button type="button" class="btn-chart-retry" id="btn-chart-retry">Retry Chart</button>
+                </div>
+
+                <!-- TradingView Lightweight Charts Mount Point (Canvas) -->
+                <div id="tradexp_lightweight_chart" class="tv-lightweight-chart-embed"></div>
+              </div>
+
+              <!-- 5. Attribution, Licensing & Last-Updated Notice -->
+              <div class="tv-attribution-strip">
+                <span id="chart-attribution-note">Authorized exchange feeds via TradeXP API &bull; 15-Min Delayed / EOD</span>
+                <span id="chart-last-updated-text">Last Updated: --</span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SECTION 3 — MARKET OVERVIEW BAR ================= -->
+  <section class="home-market-bar-section" aria-label="Market Overview">
+    <div class="container">
+      <div class="market-bar-scroll-wrap">
+        
+        <!-- Card 1: Market Overview Info Card -->
+        <div class="market-stat-card overview-card">
+          <div class="market-overview-head">
+            <span class="market-live-dot"></span>
+            <span class="market-overview-title">Market Overview</span>
+          </div>
+          <div class="market-overview-status">NSE / BSE &bull; Open</div>
+          <div class="market-overview-sub">Real-Time Simulation Feeds</div>
+        </div>
+
+        <!-- Card 2: Nifty 50 -->
+        <div class="market-stat-card">
+          <div class="card-ticker-row">
+            <span class="ticker-badge">NIFTY 50</span>
+            <span class="ticker-badge-pill pill-green">+0.53% ▲</span>
+          </div>
+          <div class="card-ticker-price">24,350.60</div>
+          <div class="card-ticker-change green">+128.40 Today</div>
+        </div>
+
+        <!-- Card 3: Sensex -->
+        <div class="market-stat-card">
+          <div class="card-ticker-row">
+            <span class="ticker-badge">SENSEX</span>
+            <span class="ticker-badge-pill pill-green">+0.48% ▲</span>
+          </div>
+          <div class="card-ticker-price">80,120.45</div>
+          <div class="card-ticker-change green">+380.20 Today</div>
+        </div>
+
+        <!-- Card 4: Bank Nifty -->
+        <div class="market-stat-card">
+          <div class="card-ticker-row">
+            <span class="ticker-badge">BANK NIFTY</span>
+            <span class="ticker-badge-pill pill-green">+0.47% ▲</span>
+          </div>
+          <div class="card-ticker-price">51,780.10</div>
+          <div class="card-ticker-change green">+245.50 Today</div>
+        </div>
+
+        <!-- Card 5: India VIX -->
+        <div class="market-stat-card">
+          <div class="card-ticker-row">
+            <span class="ticker-badge">INDIA VIX</span>
+            <span class="ticker-badge-pill pill-purple">-2.94% ▼</span>
+          </div>
+          <div class="card-ticker-price">13.85</div>
+          <div class="card-ticker-change purple">-0.42 Low Volatility</div>
+        </div>
+
+        <!-- Card 6: View Markets Action Button -->
+        <a href="research.html" class="market-view-all-btn">
+          <span>View Markets</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 3.5 — SIMPLE 3-STEP JOURNEY (HOW TRADEXP WORKS) ================= -->
+  <section class="home-journey-section" id="how-tradexp-works" aria-label="How TradeXP Works">
+    <div class="container">
+      
+      <!-- Section Header -->
+      <div class="journey-header text-center">
+        <div class="journey-tag-pill">SIMPLE 3-STEP JOURNEY</div>
+        <h2 class="journey-main-title">How TradeXP Works</h2>
+        <p class="journey-subtitle">
+          From zero knowledge to confident execution in three simple steps.
+        </p>
+      </div>
+
+      <!-- 3 Steps Grid -->
+      <div class="journey-steps-grid">
+        
+        <!-- Step 1: Learn -->
+        <div class="journey-step-card step-card-learn">
+          <div class="step-card-top">
+            <span class="step-card-num">01</span>
+            <div class="step-badge-pill pill-purple">STEP 01</div>
+          </div>
+          <div class="step-card-body">
+            <h3 class="step-card-title">1. Learn</h3>
+            <p class="step-card-desc">
+              Master stock market fundamentals through colorful, bite-sized chapters, real-world Indian company analogies, and interactive quizzes.
+            </p>
+          </div>
+          <div class="step-card-footer">
+            <a href="dashboard.html" class="step-action-link link-purple">
+              <span>Explore Academy Lessons</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 2: Explore -->
+        <div class="journey-step-card step-card-explore">
+          <div class="step-card-top">
+            <span class="step-card-num">02</span>
+            <div class="step-badge-pill pill-teal">STEP 02</div>
+          </div>
+          <div class="step-card-body">
+            <h3 class="step-card-title">2. Explore</h3>
+            <p class="step-card-desc">
+              Analyze India's top 10 listed equities including Reliance, TCS, and HDFC Bank with TradingView candlestick charts and key valuation ratios.
+            </p>
+          </div>
+          <div class="step-card-footer">
+            <a href="research.html" class="step-action-link link-teal">
+              <span>Open Research Terminal</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 3: Practice -->
+        <div class="journey-step-card step-card-practice">
+          <div class="step-card-top">
+            <span class="step-card-num">03</span>
+            <div class="step-badge-pill pill-emerald">STEP 03</div>
+          </div>
+          <div class="step-card-body">
+            <h3 class="step-card-title">3. Practice</h3>
+            <p class="step-card-desc">
+              Build conviction by executing simulated market and limit orders with ₹10,00,000 in virtual sandbox capital before ever risking real money.
+            </p>
+          </div>
+          <div class="step-card-footer">
+            <a href="paper-trading.html" class="step-action-link link-emerald">
+              <span>Launch Paper Simulator</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SECTION 4 — EXPLORE TRADEXP SECTION ================= -->
+  <section class="home-explore-section" id="explore-tradexp">
+    <div class="container">
+      
+      <!-- Section Title & Subtitle -->
+      <div class="explore-header text-center">
+        <div class="explore-tag-pill">Explore TradeXP</div>
+        <h2 class="explore-main-title">Explore TradeXP</h2>
+        <p class="explore-subtitle">
+          Everything you need to master the Indian stock market — interactive, gamified, and completely risk-free.
+        </p>
+      </div>
+
+      <!-- 5 Colorful Feature Cards Grid -->
+      <div class="explore-cards-grid">
+        
+        <!-- Card 1: Learn Trading -->
+        <div class="explore-card pastel-purple">
+          <span class="explore-badge badge-purple">ACADEMY</span>
+          <div class="explore-card-illu">
+            <img src="assets/card_learn.png" alt="Learn Trading with Stock Market Academy" width="160" height="104" loading="lazy">
+          </div>
+          <h3 class="explore-card-title">Learn Trading</h3>
+          <div class="card-wave-bg wave-purple" aria-hidden="true">
+            <svg viewBox="0 0 200 80" fill="none" preserveAspectRatio="none">
+              <path d="M0 40 C60 15, 140 60, 200 25 L200 80 L0 80 Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <a href="dashboard.html" class="explore-card-btn btn-gradient-purple" title="Start Learning with TradeXP Academy">
+            <span>Start Learning</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+        </div>
+
+        <!-- Card 2: Explore Markets -->
+        <div class="explore-card pastel-mint">
+          <span class="explore-badge badge-mint">TERMINAL</span>
+          <div class="explore-card-illu">
+            <img src="assets/card_markets.png" alt="Explore Indian Stock Markets Terminal" width="170" height="106" loading="lazy">
+          </div>
+          <h3 class="explore-card-title">Explore Markets</h3>
+          <div class="card-wave-bg wave-mint" aria-hidden="true">
+            <svg viewBox="0 0 200 80" fill="none" preserveAspectRatio="none">
+              <path d="M0 45 C70 20, 130 55, 200 30 L200 80 L0 80 Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <a href="research.html" class="explore-card-btn btn-gradient-teal" title="Explore Stocks in Research Terminal">
+            <span>Explore Stocks</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+        </div>
+
+        <!-- Card 3: Practice Trading -->
+        <div class="explore-card pastel-emerald">
+          <span class="explore-badge badge-emerald">SIMULATOR</span>
+          <div class="explore-card-illu">
+            <img src="assets/card_practice.png" alt="Practice Trading Risk-Free Simulator" width="170" height="104" loading="lazy">
+          </div>
+          <h3 class="explore-card-title">Practice Trading</h3>
+          <div class="card-wave-bg wave-emerald" aria-hidden="true">
+            <svg viewBox="0 0 200 80" fill="none" preserveAspectRatio="none">
+              <path d="M0 35 C80 55, 140 15, 200 35 L200 80 L0 80 Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <a href="paper-trading.html" class="explore-card-btn btn-gradient-emerald" title="Practice Trading with Virtual Capital">
+            <span>Practice Now</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+        </div>
+
+        <!-- Card 4: Ask AI Mentor -->
+        <div class="explore-card pastel-sky">
+          <span class="explore-badge badge-sky">24/7 AI</span>
+          <div class="explore-card-illu">
+            <img src="assets/card_mentor.png" alt="Ask AI Market Mentor" width="167" height="108" loading="lazy">
+          </div>
+          <h3 class="explore-card-title">Ask AI Mentor</h3>
+          <div class="card-wave-bg wave-sky" aria-hidden="true">
+            <svg viewBox="0 0 200 80" fill="none" preserveAspectRatio="none">
+              <path d="M0 45 C50 15, 130 65, 200 25 L200 80 L0 80 Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <a href="ai.html" class="explore-card-btn btn-gradient-blue" title="Ask Questions to TradeXP AI Mentor">
+            <span>Ask Question</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+        </div>
+
+        <!-- Card 5: Free Learning Hub -->
+        <div class="explore-card pastel-amber">
+          <span class="explore-badge badge-amber">MEDIA HUB</span>
+          <div class="explore-card-illu">
+            <img src="assets/card_hub.png" alt="Free Stock Market Learning Hub" width="168" height="108" loading="lazy">
+          </div>
+          <h3 class="explore-card-title">Free Learning Hub</h3>
+          <div class="card-wave-bg wave-amber" aria-hidden="true">
+            <svg viewBox="0 0 200 80" fill="none" preserveAspectRatio="none">
+              <path d="M0 30 C70 60, 130 20, 200 40 L200 80 L0 80 Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <a href="hub.html" class="explore-card-btn btn-gradient-orange" title="Browse Free Curated Learning Hub">
+            <span>Browse Hub</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= FINAL CALL TO ACTION ================= -->
+  <section class="cta" id="cta" style="padding-bottom: 70px;">
+    <div class="container">
+      <div class="cta-card">
+        <h2 class="cta-title">Your Trading Journey Starts Today</h2>
+        <p class="cta-subtitle">
+          Learn market fundamentals, analyze real-time charts, and practice risk-free with virtual capital.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+          <a href="dashboard.html" class="btn-hero-primary" style="padding: 14px 32px; font-size: 1.05rem;">
+            <span>Start Learning Free</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CLEAN MINIMAL FINTECH FOOTER ================= -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      
+      <!-- Top 4-Column Grid -->
+      <div class="footer-grid">
+        
+        <!-- Column 1: TradeXP Brand, Description, Made in India, Socials -->
+        <div class="footer-brand">
+          <a href="index.html" class="footer-brand-logo" aria-label="TradeXP Home">
+            <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="38" height="32">
+            <span>Trade<span style="color: #12BFA5;">XP</span></span>
+          </a>
+          <p class="footer-brand-desc">
+            An Indian financial education platform helping beginners learn about markets and practice trading through interactive tools.
+          </p>
+          <div class="footer-made-in-india-pill">
+            <span class="flag-icon" aria-hidden="true">🇮🇳</span>
+            <span>Made in India</span>
+          </div>
+          <div class="footer-social-strip" aria-label="TradeXP Social Communities">
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-youtube" aria-label="YouTube" title="YouTube">
+              <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-linkedin" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+            </a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-github" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-instagram" aria-label="Instagram" title="Instagram">
+              <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Platform & Learning -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            <span>Platform &amp; Learning</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="paper-trading.html">
+                <span>Trading Simulator</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="dashboard.html">
+                <span>Learning Academy</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="ai.html">
+                <span>AI Learning Assistant</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="research.html">
+                <span>Market Research</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="hub.html">
+                <span>Stock Market Basics</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="assessment.html">
+                <span>Quizzes &amp; Assessments</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 3: About TradeXP -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>About TradeXP</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="about.html">
+                <span>About Us</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#mission-vision">
+                <span>Our Mission &amp; Vision</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#team">
+                <span>Meet Our Team</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#mentor">
+                <span>Project Mentor</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#roadmap">
+                <span>Product Roadmap</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Support & Trust -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+            <span>Support &amp; Trust</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="contact.html">
+                <span>Contact Us</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="contact.html?type=feedback">
+                <span>Feedback &amp; Suggestions</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="privacy.html">
+                <span>Privacy Policy</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="terms.html">
+                <span>Terms of Use</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="risk-disclosure.html">
+                <span>Risk Disclosure</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Educational Notice & Risk Disclaimer Card (Task 5 - Exact Reference Format) -->
+      <div class="footer-educational-card">
+        <div class="educational-badge-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+        <div class="educational-card-text">
+          <strong>Educational Platform Only</strong>
+          <span class="educational-divider">|</span>
+          <span>TradeXP is an educational platform, not a SEBI-registered broker or investment adviser. Trading simulations use virtual funds and do not involve real securities transactions. Content is provided for educational purposes and is not personalized investment advice.</span>
+        </div>
+      </div>
+
+      <!-- Bottom Bar (Task 6 - Exact Copyright & Made in India) -->
+      <div class="footer-bottom-flex">
+        <div class="footer-copyright-text">
+          &copy; 2026 TradeXP. All rights reserved.
+        </div>
+        <div class="footer-made-with">
+          Made with <span style="color: #EF4444;" aria-label="love">❤️</span> in India 🇮🇳
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="app.js?v=2.3"></script>
+  <script src="sidebar-nav.js?v=2.3"></script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Header scroll effect
+      const header = document.getElementById('home-header');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 40) {
+          header.classList.add('is-scrolled');
+        } else {
+          header.classList.remove('is-scrolled');
+        }
+      });
+
+      // 2. Intercept protected feature links for unauthenticated users
+      if (window.TradeXPAuth) {
+        document.querySelectorAll('.auth-protected-link, .explore-card-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            if (!window.TradeXPAuth.isLoggedIn()) {
+              e.preventDefault();
+              const feature = btn.getAttribute('data-feature') || btn.textContent.trim() || 'Protected Module';
+              const targetUrl = btn.getAttribute('href') || 'dashboard.html';
+              window.TradeXPAuth.openLoginDrawer({ featureName: feature, returnUrl: targetUrl });
+            }
+          });
+        });
+
+        // Auto-open login drawer if url param ?auth=1
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('auth') === '1' && !window.TradeXPAuth.isLoggedIn()) {
+          window.TradeXPAuth.openLoginDrawer({ featureName: 'TradeXP Student Portal' });
+        }
+      }
+
+      // ================= 5. TRADINGVIEW LIGHTWEIGHT CHARTS (OPEN SOURCE) =================
+      let lwChart = null;
+      let candleSeries = null;
+      let volumeSeries = null;
+      let currentSymbol = 'NIFTY';
+      let currentRange = '1D';
+
+      const chartLoader = document.getElementById('chart-loader');
+      const chartError = document.getElementById('chart-error');
+      const chartErrorMsg = document.getElementById('chart-error-msg');
+      const activeSymbolDisplay = document.getElementById('active-symbol-display');
+      const spotPriceEl = document.getElementById('chart-spot-price');
+      const spotChangeEl = document.getElementById('chart-spot-change');
+      const statusBadge = document.getElementById('chart-status-badge');
+      const statusText = document.getElementById('chart-status-text');
+      const tvExternalLink = document.getElementById('chart-external-tv-link');
+      const attributionNote = document.getElementById('chart-attribution-note');
+      const lastUpdatedText = document.getElementById('chart-last-updated-text');
+      const instBtns = document.querySelectorAll('.inst-tab-btn');
+      const tfBtns = document.querySelectorAll('.chart-tf-btn');
+
+      // OHLC Tooltip fields
+      const elO = document.getElementById('ohlc-open');
+      const elH = document.getElementById('ohlc-high');
+      const elL = document.getElementById('ohlc-low');
+      const elC = document.getElementById('ohlc-close');
+      const elV = document.getElementById('ohlc-vol');
+      const elT = document.getElementById('ohlc-time');
+
+      function initLightweightChart() {
+        const container = document.getElementById('tradexp_lightweight_chart');
+        if (!container || !window.LightweightCharts) return;
+
+        container.innerHTML = '';
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+        lwChart = window.LightweightCharts.createChart(container, {
+          width: container.clientWidth || 600,
+          height: container.clientHeight || 360,
+          layout: {
+            background: { type: 'solid', color: isDark ? '#0D111E' : '#FFFFFF' },
+            textColor: isDark ? '#94A3B8' : '#475569',
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            fontSize: 11
+          },
+          grid: {
+            vertLines: { color: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.6)' },
+            horzLines: { color: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.6)' }
+          },
+          crosshair: {
+            vertLine: { color: '#6956F5', width: 1, style: 2 },
+            horzLine: { color: '#6956F5', width: 1, style: 2 }
+          },
+          rightPriceScale: {
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.9)',
+            scaleMargins: { top: 0.1, bottom: 0.22 }
+          },
+          timeScale: {
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.9)',
+            timeVisible: true,
+            secondsVisible: false
+          },
+          handleScroll: { mouseWheel: true, pressedMouseMove: true },
+          handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }
+        });
+
+        candleSeries = lwChart.addCandlestickSeries({
+          upColor: '#10B981',
+          downColor: '#EF4444',
+          borderVisible: false,
+          wickUpColor: '#10B981',
+          wickDownColor: '#EF4444'
+        });
+
+        volumeSeries = lwChart.addHistogramSeries({
+          priceFormat: { type: 'volume' },
+          priceScaleId: '',
+          scaleMargins: { top: 0.82, bottom: 0 }
+        });
+
+        // Crosshair Hover listener to update OHLC readouts
+        lwChart.subscribeCrosshairMove(param => {
+          if (!param || !param.time || !param.seriesData) return;
+          const cData = param.seriesData.get(candleSeries);
+          if (cData) {
+            updateOHLCReadout(cData, param.time);
+          }
+          const vData = param.seriesData.get(volumeSeries);
+          if (vData && elV) {
+            const v = vData.value;
+            elV.textContent = v >= 10000000 ? (v / 10000000).toFixed(2) + ' Cr' : v >= 100000 ? (v / 100000).toFixed(2) + ' L' : v.toLocaleString('en-IN');
+          }
+        });
+
+        // ResizeObserver for responsive resizing
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(entries => {
+            if (!entries || entries.length === 0 || !entries[0].contentRect) return;
+            const w = entries[0].contentRect.width;
+            const h = entries[0].contentRect.height;
+            if (w > 0 && h > 0 && lwChart) {
+              lwChart.applyOptions({ width: w, height: h });
+            }
+          });
+          ro.observe(container);
+        }
+      }
+
+      function updateChartTheme() {
+        if (!lwChart) return;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        lwChart.applyOptions({
+          layout: {
+            background: { type: 'solid', color: isDark ? '#0D111E' : '#FFFFFF' },
+            textColor: isDark ? '#94A3B8' : '#475569'
+          },
+          grid: {
+            vertLines: { color: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.6)' },
+            horzLines: { color: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.6)' }
+          },
+          rightPriceScale: {
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.9)'
+          },
+          timeScale: {
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.9)'
+          }
+        });
+      }
+      window.addEventListener('tradexp:themechange', updateChartTheme);
+
+      function updateOHLCReadout(candle, timeUnix) {
+        if (!candle) return;
+        if (elO) elO.textContent = '₹' + candle.open.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        if (elH) elH.textContent = '₹' + candle.high.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        if (elL) elL.textContent = '₹' + candle.low.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        if (elC) {
+          elC.textContent = '₹' + candle.close.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+          elC.className = 'ohlc-val ' + (candle.close >= candle.open ? 'text-green' : 'text-red');
+        }
+        if (elT && timeUnix) {
+          const d = new Date(timeUnix * 1000);
+          elT.textContent = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        }
+      }
+
+      async function loadChartData(symbol, range) {
+        currentSymbol = symbol || currentSymbol;
+        currentRange = range || currentRange;
+
+        if (chartLoader) chartLoader.style.display = 'flex';
+        if (chartError) chartError.style.display = 'none';
+
+        try {
+          // Attempt fetch from serverless API route
+          let res = await fetch(`/api/chart-data?symbol=${encodeURIComponent(currentSymbol)}&range=${encodeURIComponent(currentRange)}`);
+          let data;
+          
+          if (res.ok) {
+            data = await res.json();
+          } else {
+            // Local fallback / synthetic fallback generator if API route unavailable
+            data = generateLocalFallback(currentSymbol, currentRange);
+          }
+
+          renderChartData(data);
+        } catch (err) {
+          console.warn('Network issue fetching /api/chart-data, using educational demo fallback:', err);
+          const fallbackData = generateLocalFallback(currentSymbol, currentRange);
+          renderChartData(fallbackData);
+        } finally {
+          if (chartLoader) chartLoader.style.display = 'none';
+        }
+      }
+
+      function renderChartData(data) {
+        if (!data || !data.candles || data.candles.length === 0) {
+          if (chartError) {
+            chartError.style.display = 'flex';
+            if (chartErrorMsg) chartErrorMsg.textContent = 'No OHLC candle data available for this range.';
+          }
+          return;
+        }
+
+        if (!lwChart) {
+          initLightweightChart();
+        }
+
+        // Set series data
+        candleSeries.setData(data.candles);
+        if (volumeSeries && data.volumes) {
+          volumeSeries.setData(data.volumes);
+        }
+
+        lwChart.timeScale().fitContent();
+
+        // Update header & badges
+        const inst = data.instrument || {};
+        if (activeSymbolDisplay) {
+          activeSymbolDisplay.textContent = `${inst.name || currentSymbol} (${inst.exchange || 'NSE'})`;
+        }
+
+        if (spotPriceEl && data.currentPrice) {
+          spotPriceEl.textContent = '₹' + data.currentPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        }
+
+        if (spotChangeEl) {
+          const isUp = (data.change || 0) >= 0;
+          spotChangeEl.textContent = `${isUp ? '+' : ''}${data.change} (${isUp ? '+' : ''}${data.changePercent}%)`;
+          spotChangeEl.className = 'chart-spot-change ' + (isUp ? 'green' : 'red');
+        }
+
+        // Update Data Status badge based on authorization / type (Phase 2.3)
+        if (statusBadge && statusText) {
+          if (data.isDemo || data.status === 'demo_fallback') {
+            statusBadge.className = 'data-feed-badge badge-demo';
+            statusText.textContent = 'DEMO MARKET DATA — NOT LIVE';
+          } else {
+            statusBadge.className = 'data-feed-badge ' + (
+              data.dataType === 'delayed_historical' ? 'badge-delayed' :
+              data.dataType === 'eod_historical' ? 'badge-eod' : 'badge-demo'
+            );
+            statusText.textContent = data.dataStatusLabel || '15-Min Delayed Exchange Data';
+          }
+        }
+
+        // Update TradingView external link
+        if (tvExternalLink && inst.externalTradingViewUrl) {
+          tvExternalLink.href = inst.externalTradingViewUrl;
+        }
+
+        // Attribution note
+        if (attributionNote) {
+          attributionNote.textContent = data.attribution || 'Data provided via TradeXP Engine. Authorized delayed/EOD feeds.';
+        }
+
+        // Last updated text in IST
+        if (lastUpdatedText && data.lastUpdated) {
+          const dt = new Date(data.lastUpdated);
+          lastUpdatedText.textContent = 'Updated: ' + dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' IST';
+        }
+
+        // Set initial OHLC to the latest candle
+        const latest = data.candles[data.candles.length - 1];
+        updateOHLCReadout(latest, latest.time);
+      }
+
+      function generateLocalFallback(symbol, range) {
+        const basePrices = {
+          'NIFTY': 23053.10,
+          'SENSEX': 74459.50,
+          'BANKNIFTY': 54686.90,
+          'RELIANCE': 1164.90,
+          'TCS': 2502.60
+        };
+        const base = basePrices[symbol] || 2450.00;
+        const count = range === '1D' ? 26 : range === '1W' ? 50 : 30;
+        const step = range === '1D' ? 900 : range === '1W' ? 1800 : 86400;
+        const now = Math.floor(Date.now() / 1000);
+        const candles = [];
+        const volumes = [];
+        let p = base * 0.98;
+
+        for (let i = count; i >= 0; i--) {
+          const t = now - (i * step);
+          const drift = Math.sin(i * 0.3) * (base * 0.004) + (((i % 5) - 2) * (base * 0.002));
+          const o = parseFloat(p.toFixed(2));
+          const c = parseFloat((p + drift).toFixed(2));
+          const h = parseFloat((Math.max(o, c) + Math.abs(drift * 0.4) + base * 0.001).toFixed(2));
+          const l = parseFloat((Math.min(o, c) - Math.abs(drift * 0.4) - base * 0.001).toFixed(2));
+          const v = Math.floor(40000 + (i * 1423) % 90000);
+          p = c;
+
+          candles.push({ time: t, open: o, high: h, low: l, close: c });
+          volumes.push({ time: t, value: v, color: c >= o ? 'rgba(16, 185, 129, 0.45)' : 'rgba(239, 68, 68, 0.45)' });
+        }
+
+        const latest = candles[candles.length - 1];
+        const first = candles[0];
+        const chg = parseFloat((latest.close - first.close).toFixed(2));
+        const chgPct = parseFloat(((chg / first.close) * 100).toFixed(2));
+
+        return {
+          status: 'demo_fallback',
+          isDemo: true,
+          dataType: 'simulated_educational',
+          dataStatusLabel: 'Educational Simulation Data (Synthetic)',
+          instrument: {
+            name: symbol === 'NIFTY' ? 'NIFTY 50' : symbol === 'BANKNIFTY' ? 'BANK NIFTY' : symbol,
+            exchange: symbol === 'SENSEX' ? 'BSE' : 'NSE',
+            externalTradingViewUrl: `https://www.tradingview.com/symbols/${symbol === 'SENSEX' ? 'BSE-SENSEX' : 'NSE-' + symbol}/`
+          },
+          currentPrice: latest.close,
+          change: chg,
+          changePercent: chgPct,
+          lastUpdated: new Date().toISOString(),
+          candles,
+          volumes,
+          attribution: 'Notice: Displaying labeled Educational Demo Synthetic Data. Live exchange connectivity is unavailable for this request. Data is strictly for risk-free simulation.'
+        };
+      }
+
+      // Initial chart mount with default instrument: NIFTY 50
+      loadChartData(currentSymbol, currentRange);
+
+      // Instrument Tab Switching (Nifty 50, Sensex, Bank Nifty, Reliance, TCS)
+      instBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sym = btn.getAttribute('data-symbol');
+          const tvUrl = btn.getAttribute('data-tv');
+          if (!sym) return;
+
+          instBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+
+          if (tvExternalLink && tvUrl) {
+            tvExternalLink.href = tvUrl;
+          }
+
+          loadChartData(sym, currentRange);
+        });
+      });
+
+      // Timeframe Range Switching (1D, 1W, 1M, 1Y)
+      tfBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = btn.getAttribute('data-range');
+          if (!r) return;
+
+          tfBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          loadChartData(currentSymbol, r);
+        });
+      });
+
+      // Retry Button Handler
+      const retryBtn = document.getElementById('btn-chart-retry');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          loadChartData(currentSymbol, currentRange);
+        });
+      }
+
+      // Explore navigation dropdown toggle (Phase 1.3)
+      const exploreBtn = document.getElementById('explore-nav-btn');
+      const exploreWrap = document.getElementById('explore-nav-wrap');
+      if (exploreBtn && exploreWrap) {
+        exploreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = exploreWrap.classList.toggle('active');
+          exploreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', (e) => {
+          if (!exploreWrap.contains(e.target)) {
+            exploreWrap.classList.remove('active');
+            exploreBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // Live demo CTA smooth scroll (Phase 1.4)
+      const btnLiveDemo = document.getElementById('btn-hero-live-demo');
+      if (btnLiveDemo) {
+        btnLiveDemo.addEventListener('click', () => {
+          const term = document.getElementById('market-terminal') || document.getElementById('hero-device-col');
+          if (term) {
+            term.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            term.classList.add('terminal-focus-pulse');
+            setTimeout(() => term.classList.remove('terminal-focus-pulse'), 1600);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

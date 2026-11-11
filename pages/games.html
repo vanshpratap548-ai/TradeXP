@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeXP Trading Games - Play & Learn Stock Market</title>
+  <meta name="description" content="Play interactive trading games on TradeXP. Guess the trend, identify candlestick patterns, place support lines, and build a ₹1,00,000 virtual portfolio.">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="auth.css?v=3.0">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.6">
+  <link rel="stylesheet" href="games.css?v=2.6">
+
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=3.0"></script>
+  <script src="auth.js?v=3.0"></script>
+</head>
+<body class="games-body">
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <nav class="navbar scrolled">
+    <div class="container navbar-container">
+      <div class="logo-group">
+        <a href="dashboard.html" class="logo">
+          <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="34" height="28">
+          TradeXP
+        </a>
+        <span class="nav-divider"></span>
+        <span class="nav-subtitle">Trading Games Hub</span>
+      </div>
+
+      <div class="nav-actions-wrapper">
+        <div class="nav-status-item xp-indicator">
+          <span class="status-icon">🏆</span>
+          <span class="status-value" id="top-xp-val">350 XP</span>
+        </div>
+        <div class="nav-status-item streak-indicator">
+          <span class="status-icon">🔥</span>
+          <span class="status-value" id="top-streak-val">3 Days</span>
+        </div>
+        
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+
+        <a href="dashboard.html" class="btn btn-secondary header-exit-btn">Exit Hub</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= GAMES DASHBOARD WORKSPACE ================= -->
+  <main class="games-dashboard-container">
+    <div class="games-hero-section">
+      <h2>Learn Trading by Playing Games 🎮</h2>
+      <p>Master technical charts, identify candlestick patterns, place support lines, and build virtual portfolios risk-free while earning XP rewards!</p>
+    </div>
+
+    <!-- Games grid -->
+    <div class="games-grid">
+      
+      <!-- Game 1 Card -->
+      <div class="game-card glass-panel" id="card-game-trend">
+        <div class="game-card-icon">📈</div>
+        <div class="game-card-details">
+          <span class="reward-tag">+20 XP</span>
+          <h3>Guess the Trend</h3>
+          <p>Examine historical price wiggles and predict the next direction (Bullish, Bearish, or Sideways).</p>
+          <button class="btn btn-primary play-game-btn" data-game="trend">Play Now</button>
+        </div>
+      </div>
+
+      <!-- Game 2 Card -->
+      <div class="game-card glass-panel" id="card-game-candle">
+        <div class="game-card-icon">🕯️</div>
+        <div class="game-card-details">
+          <span class="reward-tag">+20 XP</span>
+          <h3>Candlestick Master</h3>
+          <p>Identify hammer wicks, dojis, morning stars, and engulfing signals to decode buyer-seller psychology.</p>
+          <button class="btn btn-primary play-game-btn" data-game="candle">Play Now</button>
+        </div>
+      </div>
+
+      <!-- Game 3 Card -->
+      <div class="game-card glass-panel" id="card-game-sr">
+        <div class="game-card-icon">📊</div>
+        <div class="game-card-details">
+          <span class="reward-tag">+30 XP</span>
+          <h3>S&R Chart Challenge</h3>
+          <p>Click directly on historical charts to place Support Floors and Resistance Ceilings. Score your accuracy!</p>
+          <button class="btn btn-primary play-game-btn" data-game="sr">Play Now</button>
+        </div>
+      </div>
+
+      <!-- Game 4 Card -->
+      <div class="game-card glass-panel" id="card-game-portfolio">
+        <div class="game-card-icon">💼</div>
+        <div class="game-card-details">
+          <span class="reward-tag">Ranked</span>
+          <h3>Portfolio Builder</h3>
+          <p>Start with a virtual balance of ₹1,00,000. Buy and sell top Indian shares and monitor your active P&L.</p>
+          <button class="btn btn-primary play-game-btn" data-game="portfolio">Play Now</button>
+        </div>
+      </div>
+
+      <!-- Game 5 Card -->
+      <div class="game-card glass-panel" id="card-game-quiz">
+        <div class="game-card-icon">⚡</div>
+        <div class="game-card-details">
+          <span class="reward-tag">Timed</span>
+          <h3>Market Quiz Arena</h3>
+          <p>Race against a 15-second countdown timer. Answer financial trivia correctly to maintain your streak.</p>
+          <button class="btn btn-primary play-game-btn" data-game="quiz">Play Now</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ================================================================
+       GAME OVERLAYS / MODALS
+  ================================================================ -->
+
+  <!-- GAME 1: GUESS THE TREND -->
+  <div class="game-overlay-modal" id="overlay-game-trend">
+    <div class="game-modal-content glass-panel">
+      <div class="modal-header">
+        <h3>Guess The Trend 📈</h3>
+        <button class="close-modal-btn" data-close="trend">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="game-instructions">Examine the price chart below. Will the next trend break out (Bullish), collapse (Bearish), or consolidate (Sideways)?</p>
+        
+        <div class="chart-display-container">
+          <svg class="game-chart-svg" id="trend-chart-svg" viewBox="0 0 400 180">
+            <!-- SVG Price Line -->
+          </svg>
+        </div>
+
+        <div class="guess-options-row">
+          <button class="guess-btn" data-guess="bullish">Bullish 📈</button>
+          <button class="guess-btn" data-guess="bearish">Bearish 📉</button>
+          <button class="guess-btn" data-guess="sideways">Sideways ➡️</button>
+        </div>
+
+        <div class="feedback-result-block" id="trend-feedback" style="display: none;">
+          <div class="feedback-status-title">Correct! +20 XP</div>
+          <p class="feedback-text">The chart displays a clear Ascending Triangle pattern, which is traditionally a bullish continuation signal. Buyers are aggressively support-bouncing the price higher against a flat resistance ceiling!</p>
+          <button class="btn btn-secondary next-game-turn-btn" id="next-trend-btn">Next Chart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 2: CANDLESTICK MASTER -->
+  <div class="game-overlay-modal" id="overlay-game-candle">
+    <div class="game-modal-content glass-panel">
+      <div class="modal-header">
+        <h3>Candlestick Master 🕯️</h3>
+        <button class="close-modal-btn" data-close="candle">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="game-instructions">Identify the highlighted candlestick pattern shown below:</p>
+        
+        <div class="candle-chart-box">
+          <svg class="candle-illustration-svg" viewBox="0 0 200 150" id="candle-svg-element">
+            <!-- Illustrated candlestick components loaded dynamically -->
+          </svg>
+        </div>
+
+        <div class="guess-options-row candle-options-grid" id="candle-options-container">
+          <!-- Loaded dynamically -->
+        </div>
+
+        <div class="feedback-result-block" id="candle-feedback" style="display: none;">
+          <div class="feedback-status-title">Correct! +20 XP</div>
+          <p class="feedback-text">That is a Hammer pattern. It shows a long lower shadow/wick (indicating sellers pushed prices down significantly during the session) but buyers rejected the low and pushed the price back up near the open.</p>
+          <button class="btn btn-secondary next-game-turn-btn" id="next-candle-btn">Next Pattern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 3: SUPPORT & RESISTANCE CHALLENGE -->
+  <div class="game-overlay-modal" id="overlay-game-sr">
+    <div class="game-modal-content glass-panel">
+      <div class="modal-header">
+        <h3>Support & Resistance Chart Challenge 📊</h3>
+        <button class="close-modal-btn" data-close="sr">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="game-instructions">Tap on the chart peaks/valleys to draw your Support (Floor) and Resistance (Ceiling) lines. Click submit to calculate accuracy score!</p>
+        
+        <div class="sr-canvas-wrapper" id="sr-canvas-wrapper">
+          <svg class="sr-chart-svg" id="sr-chart-svg" viewBox="0 0 450 200">
+            <!-- Dynamic Chart Path -->
+          </svg>
+          <!-- Interactive lines overlayed programmatically -->
+          <div class="sr-line support-line" id="drawn-support-line" style="display: none;"><span>SUPPORT FLOOR</span></div>
+          <div class="sr-line resistance-line" id="drawn-resistance-line" style="display: none;"><span>RESISTANCE CEILING</span></div>
+        </div>
+
+        <div class="sr-action-toggles">
+          <button class="sr-toggle-btn active" id="draw-support-btn">Place Support Line</button>
+          <button class="sr-toggle-btn" id="draw-resistance-btn">Place Resistance Line</button>
+          <button class="btn btn-primary" id="submit-sr-lines-btn">Submit Lines</button>
+        </div>
+
+        <div class="feedback-result-block" id="sr-feedback" style="display: none;">
+          <div class="feedback-status-title">94% Accuracy! +30 XP</div>
+          <p class="feedback-text">Excellent job! You correctly identified the primary support floor at ₹2,100 (where demand consistently emerged) and the resistance ceiling at ₹2,450 (where supply capped gains).</p>
+          <button class="btn btn-secondary next-game-turn-btn" id="next-sr-btn">Next Chart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 4: PORTFOLIO BUILDER -->
+  <div class="game-overlay-modal" id="overlay-game-portfolio">
+    <div class="game-modal-content glass-panel portfolio-modal-wide">
+      <div class="modal-header">
+        <h3>Portfolio Builder Sandbox 💼</h3>
+        <button class="close-modal-btn" data-close="portfolio">&times;</button>
+      </div>
+      <div class="modal-body portfolio-layout-body">
+        
+        <!-- Left Side: Cash and Tickers list -->
+        <div class="portfolio-side-panel">
+          <div class="portfolio-cash-card">
+            <span class="label">Virtual Balance Available</span>
+            <span class="cash-value" id="game-cash-val">₹1,00,000.00</span>
+            <span class="pnl-value green" id="game-total-pnl">₹0.00 (0.00%)</span>
+          </div>
+
+          <div class="portfolio-tickers-list">
+            <h4>Tradeable Shares</h4>
+            <div class="tickers-scroll-area" id="portfolio-tickers-container">
+              <!-- Dynamically populated stock buy/sell rows -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Active Holdings & Leaderboard -->
+        <div class="portfolio-main-panel">
+          <div class="portfolio-holdings-block">
+            <h4>Your Active Portfolio Holdings</h4>
+            <div class="holdings-table-wrapper">
+              <table class="holdings-table">
+                <thead>
+                  <tr>
+                    <th>Stock</th>
+                    <th>Qty</th>
+                    <th>Avg Buy Price</th>
+                    <th>Current Price</th>
+                    <th>Total Value</th>
+                    <th>P&L</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="portfolio-holdings-tbody">
+                  <!-- Holdings rows loaded programmatically -->
+                  <tr>
+                    <td colspan="7" class="empty-table-text">No active stock holdings. Select buy from the list to allocate your ₹1,00,000!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Leaderboard preview -->
+          <div class="portfolio-leaderboard-card">
+            <h4>Weekly Rankings: Gold League</h4>
+            <div class="leaderboard-list">
+              <div class="leaderboard-row">
+                <span class="rank">#1</span>
+                <span class="name">Rohan Sharma</span>
+                <span class="pnl green">+14.5% P&L</span>
+              </div>
+              <div class="leaderboard-row">
+                <span class="rank">#2</span>
+                <span class="name">Priya Patel</span>
+                <span class="pnl green">+11.2% P&L</span>
+              </div>
+              <div class="leaderboard-row user-row">
+                <span class="rank">#15</span>
+                <span class="name profile-name-span" id="games-user-name">Trader (You)</span>
+                <span class="pnl" id="user-leaderboard-pnl">0.00% P&L</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 5: MARKET QUIZ ARENA -->
+  <div class="game-overlay-modal" id="overlay-game-quiz">
+    <div class="game-modal-content glass-panel">
+      <div class="modal-header">
+        <h3>Market Quiz Arena ⚡</h3>
+        <button class="close-modal-btn" data-close="quiz">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Difficulty Selector View -->
+        <div class="quiz-difficulty-view" id="quiz-difficulty-view">
+          <p class="game-instructions">Select your arena difficulty level. Higher difficulty grants larger XP multipliers but penalizes errors more severely!</p>
+          <div class="difficulty-buttons">
+            <button class="diff-btn easy" data-diff="easy">Easy Arena (+10 XP/Q)</button>
+            <button class="diff-btn medium" data-diff="medium">Medium Arena (+20 XP/Q)</button>
+            <button class="diff-btn hard" data-diff="hard">Hard Arena (+45 XP/Q)</button>
+          </div>
+        </div>
+
+        <!-- Question View (Hidden initially) -->
+        <div class="quiz-question-view" id="quiz-question-view" style="display: none;">
+          <div class="quiz-status-row">
+            <span class="question-tracker" id="quiz-q-tracker">Question 1 of 5</span>
+            <div class="timer-wrapper">
+              <span class="timer-icon">⏳</span>
+              <span class="timer-value" id="quiz-timer-text">15s</span>
+              <div class="timer-progress-bg">
+                <div class="timer-progress-bar" id="quiz-timer-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="quiz-question-text" id="quiz-question-text">What does buying a share represent?</h3>
+          
+          <div class="quiz-options-box" id="quiz-options-box">
+            <!-- Option buttons loaded programmatically -->
+          </div>
+        </div>
+
+        <!-- Results View (Hidden initially) -->
+        <div class="quiz-results-view" id="quiz-results-view" style="display: none;">
+          <span class="trophy-icon">🏆</span>
+          <h3>Arena Completed!</h3>
+          <div class="score-display" id="quiz-score-display">You scored 4/5 correct!</div>
+          <div class="xp-display" id="quiz-xp-display">+80 XP Earned</div>
+          <button class="btn btn-primary" id="restart-quiz-btn">Play Again</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast system and confetti -->
+  <div class="toast-container" id="toast-container"></div>
+  <div class="confetti-container" id="confetti-container"></div>
+
+  <!-- Scripts -->
+  <script src="games.js"></script>
+</body>
+</html>

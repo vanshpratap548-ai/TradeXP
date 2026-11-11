@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeXP Learning Hub — Learn Beyond the Classroom</title>
+  <meta name="description" content="Discover free financial education videos, expert explanations, and trusted learning resources from SEBI, Zerodha Varsity, NISM, and top market educators.">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="auth.css?v=3.0">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.6">
+  <link rel="stylesheet" href="hub.css?v=2.6">
+
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=3.0"></script>
+  <script src="auth.js?v=3.0"></script>
+</head>
+<body class="hub-body">
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="container navbar-container">
+      <div class="logo-group">
+        <a href="index.html" class="logo">
+          <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="38" height="32">
+          Trade<span>XP</span>
+        </a>
+        <span class="nav-divider"></span>
+        <span class="nav-subtitle" style="color: var(--primary); font-weight: 700;">Learning Hub</span>
+      </div>
+
+      <!-- Desktop Nav Links -->
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Courses</a></li>
+        <li><a href="hub.html" class="nav-link active">Learning Hub</a></li>
+        <li><a href="research.html" class="nav-link">Markets</a></li>
+        <li><a href="paper-trading.html" class="nav-link">Simulator</a></li>
+      </ul>
+
+      <!-- Nav Actions -->
+      <div class="nav-actions-wrapper">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Saved Filter Quick Button -->
+        <button type="button" class="btn-saved-quick" id="btn-show-saved" title="View Saved Videos">
+          <span>🔖 Saved (<span id="saved-count-badge">0</span>)</span>
+        </button>
+
+        <!-- Mobile Drawer Hamburger -->
+        <button type="button" class="tradexp-hamburger-btn" id="hub-hamburger-btn" aria-label="Open Navigation Menu" style="margin-left: auto;">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= HERO SECTION ================= -->
+  <header class="hub-hero">
+    <div class="container">
+      <div class="hub-hero-badge">
+        <span class="hub-pulse-dot"></span>
+        <span>Curated Educational Resources</span>
+      </div>
+      <h1 class="hub-hero-title">
+        TradeXP Learning Hub — <span class="text-gradient-primary">Learn Beyond the Classroom</span>
+      </h1>
+      <p class="hub-hero-subtitle">
+        Discover free financial education videos, expert explanations, and trusted learning resources.
+      </p>
+
+      <!-- Search & Quick Filters Bar -->
+      <div class="hub-search-wrapper glass-panel">
+        <div class="hub-search-input-group">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="hub-search-input" placeholder="Search by video title, channel, topic (e.g. Candlestick, Balance Sheet, SEBI)..." aria-label="Search learning resources">
+          <button type="button" class="hub-search-clear" id="hub-search-clear" style="display: none;">&times;</button>
+        </div>
+
+        <div class="hub-select-filters">
+          <!-- Language filter -->
+          <select id="hub-lang-filter" class="hub-select" aria-label="Filter by Language">
+            <option value="all">All Languages</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+          </select>
+
+          <!-- Difficulty filter -->
+          <select id="hub-level-filter" class="hub-select" aria-label="Filter by Difficulty Level">
+            <option value="all">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Trust Badges Row -->
+      <div class="hub-trust-strip">
+        <span class="trust-pill"><span class="check-icon">✓</span> SEBI Investor Awareness</span>
+        <span class="trust-pill"><span class="check-icon">✓</span> Zerodha Varsity Series</span>
+        <span class="trust-pill"><span class="check-icon">✓</span> NISM Educational Modules</span>
+        <span class="trust-pill"><span class="check-icon">✓</span> Official YouTube IFrame Player</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= CATEGORY PILLS FILTER ================= -->
+  <section class="hub-categories-section">
+    <div class="container">
+      <div class="hub-category-scroll-strip" id="category-pills-container">
+        <button type="button" class="category-pill active" data-category="all">
+          <span>🌟 All Topics</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Stock Market for Beginners">
+          <span>🌱 Stock Market for Beginners</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Technical Analysis">
+          <span>📊 Technical Analysis</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Fundamental Analysis">
+          <span>🏛️ Fundamental Analysis</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Financial Statements">
+          <span>📑 Financial Statements</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Personal Finance">
+          <span>💰 Personal Finance</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Investing & Portfolio Management">
+          <span>💼 Investing &amp; Portfolio</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Trading Psychology">
+          <span>🧠 Trading Psychology</span>
+        </button>
+        <button type="button" class="category-pill" data-category="Risk Management">
+          <span>🛡️ Risk Management</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN VIDEO GRID ================= -->
+  <main class="hub-main-content">
+    <div class="container">
+      
+      <!-- Results Meta Strip -->
+      <div class="hub-results-header">
+        <div class="results-count-text">
+          Showing <strong id="visible-videos-count">0</strong> curated video resources
+        </div>
+        <div class="hub-sort-wrapper">
+          <span class="sort-label">Sort by:</span>
+          <select id="hub-sort-select" class="hub-sort-select">
+            <option value="recommended">Recommended</option>
+            <option value="duration_short">Duration: Shortest</option>
+            <option value="duration_long">Duration: Longest</option>
+            <option value="title">Title (A-Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Videos Grid Container -->
+      <div class="hub-videos-grid" id="hub-videos-grid">
+        <!-- Dynamically rendered video cards -->
+      </div>
+
+      <!-- Empty State Container -->
+      <div class="hub-empty-state glass-panel" id="hub-empty-state" style="display: none;">
+        <div class="empty-icon">🔍</div>
+        <h3 class="empty-title">No video resources found</h3>
+        <p class="empty-sub">Try adjusting your search terms, changing the category, or clearing the language/level filters.</p>
+        <button type="button" class="btn btn-secondary" id="btn-reset-filters">Reset All Filters</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================= YOUTUBE VIDEO PLAYER MODAL ================= -->
+  <div class="hub-video-modal-backdrop" id="hub-video-modal" aria-hidden="true" style="display: none;">
+    <div class="hub-video-modal-card glass-panel" role="dialog" aria-modal="true">
+      <div class="modal-top-bar">
+        <div class="modal-creator-info">
+          <span class="modal-channel-name" id="modal-channel-name">Zerodha Varsity</span>
+          <span class="verified-tick">✓ Verified Partner</span>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-video-modal" aria-label="Close Video Player">&times;</button>
+      </div>
+
+      <!-- IFrame Container -->
+      <div class="youtube-player-responsive" id="youtube-player-wrapper">
+        <!-- Dynamically injected iframe -->
+      </div>
+
+      <div class="modal-bottom-details">
+        <h3 class="modal-video-title" id="modal-video-title">Video Title</h3>
+        <p class="modal-video-desc" id="modal-video-desc">Video description and learning takeaways will appear here.</p>
+        
+        <div class="modal-meta-row">
+          <div class="modal-meta-badges" id="modal-meta-badges">
+            <!-- Badges injected dynamically -->
+          </div>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-open-youtube" id="modal-direct-youtube-link">
+            <span>Watch on YouTube</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standardized 4-Column Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      
+      <!-- Top 4-Column Grid -->
+      <div class="footer-grid">
+        
+        <!-- Column 1: TradeXP Brand, Description, Made in India, Socials -->
+        <div class="footer-brand">
+          <a href="index.html" class="footer-brand-logo" aria-label="TradeXP Home">
+            <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="38" height="32">
+            <span>Trade<span style="color: #12BFA5;">XP</span></span>
+          </a>
+          <p class="footer-brand-desc">
+            An Indian financial education platform helping beginners learn about markets and practice trading through interactive tools.
+          </p>
+          <div class="footer-made-in-india-pill">
+            <span class="flag-icon" aria-hidden="true">🇮🇳</span>
+            <span>Made in India</span>
+          </div>
+          <div class="footer-social-strip" aria-label="TradeXP Social Communities">
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-youtube" aria-label="YouTube" title="YouTube">
+              <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-linkedin" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+            </a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-github" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn social-instagram" aria-label="Instagram" title="Instagram">
+              <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Platform & Learning -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            <span>Platform &amp; Learning</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="paper-trading.html">
+                <span>Trading Simulator</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="dashboard.html">
+                <span>Learning Academy</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="ai.html">
+                <span>AI Learning Assistant</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="research.html">
+                <span>Market Research</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="hub.html">
+                <span>Stock Market Basics</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="assessment.html">
+                <span>Quizzes &amp; Assessments</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 3: About TradeXP -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>About TradeXP</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="about.html">
+                <span>About Us</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#mission-vision">
+                <span>Our Mission &amp; Vision</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#team">
+                <span>Meet Our Team</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#mentor">
+                <span>Project Mentor</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="about.html#roadmap">
+                <span>Product Roadmap</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Support & Trust -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+            <span>Support &amp; Trust</span>
+          </div>
+          <ul class="footer-nav-list">
+            <li>
+              <a href="contact.html">
+                <span>Contact Us</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="contact.html?type=feedback">
+                <span>Feedback &amp; Suggestions</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="privacy.html">
+                <span>Privacy Policy</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="terms.html">
+                <span>Terms of Use</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="risk-disclosure.html">
+                <span>Risk Disclosure</span>
+                <svg class="footer-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Educational Notice & Risk Disclaimer Card (Task 5 - Exact Reference Format) -->
+      <div class="footer-educational-card">
+        <div class="educational-badge-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+        <div class="educational-card-text">
+          <strong>Educational Platform Only</strong>
+          <span class="educational-divider">|</span>
+          <span>TradeXP is an educational platform, not a SEBI-registered broker or investment adviser. Trading simulations use virtual funds and do not involve real securities transactions. Content is provided for educational purposes and is not personalized investment advice.</span>
+        </div>
+      </div>
+
+      <!-- Bottom Bar (Task 6 - Exact Copyright & Made in India) -->
+      <div class="footer-bottom-flex">
+        <div class="footer-copyright-text">
+          &copy; 2026 TradeXP. All rights reserved.
+        </div>
+        <div class="footer-made-with">
+          Made with <span style="color: #EF4444;" aria-label="love">❤️</span> in India 🇮🇳
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="courses-db.js?v=4.1"></script>
+  <script src="sidebar-nav.js"></script>
+  <script src="hub.js?v=4.1"></script>
+</body>
+</html>

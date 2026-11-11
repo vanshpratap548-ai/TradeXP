@@ -44,6 +44,34 @@
     {
       "source": "/admin",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/lesson",
+      "destination": "/lesson.html"
+    },
+    {
+      "source": "/assessment",
+      "destination": "/assessment.html"
+    },
+    {
+      "source": "/ai",
+      "destination": "/ai.html"
+    },
+    {
+      "source": "/research",
+      "destination": "/research.html"
+    },
+    {
+      "source": "/paper-trading",
+      "destination": "/paper-trading.html"
+    },
+    {
+      "source": "/hub",
+      "destination": "/hub.html"
     }
   ],
   "headers": [

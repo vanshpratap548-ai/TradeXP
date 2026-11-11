@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson: What is a Stock? - TradeXP Academy</title>
+  <meta name="description" content="Master stock market fundamentals through an interactive ownership simulator, curated video masterclass, and comprehension quiz.">
+  
+  <!-- Theme Script (Zero Flash) -->
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="auth.css?v=3.0">
+  <link rel="stylesheet" href="lesson.css?v=3.0">
+  <link rel="stylesheet" href="lesson-enrichment.css?v=1.1">
+
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=3.0"></script>
+  <script src="auth.js?v=3.0"></script>
+  <script src="progress-sync.js?v=1.1"></script>
+
+  <!-- Route Authentication Guard -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      if (window.TradeXPAuth) {
+        if (typeof window.TradeXPAuth.ready === 'function') {
+          await window.TradeXPAuth.ready();
+        }
+        if (!window.TradeXPAuth.isLoggedIn()) {
+          const currentUrl = (window.location.pathname || '') + (window.location.search || '');
+          window.TradeXPAuth.requireAuth('Curriculum Lesson Module', { returnUrl: currentUrl });
+        }
+      }
+    });
+  </script>
+</head>
+<body class="lesson-page-body">
+
+  <!-- ================= 1. EXACT UNIFIED TOP NAVBAR ================= -->
+  <header class="lesson-top-navbar" id="lesson-navbar" role="banner">
+    <div class="lesson-nav-inner">
+      
+      <!-- Left: Logo & Breadcrumbs -->
+      <div class="lesson-brand-group">
+        <a href="dashboard.html" class="lesson-brand-logo" aria-label="TradeXP Academy">
+          <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="34" height="28">
+          <span class="brand-text">Trade<span class="brand-xp-accent">XP</span></span>
+        </a>
+
+        <div class="lesson-breadcrumbs" aria-label="Breadcrumb navigation">
+          <a href="dashboard.html" class="crumb-link">Academy</a>
+          <span class="crumb-sep">/</span>
+          <a href="dashboard.html" class="crumb-link" id="breadcrumb-course">Stock Market Fundamentals</a>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current" id="breadcrumb-lesson">Lesson 1.1</span>
+        </div>
+      </div>
+
+      <!-- Right: XP, Streak, Notifications, Theme, Profile -->
+      <div class="lesson-nav-actions">
+        <!-- XP Indicator -->
+        <div class="nav-status-chip xp-chip" title="Total XP Earned">
+          <span class="chip-icon">⭐</span>
+          <span class="chip-val" id="nav-xp-val">0 XP</span>
+        </div>
+
+        <!-- Streak Indicator -->
+        <div class="nav-status-chip streak-chip" title="Daily Learning Streak">
+          <span class="chip-icon">🔥</span>
+          <span class="chip-val" id="nav-streak-val">0 Days</span>
+        </div>
+
+        <!-- Notifications -->
+        <button type="button" class="nav-icon-btn notif-btn" id="notif-btn" aria-label="Notifications" title="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-dot"></span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button type="button" id="theme-toggle" class="nav-icon-btn theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle Theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Profile Avatar -->
+        <div class="user-avatar-circle" id="nav-user-avatar">XP</div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= 2. LESSON SUBHEADER STRIP ================= -->
+  <div class="lesson-header-strip">
+    <div class="lesson-strip-inner">
+      <div class="strip-left">
+        <span class="lesson-eyebrow" id="lesson-eyebrow-text">LESSON 1.1</span>
+        <h1 class="lesson-title" id="lesson-title-text">What is a Stock?</h1>
+        <p class="lesson-subtitle" id="lesson-subtitle-text">Understand what a stock is, how it represents ownership, and why companies issue stocks.</p>
+      </div>
+      <div class="strip-right">
+        <a href="dashboard.html" class="btn-back-academy">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Academy</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. MAIN WORKSPACE: 4-STAGE PLAYER + SIDEBAR ================= -->
+  <main class="lesson-main-layout">
+    <div class="lesson-workspace-inner">
+
+      <!-- LEFT COLUMN: UNIFIED 4-STAGE LESSON PLAYER -->
+      <section class="lesson-player-container glass-card" id="lesson-enrichment" aria-label="Interactive 4-Stage Lesson Player">
+
+        <!-- Stage Navigation Tabs (Learn, Watch, Practice, Quiz) -->
+        <div class="lesson-stage-tabs" role="tablist" aria-label="Lesson Stages">
+          <button type="button" class="stage-tab active" data-tab="learn" data-stage="0" role="tab" aria-selected="true" id="tab-btn-learn">
+            <span class="tab-icon">📖</span>
+            <span class="tab-label">LEARN</span>
+          </button>
+          <button type="button" class="stage-tab" data-tab="watch" data-stage="1" role="tab" aria-selected="false" id="tab-btn-watch">
+            <span class="tab-icon">▶</span>
+            <span class="tab-label">WATCH</span>
+          </button>
+          <button type="button" class="stage-tab" data-tab="practice" data-stage="2" role="tab" aria-selected="false" id="tab-btn-practice">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">PRACTICE</span>
+          </button>
+          <button type="button" class="stage-tab" data-tab="quiz" data-stage="3" role="tab" aria-selected="false" id="tab-btn-quiz">
+            <span class="tab-icon">📋</span>
+            <span class="tab-label">QUIZ</span>
+          </button>
+        </div>
+
+        <!-- ================= STAGE 1: LEARN ================= -->
+        <div class="stage-content-panel active" id="stage-panel-learn" data-stage-panel="0">
+          
+          <!-- ABC Ltd. Featured Company Card -->
+          <div class="company-feature-card">
+            <div class="company-card-header">
+              <div class="company-brand-meta">
+                <span class="company-badge">FEATURED COMPANY</span>
+                <h2 class="company-name">ABC Ltd.</h2>
+                <p class="company-tagline">Virtual Tech &amp; Toy Manufacturer</p>
+              </div>
+              <div class="company-shares-badge">
+                <span class="shares-badge-icon">🏢</span>
+                <span>Equity Capital: ₹10,00,000</span>
+              </div>
+            </div>
+
+            <!-- Illustration & Share Data Graphic -->
+            <div class="company-graphic-row">
+              <div class="graphic-illustration-box">
+                <img src="assets/preview_graphic_abc_ltd.png" alt="ABC Ltd 3D Isometric Office and 1% Share Ownership Pie Chart" class="abc-preview-img">
+              </div>
+              <div class="company-stats-grid">
+                <div class="company-stat-card">
+                  <span class="stat-lbl">TOTAL OUTSTANDING SHARES</span>
+                  <strong class="stat-number">10,000</strong>
+                  <small>Equal shares of the business</small>
+                </div>
+                <div class="company-stat-card">
+                  <span class="stat-lbl">ISSUE PRICE PER SHARE</span>
+                  <strong class="stat-number">₹100</strong>
+                  <small>Cost to acquire one share</small>
+                </div>
+                <div class="company-stat-card highlight">
+                  <span class="stat-lbl">100 SHARES PURCHASE</span>
+                  <strong class="stat-number">1.00%</strong>
+                  <small>You own 1% of the entire company</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Educational Core Concepts -->
+          <div class="concept-explanation-box">
+            <h3 class="concept-heading">The Core Idea: Fractional Ownership 🍕</h3>
+            <p class="concept-paragraph">
+              A <strong>stock</strong> (also called an <em>equity share</em>) is a small, legal unit of ownership in a business. When a company wants to grow—build new factories, hire engineers, or expand across India—it divides its total value into thousands or millions of shares and offers them to investors.
+            </p>
+            <p class="concept-paragraph">
+              When you purchase <strong>100 shares</strong> of ABC Ltd. at ₹100 each (₹10,000 investment), you do not lend money to the company. Instead, <strong>you become an actual co-owner of 1% of ABC Ltd.</strong>
+            </p>
+
+            <div class="principles-grid">
+              <div class="principle-card">
+                <div class="principle-icon-wrap">🏢</div>
+                <div class="principle-text">
+                  <strong>Equity Co-Ownership</strong>
+                  <p>You hold ownership rights in the business. You are not a creditor, bank, or employee.</p>
+                </div>
+              </div>
+              <div class="principle-card">
+                <div class="principle-icon-wrap">📈</div>
+                <div class="principle-text">
+                  <strong>Capital Appreciation</strong>
+                  <p>If ABC Ltd.'s earnings expand and demand increases, the market value of your shares can rise.</p>
+                </div>
+              </div>
+              <div class="principle-card">
+                <div class="principle-icon-wrap">💰</div>
+                <div class="principle-text">
+                  <strong>Dividend Distributions</strong>
+                  <p>When the company makes a profit, the board may distribute a share of the cash earnings as dividends.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Disclaimer note -->
+            <p class="educational-disclaimer">
+              ⚠️ <em>Educational Illustration:</em> Stock ownership does not grant control over daily management. Market prices fluctuate, and capital is subject to market risks.
+            </p>
+          </div>
+
+          <!-- Bottom Stage Switcher Callout -->
+          <div class="stage-inline-callout">
+            <div class="callout-text">
+              <strong>Ready to see this in action?</strong>
+              <p>Watch official curated masterclass videos or open the interactive ownership simulator.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-jump-stage" data-target-stage="1">
+              Watch Videos (5 Mins) →
+            </button>
+          </div>
+
+        </div>
+
+        <!-- ================= STAGE 2: WATCH ================= -->
+        <div class="stage-content-panel" id="stage-panel-watch" data-stage-panel="1" hidden>
+          <div class="watch-stage-intro">
+            <span class="stage-eyebrow">CURATED VIDEO MASTERCLASS</span>
+            <h2 class="stage-title">Watch &amp; Understand Equities</h2>
+            <p class="stage-desc">High-quality, verified educational videos from official educators. No unverified or broken links.</p>
+          </div>
+
+          <!-- Video Grid -->
+          <div class="enrich-video-grid">
+            
+            <!-- Video 1 -->
+            <article class="enrich-video" data-video="Hamu6UGrFFE">
+              <div class="video-preview">
+                <img loading="lazy" alt="What is a Share? (Hindi) Video Thumbnail" src="https://i.ytimg.com/vi/Hamu6UGrFFE/hqdefault.jpg">
+                <button class="play-source" type="button" aria-label="Load What is a Share? on YouTube">
+                  <span class="play-icon">▶</span> Play Video
+                </button>
+              </div>
+              <div class="video-meta-body">
+                <span class="video-lang-tag">Hindi &bull; 5 Mins</span>
+                <h3 class="video-card-title">What is a Share? (Hindi) | Stock Market for Beginners</h3>
+                <p class="video-author">Samco Securities &bull; Official Investor Series</p>
+                <p class="video-snippet">Simple explanation of fractional ownership and company share capital.</p>
+                <a href="https://www.youtube.com/watch?v=Hamu6UGrFFE" class="video-ext-link" target="_blank" rel="noopener noreferrer">
+                  Open on YouTube ↗
+                </a>
+              </div>
+            </article>
+
+            <!-- Video 2 -->
+            <article class="enrich-video" data-video="28U8FvJZIiA">
+              <div class="video-preview">
+                <img loading="lazy" alt="Basics of Share Market (Hindi) Video Thumbnail" src="https://i.ytimg.com/vi/28U8FvJZIiA/hqdefault.jpg">
+                <button class="play-source" type="button" aria-label="Load Basics of Share Market on YouTube">
+                  <span class="play-icon">▶</span> Play Video
+                </button>
+              </div>
+              <div class="video-meta-body">
+                <span class="video-lang-tag">Hindi &bull; 8 Mins</span>
+                <h3 class="video-card-title">Basics of Share Market (Hindi) | Beginners Guide</h3>
+                <p class="video-author">Samco Securities &bull; Official Investor Series</p>
+                <p class="video-snippet">Start at 05:01 for “What is a Share?” and how shares trade on exchanges.</p>
+                <a href="https://www.youtube.com/watch?v=28U8FvJZIiA" class="video-ext-link" target="_blank" rel="noopener noreferrer">
+                  Open on YouTube ↗
+                </a>
+              </div>
+            </article>
+
+          </div>
+
+          <p class="educational-disclaimer">
+            All videos belong to their respective copyright holders. Embedding is powered by YouTube's official player. Direct links remain available if embedding is restricted.
+          </p>
+
+          <div class="stage-inline-callout">
+            <div class="callout-text">
+              <strong>Understood the video lessons?</strong>
+              <p>Put your knowledge to work in the ABC Ltd. virtual ownership simulator!</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-jump-stage" data-target-stage="2">
+              Launch Practice Simulator →
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= STAGE 3: PRACTICE ================= -->
+        <div class="stage-content-panel" id="stage-panel-practice" data-stage-panel="2" hidden>
+          <div class="practice-stage-intro">
+            <span class="stage-eyebrow">HANDS-ON SIMULATION LAB</span>
+            <h2 class="stage-title">ABC Ltd. Virtual Ownership Simulator 🧮</h2>
+            <p class="stage-desc">ABC Ltd. has <strong>10,000 shares</strong> priced at <strong>₹100 each</strong>. Move the slider to purchase virtual shares and observe your equity ownership and market scenarios in real time.</p>
+          </div>
+
+          <!-- Simulator Interactive Box -->
+          <div class="ownership-simulator-box">
+            
+            <!-- Slider Control -->
+            <div class="slider-control-group">
+              <div class="slider-header-row">
+                <label for="ownership-shares" class="slider-label">Number of Shares to Purchase:</label>
+                <output id="ownership-shares-out" class="slider-output-val">100 shares</output>
+              </div>
+              <input type="range" id="ownership-shares" min="0" max="1000" step="10" value="100" class="shares-range-slider" aria-label="Shares purchase slider">
+              <div class="slider-ticks-row">
+                <span>0</span>
+                <span>250</span>
+                <span>500</span>
+                <span>750</span>
+                <span>1,000 shares</span>
+              </div>
+            </div>
+
+            <!-- Dynamic SVG Ownership Ring & Live Metrics -->
+            <div class="ownership-visual-row">
+              
+              <!-- Left: Dynamic SVG Circular Gauge -->
+              <div class="ownership-ring-card">
+                <div class="svg-ring-wrapper">
+                  <svg class="ring-svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+                    <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+                    <circle class="ring-fill" id="gauge-ring-fill" cx="60" cy="60" r="50"></circle>
+                  </svg>
+                  <div class="ring-center-content">
+                    <strong class="ring-percent" id="ownership-percent">1.00%</strong>
+                    <span class="ring-label">OWNERSHIP</span>
+                  </div>
+                </div>
+                <p class="ring-caption">Proportion of ABC Ltd. owned</p>
+              </div>
+
+              <!-- Right: Live Financial Metrics -->
+              <div class="metrics-cards-col">
+                <div class="metric-card cost-card">
+                  <span class="metric-eyebrow">VIRTUAL CAPITAL INVESTED</span>
+                  <strong class="metric-number" id="ownership-cost">₹10,000</strong>
+                  <small>Calculated as: Shares &times; ₹100 issue price</small>
+                </div>
+                
+                <div class="scenarios-row">
+                  <div class="scenario-card up-card">
+                    <span class="scenario-label">BULL SCENARIO (+20% @ ₹120)</span>
+                    <strong class="scenario-val gain" id="ownership-up">₹12,000 (+₹2,000)</strong>
+                  </div>
+                  <div class="scenario-card down-card">
+                    <span class="scenario-label">BEAR SCENARIO (-20% @ ₹80)</span>
+                    <strong class="scenario-val loss" id="ownership-down">₹8,000 (-₹2,000)</strong>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Interactive Quick Check Question -->
+            <div class="ownership-question-box">
+              <p class="question-text">
+                <strong>Quick Check:</strong> If you hold <strong>250</strong> of 10,000 shares, what fraction of the company do you own?
+              </p>
+              <div class="answers-buttons-row">
+                <button class="ownership-answer" data-correct="false" type="button">0.25%</button>
+                <button class="ownership-answer" data-correct="true" type="button">2.5%</button>
+                <button class="ownership-answer" data-correct="false" type="button">25%</button>
+              </div>
+              <p id="ownership-feedback" class="ownership-feedback-message" role="status" aria-live="polite"></p>
+            </div>
+
+          </div>
+
+          <div class="stage-inline-callout">
+            <div class="callout-text">
+              <strong>Mastered the calculations?</strong>
+              <p>Test your knowledge in the 5-question comprehension quiz to earn +50 XP!</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-jump-stage" data-target-stage="3">
+              Start Lesson Quiz →
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= STAGE 4: QUIZ ================= -->
+        <div class="stage-content-panel" id="stage-panel-quiz" data-stage-panel="3" hidden>
+          <div class="quiz-stage-intro">
+            <span class="stage-eyebrow">FINAL COMPREHENSION CHECK</span>
+            <h2 class="stage-title">Lesson 1.1 Quiz (5 Questions)</h2>
+            <p class="stage-desc">Score at least <strong>80% (4 of 5 correct)</strong> to master this lesson, earn <strong>+50 XP</strong>, and unlock Lesson 1.2!</p>
+          </div>
+
+          <!-- Dynamic Quiz Container -->
+          <div class="quiz-interactive-workspace" id="quiz-workspace">
+            <!-- Dynamically populated by lesson.js -->
+          </div>
+
+          <!-- Completion Card (Shown upon passing) -->
+          <div class="quiz-completion-card glass-card hidden" id="quiz-completion-card">
+            <div class="completion-icon-ring">🏆</div>
+            <span class="completion-eyebrow">LESSON 1.1 MASTERED!</span>
+            <h2 class="completion-title">You are now a certified Stock Explorer!</h2>
+            <p class="completion-desc">You successfully mastered what a stock represents, how fractional equity works, and calculated your ABC Ltd. ownership percentage.</p>
+            
+            <div class="completion-rewards-row">
+              <div class="reward-pill xp">
+                <span class="pill-icon">⭐</span>
+                <span>+50 XP Earned</span>
+              </div>
+              <div class="reward-pill badge">
+                <span class="pill-icon">🧭</span>
+                <span>Stock Explorer Badge</span>
+              </div>
+              <div class="reward-pill streak">
+                <span class="pill-icon">🔥</span>
+                <span>Streak Active</span>
+              </div>
+            </div>
+
+            <div class="completion-actions-row">
+              <a href="lesson.html?id=stock_basics_2" class="btn btn-primary btn-next-lesson" id="btn-next-lesson-cta">
+                Continue to Lesson 1.2: Stock Exchanges &amp; Indices →
+              </a>
+              <a href="dashboard.html" class="btn btn-secondary">
+                Return to Academy Dashboard
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Stepper Bar -->
+        <div class="lesson-bottom-stepper-bar">
+          <div class="stepper-progress-meta">
+            <span class="stepper-progress-text">Lesson Progress: Stage <strong id="current-stage-num">1</strong> of 4</span>
+            <div class="stepper-progress-track">
+              <div class="stepper-progress-fill" id="lesson-stage-progress-fill" style="width: 25%;"></div>
+            </div>
+          </div>
+          <div class="stepper-actions-group">
+            <button type="button" class="btn btn-secondary" id="btn-prev-stage" disabled>
+              ← Back
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-next-stage">
+              Continue to Watch →
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: YOUR JOURNEY SIDEBAR -->
+      <aside class="lesson-sidebar-panel" aria-label="Course journey outline and progress">
+        
+        <!-- Card 1: YOUR JOURNEY -->
+        <div class="sidebar-card your-journey-card glass-card">
+          <div class="sidebar-card-header">
+            <span class="sidebar-eyebrow">YOUR JOURNEY</span>
+            <h3 class="sidebar-card-title" id="sidebar-course-title">Stock Market Fundamentals</h3>
+          </div>
+
+          <!-- Course Progress Bar -->
+          <div class="sidebar-course-progress-block">
+            <div class="progress-labels-row">
+              <span class="lbl">Course Progress</span>
+              <strong class="val" id="sidebar-course-percent">0%</strong>
+            </div>
+            <div class="sidebar-progress-track">
+              <div class="sidebar-progress-fill" id="sidebar-course-progress-fill" style="width: 0%;"></div>
+            </div>
+            <span class="sidebar-lessons-completed-text" id="sidebar-course-count">0 / 15 Lessons Completed</span>
+          </div>
+
+          <!-- Lesson Outline List -->
+          <div class="sidebar-outline-wrapper">
+            <span class="outline-subheading">CHAPTER 1: SHARES &amp; OWNERSHIP</span>
+            <ul class="sidebar-lesson-list" id="sidebar-lessons-list">
+              <!-- Dynamically populated from COURSES_DB -->
+              <li class="sidebar-lesson-item active">
+                <span class="lesson-status-icon">▶</span>
+                <div class="lesson-item-meta">
+                  <strong>1.1 What is a Stock?</strong>
+                  <small>5 Mins &bull; +50 XP</small>
+                </div>
+              </li>
+              <li class="sidebar-lesson-item available">
+                <span class="lesson-status-icon">○</span>
+                <div class="lesson-item-meta">
+                  <strong>1.2 Stock Exchanges &amp; Indices</strong>
+                  <small>4 Mins &bull; +50 XP</small>
+                </div>
+              </li>
+              <li class="sidebar-lesson-item locked">
+                <span class="lesson-status-icon">🔒</span>
+                <div class="lesson-item-meta">
+                  <strong>1.3 Understanding IPOs</strong>
+                  <small>4 Mins &bull; +50 XP</small>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 2: NEXT LESSON -->
+        <div class="sidebar-card next-lesson-card glass-card" id="sidebar-next-lesson-card">
+          <div class="sidebar-card-header">
+            <span class="sidebar-eyebrow">NEXT LESSON</span>
+            <h4 class="next-lesson-title" id="next-lesson-title">1.2 Stock Exchanges &amp; Indices</h4>
+          </div>
+          <p class="next-lesson-desc" id="next-lesson-desc">Explore how NSE, BSE, order matching, and major market indices work.</p>
+          <div class="next-lesson-meta-row">
+            <span class="meta-item">⏱️ 4 Mins</span>
+            <span class="meta-item">⭐ +50 XP</span>
+          </div>
+          <a href="lesson.html?id=stock_basics_2" class="btn btn-outline-primary btn-next-lesson-sidebar" id="next-lesson-link">
+            Preview Next Lesson →
+          </a>
+        </div>
+
+        <!-- Card 3: YOUR STREAK -->
+        <div class="sidebar-card streak-card glass-card">
+          <div class="sidebar-card-header">
+            <span class="sidebar-eyebrow">YOUR STREAK</span>
+            <div class="streak-large-count">
+              <span class="streak-fire">🔥</span>
+              <strong class="streak-number" id="sidebar-streak-days">0</strong>
+              <span class="streak-unit">Day Streak</span>
+            </div>
+          </div>
+          <p class="streak-motivational-text">Complete 1 lesson today to keep your financial learning streak alive!</p>
+          <div class="streak-week-tracker" id="streak-week-tracker">
+            <span class="day-circle" data-day="M">M</span>
+            <span class="day-circle" data-day="T">T</span>
+            <span class="day-circle" data-day="W">W</span>
+            <span class="day-circle" data-day="T">T</span>
+            <span class="day-circle" data-day="F">F</span>
+            <span class="day-circle" data-day="S">S</span>
+            <span class="day-circle" data-day="S">S</span>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ================= CONFETTI FLOATER ================= -->
+  <div class="confetti-container" id="confetti-container"></div>
+
+  <!-- Scripts -->
+  <script src="courses-db.js?v=4.0"></script>
+  <script src="lessons-db.js?v=4.0"></script>
+  <script src="lesson.js?v=5.0"></script>
+  <script src="lesson-enrichment.js?v=1.1"></script>
+</body>
+</html>

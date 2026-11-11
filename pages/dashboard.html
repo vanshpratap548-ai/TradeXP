@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeXP Academy — Modern Interactive Learning Dashboard</title>
+  <meta name="description" content="Master Indian stock markets with interactive module roadmaps, live financial tools, trading psychology labs, and verified masterclasses.">
+  
+  <!-- Theme Script (Zero Flash) -->
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+
+  <!-- Google Fonts: Inter, Outfit, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js for Interactive Financial Tools -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Canvas Confetti for Missions & Rewards -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="auth.css?v=3.0">
+  <link rel="stylesheet" href="dashboard.css?v=3.0">
+  <link rel="stylesheet" href="academy-dashboard.css?v=5.0">
+
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=3.0"></script>
+  <script src="auth.js?v=3.0"></script>
+  <script src="progress-sync.js?v=1.1"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      if (window.TradeXPAuth) {
+        if (typeof window.TradeXPAuth.ready === 'function') {
+          await window.TradeXPAuth.ready();
+        }
+        if (!window.TradeXPAuth.isLoggedIn()) {
+          const currentUrl = (window.location.pathname || '') + (window.location.search || '');
+          window.TradeXPAuth.requireAuth('Personal Dashboard & Learning Academy', { returnUrl: currentUrl });
+        }
+      }
+    });
+  </script>
+</head>
+<body class="dashboard-body academy-body-ref">
+
+  <!-- ================= TOP HEADER (MATCHING APPROVED REFERENCE) ================= -->
+  <header class="ref-navbar" id="dashboard-navbar" role="banner">
+    <div class="ref-nav-inner">
+      
+      <!-- LEFT: Real TradeXP Brand Logo & Academy Pill -->
+      <div class="ref-brand-group">
+        <a href="index.html" class="ref-brand-logo" id="dashboard-logo" aria-label="TradeXP Homepage">
+          <img src="logo.png?v=2" alt="TradeXP Logo" class="ref-brand-icon" width="34" height="28">
+          <span class="ref-logo-text">Trade<span class="ref-logo-accent">XP</span></span>
+        </a>
+        <div class="ref-academy-badge" title="TradeXP Learning Academy">
+          <svg class="ref-icon-grad" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>Academy</span>
+        </div>
+      </div>
+
+      <!-- CENTER: Primary Site Navigation Pills -->
+      <nav class="ref-nav-center" role="navigation" aria-label="Academy Views">
+        <a href="dashboard.html" class="ref-nav-pill active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <button type="button" class="ref-nav-pill" id="nav-btn-courses" title="Browse All Courses">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          <span>Courses</span>
+        </button>
+        <button type="button" class="ref-nav-pill" id="nav-btn-financial-lab" title="Explore Interactive Financial Lab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Financial Lab</span>
+        </button>
+      </nav>
+
+      <!-- RIGHT: XP Chip, Streak Chip, Notification Bell, User Avatar -->
+      <div class="ref-nav-right">
+        <!-- XP Chip (Amber Pill) -->
+        <div class="ref-chip xp-chip" title="Total XP Earned">
+          <span class="ref-chip-icon">⭐</span>
+          <span class="ref-chip-val" id="nav-xp-val">1,250 XP</span>
+        </div>
+
+        <!-- Streak Chip (Coral Pill) -->
+        <div class="ref-chip streak-chip" title="Active Learning Streak">
+          <span class="ref-chip-icon">🔥</span>
+          <span class="ref-chip-val" id="nav-streak-val">7 Day Streak</span>
+        </div>
+
+        <!-- Notification Bell -->
+        <button type="button" class="ref-icon-circle-btn" id="btn-notifications" aria-label="Notifications" title="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </button>
+
+        <!-- User Profile Avatar & Dropdown -->
+        <div class="ref-profile-wrapper" id="profile-trigger">
+          <button type="button" class="ref-avatar-btn" id="dashboard-user-chip" aria-label="User account menu" aria-haspopup="true" aria-expanded="false" title="Account Menu">
+            <div class="ref-avatar-circle" id="dashboard-avatar-circle">VR</div>
+          </button>
+          
+          <div class="profile-dropdown glass-panel" id="profile-dropdown" role="menu">
+            <div class="profile-dropdown-header">
+              <p class="dropdown-user-name" id="dropdown-user-name">Vansh</p>
+              <p class="dropdown-user-email popover-email" id="popover-user-email" style="display:none; font-size: 0.74rem; color: #64748B; margin: 2px 0 4px; word-break: break-all;"></p>
+              <p class="dropdown-user-level" id="profile-dropdown-level">Level 2: Rookie Trader</p>
+            </div>
+            <ul class="profile-dropdown-links">
+              <li><a href="index.html" role="menuitem">🏠 Home</a></li>
+              <li><a href="dashboard.html" role="menuitem">🎓 Academy Dashboard</a></li>
+              <li><a href="paper-trading.html" role="menuitem">📊 Paper Simulator</a></li>
+              <li><a href="research.html" role="menuitem">🔍 Research Terminal</a></li>
+              <li><a href="hub.html" role="menuitem">🎬 Learning Hub</a></li>
+              <li class="logout-item"><button type="button" id="dashboard-logout-link" role="menuitem">🚪 Sign Out</button></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="ref-main-container">
+    
+    <!-- ================= 1. WELCOME SECTION (FULL-WIDTH STRIP) ================= -->
+    <section class="ref-welcome-card" aria-label="Welcome and learning overview">
+      <div class="ref-welcome-left">
+        <h1 class="ref-welcome-title">
+          Welcome back, <span class="ref-user-name" id="dashboard-welcome-name">Vansh</span>! 👋
+        </h1>
+        <p class="ref-welcome-sub">
+          Continue your learning journey in the stock market.
+        </p>
+      </div>
+
+      <div class="ref-welcome-center">
+        <!-- Level Badge -->
+        <div class="ref-level-pill-box">
+          <div class="ref-shield-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#7C3AED">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <path d="M12 7l1.5 3.5 3.5.5-2.5 2.5.5 3.5-3-1.8-3 1.8.5-3.5-2.5-2.5 3.5-.5z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="ref-level-meta">
+            <strong class="ref-level-name" id="welcome-level-num">Level 2</strong>
+            <span class="ref-level-sub" id="welcome-level-title">Rookie Trader</span>
+          </div>
+        </div>
+
+        <div class="ref-divider-v"></div>
+
+        <!-- XP Progress Bar -->
+        <div class="ref-xp-progress-wrap">
+          <div class="ref-xp-num-row">
+            <span class="ref-xp-ratio" id="welcome-xp-ratio">1,250 / 2,000 XP</span>
+          </div>
+          <div class="ref-xp-track">
+            <div class="ref-xp-fill" id="user-level-progress-bar" style="width: 62.5%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 3D Growth Chart Art -->
+      <div class="ref-welcome-right" aria-hidden="true">
+        <img src="assets/dashboard/welcome_growth.svg" alt="Wealth Growth Chart" class="ref-welcome-growth-img" width="160" height="90">
+      </div>
+    </section>
+
+    <!-- ================= 2. TWO-COLUMN DASHBOARD GRID ================= -->
+    <div class="ref-dashboard-grid">
+      
+      <!-- ================= LEFT COLUMN (~72%): MAIN CONTENT ================= -->
+      <div class="ref-main-column">
+        
+        <!-- CARD A: YOUR LEARNING PATH -->
+        <section class="ref-card ref-learning-path-card" id="learning-path-section" aria-label="Your Learning Path Roadmap">
+          <div class="ref-path-header">
+            <div class="ref-path-title-group">
+              <div class="ref-path-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                  <polyline points="2 17 12 22 22 17"/>
+                  <polyline points="2 12 12 17 22 12"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="ref-card-title">Your Learning Path</h2>
+                <p class="ref-path-course-name" id="course-title-display">Stock Market Fundamentals</p>
+              </div>
+            </div>
+
+            <!-- Progress readout -->
+            <div class="ref-path-progress-group">
+              <div class="ref-path-progress-text">
+                <strong id="path-modules-done">0 of 5 Modules</strong>
+                <span class="ref-divider-dot">|</span>
+                <span id="path-progress-pct" class="ref-progress-pct">0%</span>
+              </div>
+              <div class="ref-path-progress-mini-track">
+                <div class="ref-path-progress-mini-fill" id="course-progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Module Horizontal Roadmap -->
+          <div class="ref-modules-roadmap-wrap">
+            <!-- Glowing Connecting Track Line -->
+            <div class="ref-roadmap-connecting-line" aria-hidden="true">
+              <div class="ref-line-glow"></div>
+            </div>
+
+            <!-- 5 Illustrated Module Cards in a Row -->
+            <div class="ref-modules-grid" id="ref-modules-grid">
+              
+              <!-- MODULE 1: Shares & Ownership (Active) -->
+              <article class="ref-module-card active" data-module-id="stock_m1" id="module-card-stock_m1">
+                <div class="ref-module-badge-num">1</div>
+                <div class="ref-module-art-wrap">
+                  <img src="assets/dashboard/module_1_bars.svg" alt="Shares & Ownership" class="ref-module-svg-art" width="130" height="98">
+                </div>
+                <h3 class="ref-module-title">Shares &amp; Ownership</h3>
+                <div class="ref-module-action-area">
+                  <button type="button" class="ref-btn-module-start" id="btn-start-module-1" data-module-id="stock_m1">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    <span>Start</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- MODULE 2: Exchanges & Participants -->
+              <article class="ref-module-card locked" data-module-id="stock_m2" id="module-card-stock_m2">
+                <div class="ref-module-badge-num">2</div>
+                <div class="ref-module-art-wrap">
+                  <img src="assets/dashboard/module_2_nse.svg" alt="Exchanges & Participants" class="ref-module-svg-art" width="130" height="98">
+                </div>
+                <h3 class="ref-module-title">Exchanges &amp; Participants</h3>
+                <div class="ref-module-action-area">
+                  <div class="ref-module-lock-icon" title="Complete Module 1 to unlock">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                </div>
+              </article>
+
+              <!-- MODULE 3: Orders & Candlesticks -->
+              <article class="ref-module-card locked" data-module-id="stock_m3" id="module-card-stock_m3">
+                <div class="ref-module-badge-num">3</div>
+                <div class="ref-module-art-wrap">
+                  <img src="assets/dashboard/module_3_candles.svg" alt="Orders & Candlesticks" class="ref-module-svg-art" width="130" height="98">
+                </div>
+                <h3 class="ref-module-title">Orders &amp; Candlesticks</h3>
+                <div class="ref-module-action-area">
+                  <div class="ref-module-lock-icon" title="Complete Module 2 to unlock">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                </div>
+              </article>
+
+              <!-- MODULE 4: Corporate Actions -->
+              <article class="ref-module-card locked" data-module-id="stock_m4" id="module-card-stock_m4">
+                <div class="ref-module-badge-num">4</div>
+                <div class="ref-module-art-wrap">
+                  <img src="assets/dashboard/module_4_dividend.svg" alt="Corporate Actions" class="ref-module-svg-art" width="130" height="98">
+                </div>
+                <h3 class="ref-module-title">Corporate Actions</h3>
+                <div class="ref-module-action-area">
+                  <div class="ref-module-lock-icon" title="Complete Module 3 to unlock">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                </div>
+              </article>
+
+              <!-- MODULE 5: Investing & Compounding -->
+              <article class="ref-module-card locked" data-module-id="stock_m5" id="module-card-stock_m5">
+                <div class="ref-module-badge-num">5</div>
+                <div class="ref-module-art-wrap">
+                  <img src="assets/dashboard/module_5_target.svg" alt="Investing & Compounding" class="ref-module-svg-art" width="130" height="98">
+                </div>
+                <h3 class="ref-module-title">Investing &amp; Compounding</h3>
+                <div class="ref-module-action-area">
+                  <div class="ref-module-lock-icon" title="Complete Module 4 to unlock">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD B: QUICK FINANCIAL TOOLS -->
+        <section class="ref-card ref-tools-card" id="financial-tools-section" aria-label="Quick Financial Tools">
+          <div class="ref-tools-header">
+            <div class="ref-tools-title-group">
+              <div class="ref-tools-icon-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7"/>
+                  <rect x="14" y="3" width="7" height="7"/>
+                  <rect x="14" y="14" width="7" height="7"/>
+                  <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+              </div>
+              <h2 class="ref-card-title">Quick Financial Tools</h2>
+            </div>
+            <button type="button" class="ref-link-action" id="btn-explore-all-tools">
+              <span>Explore All Tools</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 5 Compact Interactive Tool Cards -->
+          <div class="ref-tools-row">
+            
+            <!-- Tool 1: SIP Calculator -->
+            <button type="button" class="ref-tool-item" data-tool="sip" id="tool-btn-sip" aria-label="Open SIP Calculator">
+              <div class="ref-tool-icon-box">
+                <img src="assets/dashboard/tool_sip.svg" alt="SIP Calculator" width="40" height="40">
+              </div>
+              <div class="ref-tool-info">
+                <strong class="ref-tool-title">SIP</strong>
+                <span class="ref-tool-sub">Calculator</span>
+              </div>
+            </button>
+
+            <!-- Tool 2: Lumpsum Calculator -->
+            <button type="button" class="ref-tool-item" data-tool="lumpsum" id="tool-btn-lumpsum" aria-label="Open Lumpsum Calculator">
+              <div class="ref-tool-icon-box">
+                <img src="assets/dashboard/tool_lumpsum.svg" alt="Lumpsum Calculator" width="40" height="40">
+              </div>
+              <div class="ref-tool-info">
+                <strong class="ref-tool-title">Lumpsum</strong>
+                <span class="ref-tool-sub">Calculator</span>
+              </div>
+            </button>
+
+            <!-- Tool 3: SWP Planner -->
+            <button type="button" class="ref-tool-item" data-tool="swp" id="tool-btn-swp" aria-label="Open SWP Planner">
+              <div class="ref-tool-icon-box">
+                <img src="assets/dashboard/tool_swp.svg" alt="SWP Planner" width="40" height="40">
+              </div>
+              <div class="ref-tool-info">
+                <strong class="ref-tool-title">SWP</strong>
+                <span class="ref-tool-sub">Planner</span>
+              </div>
+            </button>
+
+            <!-- Tool 4: Risk-Reward Calculator -->
+            <button type="button" class="ref-tool-item" data-tool="risk-reward" id="tool-btn-risk-reward" aria-label="Open Risk-Reward Calculator">
+              <div class="ref-tool-icon-box">
+                <img src="assets/dashboard/tool_risk_reward.svg" alt="Risk-Reward Calculator" width="40" height="40">
+              </div>
+              <div class="ref-tool-info">
+                <strong class="ref-tool-title">Risk–Reward</strong>
+                <span class="ref-tool-sub">Calculator</span>
+              </div>
+            </button>
+
+            <!-- Tool 5: Compounding Planner -->
+            <button type="button" class="ref-tool-item" data-tool="compounding" id="tool-btn-compounding" aria-label="Open Compounding Planner">
+              <div class="ref-tool-icon-box">
+                <img src="assets/dashboard/tool_compounding.svg" alt="Compounding Planner" width="40" height="40">
+              </div>
+              <div class="ref-tool-info">
+                <strong class="ref-tool-title">Compounding</strong>
+                <span class="ref-tool-sub">Planner</span>
+              </div>
+            </button>
+
+          </div>
+        </section>
+
+        <!-- ROW C: TRADING PSYCHOLOGY & RECOMMENDED VIDEOS -->
+        <div class="ref-bottom-row">
+          
+          <!-- LEFT: TRADING PSYCHOLOGY -->
+          <section class="ref-card ref-psychology-card" id="trading-psychology-section" aria-label="Trading Psychology">
+            <div class="ref-psych-header">
+              <div class="ref-psych-icon-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04z"/>
+                  <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04z"/>
+                </svg>
+              </div>
+              <h2 class="ref-card-title-sm">Trading Psychology</h2>
+            </div>
+
+            <div class="ref-psych-content-box" id="psychology-launch-card">
+              <!-- Brain art -->
+              <div class="ref-psych-art">
+                <img src="assets/dashboard/psychology_brain.svg" alt="Trading Mindset" width="76" height="76">
+              </div>
+
+              <!-- Content and chips -->
+              <div class="ref-psych-body">
+                <div class="ref-psych-headline-row">
+                  <h3 class="ref-psych-headline">Control Emotions, Trade Better</h3>
+                  <button type="button" class="ref-btn-circle-play" id="btn-play-psychology" aria-label="Start Trading Psychology Mini-Lab" title="Start Trading Psychology Lab">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="ref-psych-chips-row">
+                  <span class="ref-psych-chip">Discipline</span>
+                  <span class="ref-psych-chip">FOMO</span>
+                  <span class="ref-psych-chip">Patience</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT: RECOMMENDED VIDEOS -->
+          <section class="ref-card ref-videos-card" id="educational-videos-section" aria-label="Recommended Educational Videos">
+            <div class="ref-videos-header">
+              <div class="ref-videos-title-group">
+                <div class="ref-yt-badge-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444">
+                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/>
+                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="#FFFFFF"/>
+                  </svg>
+                </div>
+                <h2 class="ref-card-title-sm">Recommended Videos</h2>
+              </div>
+              <a href="hub.html" class="ref-link-action" title="View All Free Masterclasses">
+                <span>View All</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </a>
+            </div>
+
+            <!-- 3 Horizontal Video Cards -->
+            <div class="ref-videos-grid">
+              
+              <!-- Video 1: Mark Douglas -->
+              <article class="ref-video-item" data-video-id="LbsolCiNaCw" data-video-title="Trading in the Zone — Mastering the Psychology of Disciplined Trading" data-video-author="Mark Douglas">
+                <div class="ref-video-thumb-wrap">
+                  <img src="assets/dashboard/video_mark_douglas.jpg" alt="Trading Psychology by Mark Douglas" class="ref-video-thumb" loading="lazy">
+                  <span class="ref-video-badge-time">28:04</span>
+                  <div class="ref-video-overlay-title">Trading Psychology</div>
+                  <div class="ref-video-play-hover">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </div>
+                </div>
+                <div class="ref-video-meta-row">
+                  <span class="ref-yt-mini-icon">▶</span>
+                  <span class="ref-video-creator">Mark Douglas</span>
+                </div>
+              </article>
+
+              <!-- Video 2: Naval Ravikant -->
+              <article class="ref-video-item" data-video-id="1-TZqOsVCNM" data-video-title="How to Get Rich — The Mindset for Wealth" data-video-author="Naval Ravikant">
+                <div class="ref-video-thumb-wrap">
+                  <img src="assets/dashboard/video_naval_wealth.jpg" alt="The Mindset for Wealth by Naval Ravikant" class="ref-video-thumb" loading="lazy">
+                  <span class="ref-video-badge-time">32:18</span>
+                  <div class="ref-video-overlay-title">The Mindset for Wealth</div>
+                  <div class="ref-video-play-hover">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </div>
+                </div>
+                <div class="ref-video-meta-row">
+                  <span class="ref-yt-mini-icon">▶</span>
+                  <span class="ref-video-creator">Naval Ravikant</span>
+                </div>
+              </article>
+
+              <!-- Video 3: Zerodha Varsity -->
+              <article class="ref-video-item" data-video-id="4pjtvrYn714" data-video-title="What is a Stock Exchange? How BSE, NSE Work" data-video-author="Zerodha Varsity">
+                <div class="ref-video-thumb-wrap">
+                  <img src="assets/dashboard/video_zerodha_basics.jpg" alt="Stock Market Basics by Zerodha Varsity" class="ref-video-thumb" loading="lazy">
+                  <span class="ref-video-badge-time">14:36</span>
+                  <div class="ref-video-overlay-title">Stock Market Basics</div>
+                  <div class="ref-video-play-hover">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </div>
+                </div>
+                <div class="ref-video-meta-row">
+                  <span class="ref-yt-mini-icon">▶</span>
+                  <span class="ref-video-creator">Zerodha Varsity</span>
+                </div>
+              </article>
+
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+
+      <!-- ================= RIGHT SIDEBAR (~28%): LEARNING COMPANION ================= -->
+      <aside class="ref-sidebar-column" aria-label="Learning companion and daily missions">
+        
+        <!-- CARD 1: CONTINUE LEARNING -->
+        <div class="ref-card ref-sidebar-card" id="continue-learning-card">
+          <div class="ref-sidebar-header">
+            <div class="ref-sidebar-icon-purple">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+            </div>
+            <h3 class="ref-sidebar-card-title">Continue Learning</h3>
+          </div>
+
+          <!-- Lesson Info Box -->
+          <div class="ref-continue-box" id="continue-lesson-box">
+            <div class="ref-continue-thumb">
+              <img src="assets/dashboard/welcome_growth.svg" alt="Current Lesson" width="46" height="34">
+            </div>
+            <div class="ref-continue-meta">
+              <span class="ref-continue-sub" id="sidebar-lesson-num">Module 1 &bull; Lesson 1.1</span>
+              <strong class="ref-continue-name" id="next-lesson-title">What is a Stock?</strong>
+            </div>
+            <div class="ref-continue-play-circle">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#7C3AED">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Resume Lesson Button -->
+          <a href="lesson.html?id=stock_basics_1" class="ref-btn-resume" id="btn-resume-lesson">
+            <span>Resume Lesson</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+
+        <!-- CARD 2: TODAY'S MISSIONS -->
+        <div class="ref-card ref-sidebar-card" id="daily-missions-card">
+          <div class="ref-sidebar-header">
+            <div class="ref-sidebar-icon-coral">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="6"/>
+                <circle cx="12" cy="12" r="2"/>
+              </svg>
+            </div>
+            <h3 class="ref-sidebar-card-title">
+              Today's Missions <span class="ref-missions-fraction" id="missions-fraction">(0 / 3)</span>
+            </h3>
+          </div>
+
+          <div class="ref-missions-list" id="missions-checklist">
+            
+            <!-- Mission 1 -->
+            <div class="ref-mission-row" id="mission-row-lesson">
+              <div class="ref-checkbox-box" id="chk-mission-lesson">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="ref-chk-icon">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div class="ref-mission-icon-round purple">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="#7C3AED"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </div>
+              <div class="ref-mission-text">
+                <strong>Complete 1 Lesson</strong>
+              </div>
+              <span class="ref-reward-tag">+50 XP</span>
+            </div>
+
+            <!-- Mission 2 -->
+            <div class="ref-mission-row" id="mission-row-tool">
+              <div class="ref-checkbox-box" id="chk-mission-tool">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="ref-chk-icon">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div class="ref-mission-icon-round blue">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.5">
+                  <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/>
+                  <path d="M8.5 2h7"/>
+                </svg>
+              </div>
+              <div class="ref-mission-text">
+                <strong>Try a Financial Tool</strong>
+              </div>
+              <span class="ref-reward-tag">+30 XP</span>
+            </div>
+
+            <!-- Mission 3 -->
+            <div class="ref-mission-row" id="mission-row-quiz">
+              <div class="ref-checkbox-box" id="chk-mission-quiz">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="ref-chk-icon">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div class="ref-mission-icon-round amber">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.5">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                  <path d="M4 22h16"/>
+                  <path d="M10 14.66V17c0 .55-.45 1-1 1H8c-.55 0-1 .45-1 1v1h10v-1c0-.55-.45-1-1-1h-1c-.55 0-1-.45-1-1v-2.34"/>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>
+                </svg>
+              </div>
+              <div class="ref-mission-text">
+                <strong>Attempt a Quiz</strong>
+              </div>
+              <span class="ref-reward-tag">+20 XP</span>
+            </div>
+
+          </div>
+
+          <button type="button" class="ref-btn-claim-mission" id="claim-reward-btn" disabled>
+            Claim Daily Mission Reward (+50 XP)
+          </button>
+        </div>
+
+        <!-- CARD 3: YOUR STREAK -->
+        <div class="ref-card ref-sidebar-card" id="daily-streak-card">
+          <div class="ref-streak-header">
+            <div class="ref-streak-title-left">
+              <span class="ref-streak-flame">🔥</span>
+              <h3 class="ref-sidebar-card-title">Your Streak</h3>
+            </div>
+            <span class="ref-streak-badge-pill" id="sidebar-streak-days">7 Days</span>
+          </div>
+
+          <!-- 7-Day Dots Row (Mon - Sun) -->
+          <div class="ref-streak-week-track" id="streak-week-tracker">
+            <div class="ref-streak-day active" data-day="0">
+              <div class="ref-day-circle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <span class="ref-day-label">Mon</span>
+            </div>
+            <div class="ref-streak-day active" data-day="1">
+              <div class="ref-day-circle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <span class="ref-day-label">Tue</span>
+            </div>
+            <div class="ref-streak-day active" data-day="2">
+              <div class="ref-day-circle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <span class="ref-day-label">Wed</span>
+            </div>
+            <div class="ref-streak-day active" data-day="3">
+              <div class="ref-day-circle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <span class="ref-day-label">Thu</span>
+            </div>
+            <div class="ref-streak-day active" data-day="4">
+              <div class="ref-day-circle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <span class="ref-day-label">Fri</span>
+            </div>
+            <div class="ref-streak-day active" data-day="5">
+              <div class="ref-day-circle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <span class="ref-day-label">Sat</span>
+            </div>
+            <div class="ref-streak-day inactive" data-day="6">
+              <div class="ref-day-circle empty"></div>
+              <span class="ref-day-label">Sun</span>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ================= INTERACTIVE WORKSPACE MODALS ================= -->
+
+  <!-- MODAL 1: FOCUSED FINANCIAL TOOLS CALCULATOR MODAL -->
+  <div class="modal-backdrop hidden" id="financial-tools-modal" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
+    <div class="modal-card modal-lg glass-card">
+      <div class="modal-header">
+        <div class="modal-header-text">
+          <span class="modal-eyebrow">HANDS-ON SIMULATION LAB</span>
+          <h2 class="modal-title" id="calc-modal-title">Financial Calculator &amp; Visualizer</h2>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-calc-modal" aria-label="Close Calculator">&times;</button>
+      </div>
+
+      <!-- Tab Switcher inside Modal -->
+      <div class="calc-tabs-bar" role="tablist">
+        <button type="button" class="calc-tab-btn active" data-tab="sip">SIP Calculator</button>
+        <button type="button" class="calc-tab-btn" data-tab="lumpsum">Lumpsum Calculator</button>
+        <button type="button" class="calc-tab-btn" data-tab="swp">SWP Planner</button>
+        <button type="button" class="calc-tab-btn" data-tab="risk-reward">Risk–Reward</button>
+        <button type="button" class="calc-tab-btn" data-tab="compounding">Compounding Growth</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- PANE 1: SIP CALCULATOR -->
+        <div class="calc-pane active" id="pane-sip">
+          <div class="calc-layout-2col">
+            <div class="calc-inputs-col">
+              <div class="tool-input-row">
+                <label for="sip-monthly">Monthly Investment (₹):</label>
+                <input type="number" id="sip-monthly" value="5000" min="500" step="500" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <label for="sip-rate">Expected Annual Return (% p.a.):</label>
+                <input type="number" id="sip-rate" value="12" min="1" max="30" step="0.5" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <div class="slider-label-row">
+                  <label for="sip-years">Tenure:</label>
+                  <output id="sip-years-out">15 Years</output>
+                </div>
+                <input type="range" id="sip-years" min="1" max="30" value="15" class="tool-slider">
+              </div>
+              <div class="tool-results-grid">
+                <div class="res-box">
+                  <small>Total Invested</small>
+                  <strong id="sip-res-invested">₹9,00,000</strong>
+                </div>
+                <div class="res-box">
+                  <small>Est. Wealth Gain</small>
+                  <strong id="sip-res-returns" class="text-mint">+₹16,22,880</strong>
+                </div>
+                <div class="res-box highlight full-width">
+                  <small>Maturity Value</small>
+                  <strong id="sip-res-total">₹25,22,880</strong>
+                </div>
+              </div>
+            </div>
+            <div class="calc-chart-col">
+              <canvas id="sip-chart-canvas" width="280" height="200"></canvas>
+            </div>
+          </div>
+          <p class="tool-disclaimer">
+            *Formula: \(FV = P \times \frac{(1+i)^n - 1}{i} \times (1+i)\). Educational simulation. Equity investments are subject to market risks.
+          </p>
+        </div>
+
+        <!-- PANE 2: LUMPSUM CALCULATOR -->
+        <div class="calc-pane" id="pane-lumpsum">
+          <div class="calc-layout-2col">
+            <div class="calc-inputs-col">
+              <div class="tool-input-row">
+                <label for="lump-principal">One-time Investment (₹):</label>
+                <input type="number" id="lump-principal" value="100000" min="5000" step="5000" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <label for="lump-rate">Expected Annual Return (%):</label>
+                <input type="number" id="lump-rate" value="12" min="1" max="30" step="0.5" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <div class="slider-label-row">
+                  <label for="lump-years">Tenure:</label>
+                  <output id="lump-years-out">10 Years</output>
+                </div>
+                <input type="range" id="lump-years" min="1" max="30" value="10" class="tool-slider">
+              </div>
+              <div class="tool-results-grid">
+                <div class="res-box">
+                  <small>Invested</small>
+                  <strong id="lump-res-invested">₹1,00,000</strong>
+                </div>
+                <div class="res-box">
+                  <small>Est. Returns</small>
+                  <strong id="lump-res-returns" class="text-mint">+₹2,10,585</strong>
+                </div>
+                <div class="res-box highlight full-width">
+                  <small>Total Future Value</small>
+                  <strong id="lump-res-total">₹3,10,585</strong>
+                </div>
+              </div>
+            </div>
+            <div class="calc-chart-col">
+              <canvas id="lump-chart-canvas" width="280" height="200"></canvas>
+            </div>
+          </div>
+          <p class="tool-disclaimer">
+            *Formula: \(A = P(1+r)^t\). Standard compound interest formula compounded annually.
+          </p>
+        </div>
+
+        <!-- PANE 3: SWP PLANNER -->
+        <div class="calc-pane" id="pane-swp">
+          <div class="calc-layout-2col">
+            <div class="calc-inputs-col">
+              <div class="tool-input-row">
+                <label for="swp-corpus">Total Retirement Corpus (₹):</label>
+                <input type="number" id="swp-corpus" value="2500000" min="100000" step="50000" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <label for="swp-monthly">Monthly Withdrawal (₹):</label>
+                <input type="number" id="swp-monthly" value="15000" min="1000" step="1000" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <label for="swp-rate">Expected Annual Return (%):</label>
+                <input type="number" id="swp-rate" value="8" min="1" max="20" step="0.5" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <div class="slider-label-row">
+                  <label for="swp-years">Withdrawal Period:</label>
+                  <output id="swp-years-out">10 Years</output>
+                </div>
+                <input type="range" id="swp-years" min="1" max="30" value="10" class="tool-slider">
+              </div>
+              <div class="tool-results-grid">
+                <div class="res-box">
+                  <small>Total Withdrawn</small>
+                  <strong id="swp-res-withdrawn">₹18,00,000</strong>
+                </div>
+                <div class="res-box highlight">
+                  <small>Remaining Corpus</small>
+                  <strong id="swp-res-remaining" class="text-mint">₹24,47,150</strong>
+                </div>
+                <div class="res-box full-width">
+                  <small>Sustainability</small>
+                  <strong id="swp-res-status" class="text-mint">Sustainable ✓</strong>
+                </div>
+              </div>
+            </div>
+            <div class="calc-chart-col">
+              <canvas id="swp-chart-canvas" width="280" height="200"></canvas>
+            </div>
+          </div>
+          <p class="tool-disclaimer">
+            *Systematic Withdrawal Plan (SWP) simulates cash flow and corpus balance longevity with monthly compounding.
+          </p>
+        </div>
+
+        <!-- PANE 4: RISK-REWARD CALCULATOR -->
+        <div class="calc-pane" id="pane-risk-reward">
+          <div class="calc-layout-2col">
+            <div class="calc-inputs-col">
+              <div class="tool-input-row">
+                <label>Trade Direction:</label>
+                <div class="radio-toggle-group">
+                  <label class="radio-label">
+                    <input type="radio" name="rr-side" value="long" checked id="rr-long">
+                    <span>Long (Buy)</span>
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="rr-side" value="short" id="rr-short">
+                    <span>Short (Sell)</span>
+                  </label>
+                </div>
+              </div>
+              <div class="tool-input-row">
+                <label for="rr-entry">Entry Price (₹):</label>
+                <input type="number" id="rr-entry" value="100" min="1" step="1" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <label for="rr-sl">Stop Loss (₹):</label>
+                <input type="number" id="rr-sl" value="95" min="1" step="1" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <label for="rr-target">Target Price (₹):</label>
+                <input type="number" id="rr-target" value="115" min="1" step="1" class="tool-input">
+              </div>
+              <div class="tool-results-grid">
+                <div class="res-box">
+                  <small>Risk / Share</small>
+                  <strong id="rr-res-risk" class="text-coral">₹5.00</strong>
+                </div>
+                <div class="res-box">
+                  <small>Reward / Share</small>
+                  <strong id="rr-res-reward" class="text-mint">₹15.00</strong>
+                </div>
+                <div class="res-box highlight full-width">
+                  <small>Risk-to-Reward Ratio</small>
+                  <strong id="rr-ratio-val">1 : 3.0 (Pass ✓)</strong>
+                </div>
+              </div>
+            </div>
+            <div class="calc-chart-col">
+              <div class="rr-visual-box">
+                <div class="rr-bar-track">
+                  <div class="rr-bar-risk" id="rr-bar-risk-visual" style="height: 25%;"></div>
+                  <div class="rr-bar-divider">Entry</div>
+                  <div class="rr-bar-reward" id="rr-bar-reward-visual" style="height: 75%;"></div>
+                </div>
+                <div class="rr-verdict-card" id="rr-verdict-card">
+                  <h4>Trade Quality: Excellent</h4>
+                  <p>Risking ₹1 to make ₹3. Meets the institutional benchmark (\(\ge 1:2\)).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="tool-disclaimer">
+            *Risk management rule: Never risk more than 1–2% of total trading capital on any single setup.
+          </p>
+        </div>
+
+        <!-- PANE 5: COMPOUNDING PLANNER -->
+        <div class="calc-pane" id="pane-compounding">
+          <div class="calc-layout-2col">
+            <div class="calc-inputs-col">
+              <div class="tool-input-row">
+                <label for="comp-initial">Initial Capital (₹):</label>
+                <input type="number" id="comp-initial" value="50000" min="1000" step="5000" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <label for="comp-monthly">Monthly Addition (₹):</label>
+                <input type="number" id="comp-monthly" value="5000" min="0" step="1000" class="tool-input">
+              </div>
+              <div class="tool-input-row">
+                <label for="comp-rate">CAGR (%):</label>
+                <input type="number" id="comp-rate" value="14" min="1" max="30" step="0.5" class="tool-input">
+              </div>
+              <div class="tool-results-grid">
+                <div class="res-box">
+                  <small>Year 5 Corpus</small>
+                  <strong id="comp-res-5yr">₹5,06,780</strong>
+                </div>
+                <div class="res-box">
+                  <small>Year 10 Corpus</small>
+                  <strong id="comp-res-10yr" class="text-mint">₹14,95,430</strong>
+                </div>
+                <div class="res-box highlight full-width">
+                  <small>Year 20 Wealth</small>
+                  <strong id="comp-res-20yr">₹73,42,100</strong>
+                </div>
+              </div>
+            </div>
+            <div class="calc-chart-col">
+              <canvas id="comp-chart-canvas" width="280" height="200"></canvas>
+            </div>
+          </div>
+          <p class="tool-disclaimer">
+            *Compounding is the 8th wonder of the world. Time in the market beats timing the market.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TRADING PSYCHOLOGY LAB MODAL -->
+  <div class="modal-backdrop hidden" id="psychology-modal" role="dialog" aria-modal="true" aria-labelledby="psych-modal-title">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <div class="modal-header-text">
+          <span class="modal-eyebrow">BEHAVIORAL FINANCE &amp; TRADING DISCIPLINE</span>
+          <h2 class="modal-title" id="psych-modal-title">Mastering Your Trading Emotions</h2>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-psych-modal" aria-label="Close Psychology Lab">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="psych-scenario-card" id="psych-scenario-box">
+          <span class="scenario-badge">Interactive Mini-Scenario</span>
+          <h3 class="scenario-question">
+            You just took two consecutive losses on intraday breakout trades. Your stop-loss was hit perfectly. What is your next move?
+          </h3>
+          <div class="psych-choices-list">
+            <button type="button" class="choice-btn" data-choice="revenge">
+              <span class="choice-letter">A</span>
+              <span class="choice-text">Double your lot size immediately on the next candle to recover the loss quickly.</span>
+            </button>
+            <button type="button" class="choice-btn" data-choice="fomo">
+              <span class="choice-letter">B</span>
+              <span class="choice-text">Open a trade in a trending momentum stock you haven't analyzed because "everyone is making money".</span>
+            </button>
+            <button type="button" class="choice-btn" data-choice="discipline">
+              <span class="choice-letter">C</span>
+              <span class="choice-text">Step away from the screen for 15 minutes, log the trades in your journal, and accept the losses as the cost of doing business.</span>
+            </button>
+          </div>
+          <div class="psych-feedback-box hidden" id="psych-feedback-box">
+            <h4 class="feedback-heading" id="psych-feedback-heading">Insight</h4>
+            <p class="feedback-msg" id="psych-feedback-msg"></p>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-claim-psych-xp" style="display:none; margin-top: 10px;">
+              Claim Discipline Badge (+30 XP)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MODULE OVERVIEW MODAL -->
+  <div class="modal-backdrop hidden" id="module-overview-modal" role="dialog" aria-modal="true" aria-labelledby="modal-module-title">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <div class="modal-header-text">
+          <span class="modal-eyebrow" id="modal-module-num">MODULE 1</span>
+          <h2 class="modal-title" id="modal-module-title">Shares &amp; Ownership</h2>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-module-modal" aria-label="Close Module Details">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="modal-module-desc">
+          Understand fractional equity ownership, indices, and Initial Public Offerings.
+        </p>
+        
+        <div class="modal-progress-strip">
+          <div class="modal-progress-labels">
+            <span>Lessons Completed</span>
+            <strong id="modal-module-progress-text">0 / 3</strong>
+          </div>
+          <div class="modal-progress-track">
+            <div class="modal-progress-fill" id="modal-module-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <h3 class="modal-section-heading">Module Lessons</h3>
+        <div class="modal-lessons-list" id="modal-lessons-list">
+          <!-- Populated dynamically by dashboard.js -->
+        </div>
+
+        <div class="modal-assessment-banner" id="modal-assessment-banner">
+          <div class="assessment-meta">
+            <strong>End-of-Module Smart Assessment</strong>
+            <small>Score 80% to earn the module credential</small>
+          </div>
+          <a href="#" class="btn btn-outline btn-sm" id="btn-start-assessment">Take Assessment &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: VIDEO PLAYER MODAL -->
+  <div class="modal-backdrop hidden" id="video-player-modal" role="dialog" aria-modal="true" aria-labelledby="modal-video-title">
+    <div class="modal-card modal-lg glass-card">
+      <div class="modal-header">
+        <div class="modal-header-text">
+          <span class="modal-eyebrow" id="modal-video-creator">ZERODHA VARSITY</span>
+          <h2 class="modal-title" id="modal-video-title">Stock Market Masterclass</h2>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-video-modal" aria-label="Close Video">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="video-embed-container" id="video-embed-container">
+          <!-- Iframe inserted on click -->
+        </div>
+        <div class="video-footer-bar">
+          <p class="video-note">Free educational resource from certified market educators.</p>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" id="btn-youtube-external">
+            Watch on YouTube &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ALL COURSES DIRECTORY MODAL -->
+  <div class="modal-backdrop hidden" id="courses-directory-modal" role="dialog" aria-modal="true" aria-labelledby="modal-courses-title">
+    <div class="modal-card modal-lg glass-card">
+      <div class="modal-header">
+        <div class="modal-header-text">
+          <span class="modal-eyebrow">TRADE-XP CURRICULUM</span>
+          <h2 class="modal-title" id="modal-courses-title">Structured Learning Pathways (6 Courses)</h2>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-courses-modal" aria-label="Close Directory">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="courses-directory-grid" id="courses-directory-list">
+          <!-- Populated from COURSES_DB by dashboard.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Course & Dashboard JS Scripts -->
+  <script src="courses-db.js?v=4.0"></script>
+  <script src="lessons-db.js?v=4.0"></script>
+  <script src="dashboard.js?v=6.0"></script>
+
+</body>
+</html>

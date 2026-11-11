@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeXP Paper Trading Simulator - Risk-Free Market Sandbox</title>
+  <meta name="description" content="Trade Indian stocks and indices (NIFTY, Reliance, TCS) risk-free with ₹10,00,000 virtual cash. Practice limit and market orders.">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('tradexp_theme') || localStorage.getItem('theme');
+        var t = (s === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script src="theme.js"></script>
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="auth.css?v=3.0">
+  <link rel="stylesheet" href="paper-trading.css?v=2.5">
+  <link rel="stylesheet" href="sidebar-nav.css?v=2.5">
+
+  <!-- TradingView Lightweight Charts Official CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+  <!-- Supabase Dynamic Config & JS Client -->
+  <script src="/api/auth-config?format=js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=3.0"></script>
+  <script src="auth.js?v=3.0"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.TradeXPAuth && !window.TradeXPAuth.isLoggedIn()) {
+        window.TradeXPAuth.requireAuth('Paper Trading Simulator');
+      }
+    });
+  </script>
+</head>
+<body class="paper-body">
+
+  <!-- ===== TOP NAVIGATION ===== -->
+  <nav class="navbar scrolled">
+    <div class="container navbar-container">
+      <div class="logo-group">
+        <a href="dashboard.html" class="logo">
+          <img src="logo.png?v=2" alt="TradeXP Logo" class="tradexp-brand-icon" width="38" height="32">
+          TradeXP
+        </a>
+        <span class="nav-divider"></span>
+        <span class="nav-subtitle">Paper Trading Terminal</span>
+      </div>
+      <div class="nav-actions-wrapper">
+        <div class="nav-status-item xp-indicator">
+          <span class="status-icon">🏆</span>
+          <span class="status-value" id="top-xp-val">350 XP</span>
+        </div>
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="index.html" class="btn btn-secondary">Exit Terminal</a>
+        <!-- TradeXP Hamburger Menu Drawer Trigger -->
+        <button type="button" class="tradexp-hamburger-btn" id="paper-hamburger-btn" aria-label="Open Navigation Menu" style="margin-left: auto;">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="paper-workspace-container">
+
+    <!-- Simulated Trading Environment Banner -->
+    <div class="paper-simulation-banner" style="background: rgba(17, 28, 68, 0.85); border: 1px solid rgba(18, 191, 165, 0.3); border-radius: 10px; padding: 10px 20px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 0.72rem; font-weight: 800; background: rgba(18, 191, 165, 0.15); color: #12BFA5; border: 1px solid rgba(18, 191, 165, 0.3); padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">Simulated Sandbox</span>
+        <span style="font-size: 0.82rem; color: var(--text-main); font-weight: 600;">Paper Trading Mode &bull; Virtual Starting Capital: ₹10,00,000 &bull; Risk-Free Learning</span>
+      </div>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">No real capital at risk &bull; Real-time tick execution</span>
+    </div>
+
+    <!-- ===== PAGE-LEVEL TAB SWITCHER ===== -->
+    <div class="page-tab-switcher">
+      <button class="page-tab active" id="tab-terminal" data-page="terminal">📊 Trading Terminal</button>
+      <button class="page-tab" id="tab-portfolio" data-page="portfolio">💼 My Portfolio</button>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- TRADING TERMINAL VIEW                                    -->
+    <!-- ====================================================== -->
+    <div id="view-terminal" class="page-view active">
+      <div class="paper-layout-grid">
+
+        <!-- Left: Chart + Positions -->
+        <div class="paper-left-column">
+
+          <!-- Stock Details Bar -->
+          <div class="paper-details-card glass-panel">
+            <div class="selector-row">
+              <select class="stock-selector" id="paper-stock-select">
+                <optgroup label="📊 Major Market Indices">
+                  <option value="NIFTY" selected>NIFTY 50 INDEX (^NSEI)</option>
+                  <option value="BANKNIFTY">NIFTY BANK (^NSEBANK)</option>
+                  <option value="FINNIFTY">NIFTY FINANCIAL SERVICES (FINNIFTY)</option>
+                  <option value="SENSEX">BSE SENSEX (^BSESN)</option>
+                </optgroup>
+                <optgroup label="🏦 Banking &amp; Financial Services">
+                  <option value="HDFCBANK">HDFC BANK (NSE: HDFCBANK)</option>
+                  <option value="ICICIBANK">ICICI BANK (NSE: ICICIBANK)</option>
+                  <option value="SBIN">STATE BANK OF INDIA (NSE: SBIN)</option>
+                  <option value="KOTAKBANK">KOTAK MAHINDRA BANK (NSE: KOTAKBANK)</option>
+                  <option value="AXISBANK">AXIS BANK (NSE: AXISBANK)</option>
+                  <option value="BAJFINANCE">BAJAJ FINANCE (NSE: BAJFINANCE)</option>
+                  <option value="BAJAJFINSV">BAJAJ FINSERV (NSE: BAJAJFINSV)</option>
+                  <option value="JIOFIN">JIO FINANCIAL SERVICES (NSE: JIOFIN)</option>
+                </optgroup>
+                <optgroup label="💻 Technology &amp; IT Giants">
+                  <option value="TCS">TATA CONSULTANCY SERVICES (NSE: TCS)</option>
+                  <option value="INFY">INFOSYS LTD (NSE: INFY)</option>
+                  <option value="HCLTECH">HCL TECHNOLOGIES (NSE: HCLTECH)</option>
+                  <option value="WIPRO">WIPRO LTD (NSE: WIPRO)</option>
+                  <option value="TECHM">TECH MAHINDRA (NSE: TECHM)</option>
+                  <option value="ZOMATO">ZOMATO LTD (NSE: ZOMATO)</option>
+                </optgroup>
+                <optgroup label="⚡ Energy, Oil &amp; Utilities">
+                  <option value="RELIANCE">RELIANCE INDUSTRIES (NSE: RELIANCE)</option>
+                  <option value="ONGC">OIL &amp; NATURAL GAS CORP (NSE: ONGC)</option>
+                  <option value="NTPC">NTPC LIMITED (NSE: NTPC)</option>
+                  <option value="POWERGRID">POWER GRID CORP (NSE: POWERGRID)</option>
+                  <option value="COALINDIA">COAL INDIA (NSE: COALINDIA)</option>
+                  <option value="BPCL">BHARAT PETROLEUM (NSE: BPCL)</option>
+                </optgroup>
+                <optgroup label="🚗 Automobile &amp; Mobility">
+                  <option value="TATAMOTORS">TATA MOTORS (NSE: TATAMOTORS)</option>
+                  <option value="MARUTI">MARUTI SUZUKI (NSE: MARUTI)</option>
+                  <option value="M&M">MAHINDRA &amp; MAHINDRA (NSE: M&M)</option>
+                  <option value="BAJAJ-AUTO">BAJAJ AUTO (NSE: BAJAJ-AUTO)</option>
+                  <option value="EICHERMOT">EICHER MOTORS (NSE: EICHERMOT)</option>
+                  <option value="HEROMOTOCO">HERO MOTOCORP (NSE: HEROMOTOCO)</option>
+                </optgroup>
+                <optgroup label="🏗️ Infrastructure, Metals &amp; Defence">
+                  <option value="LT">LARSEN &amp; TOUBRO (NSE: LT)</option>
+                  <option value="TATASTEEL">TATA STEEL (NSE: TATASTEEL)</option>
+                  <option value="JSWSTEEL">JSW STEEL (NSE: JSWSTEEL)</option>
+                  <option value="HINDALCO">HINDALCO INDUSTRIES (NSE: HINDALCO)</option>
+                  <option value="ADANIENT">ADANI ENTERPRISES (NSE: ADANIENT)</option>
+                  <option value="ADANIPORTS">ADANI PORTS (NSE: ADANIPORTS)</option>
+                  <option value="HAL">HINDUSTAN AERONAUTICS (NSE: HAL)</option>
+                  <option value="BEL">BHARAT ELECTRONICS (NSE: BEL)</option>
+                </optgroup>
+                <optgroup label="🛒 FMCG, Healthcare &amp; Consumer">
+                  <option value="ITC">ITC LIMITED (NSE: ITC)</option>
+                  <option value="HINDUNILVR">HINDUSTAN UNILEVER (NSE: HINDUNILVR)</option>
+                  <option value="TITAN">TITAN COMPANY (NSE: TITAN)</option>
+                  <option value="TRENT">TRENT LIMITED (NSE: TRENT)</option>
+                  <option value="ASIANPAINT">ASIAN PAINTS (NSE: ASIANPAINT)</option>
+                  <option value="SUNPHARMA">SUN PHARMA (NSE: SUNPHARMA)</option>
+                  <option value="CIPLA">CIPLA LIMITED (NSE: CIPLA)</option>
+                  <option value="DRREDDY">DR. REDDY'S LABS (NSE: DRREDDY)</option>
+                  <option value="APOLLOHOSP">APOLLO HOSPITALS (NSE: APOLLOHOSP)</option>
+                  <option value="ULTRACEMCO">ULTRATECH CEMENT (NSE: ULTRACEMCO)</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="prices-ticker-flex">
+              <div class="ticker-price-box">
+                <span class="value" id="ticker-price-val">₹24,850.00</span>
+                <span class="change green" id="ticker-change-val">+0.65%</span>
+              </div>
+              <div class="high-low-box">
+                <div class="hl-item"><span class="label">Today's High:</span> <span class="val green" id="ticker-high-val">₹24,960.00</span></div>
+                <div class="hl-item"><span class="label">Today's Low:</span> <span class="val red" id="ticker-low-val">₹24,720.00</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Trading Chart -->
+          <div class="paper-chart-card glass-panel">
+            <div class="chart-header-row">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="chart-tab-title"><span>📈</span> Live Trading Chart</span>
+                <span id="chart-stock-badge" style="font-size: 0.72rem; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: var(--primary); padding: 2px 8px; border-radius: 6px;">NIFTY 50</span>
+              </div>
+              <div class="chart-interval-selectors">
+                <button class="interval-btn active">1m</button>
+                <button class="interval-btn">5m</button>
+                <button class="interval-btn">15m</button>
+              </div>
+            </div>
+
+            <!-- On-Chart Active Trade Overlay ("Trade chart se cut kar sakte hain") -->
+            <div id="chart-position-overlay" class="chart-position-overlay" style="display: none;">
+              <div class="chart-pos-info">
+                <span class="chart-pos-tag" id="chart-pos-tag">BUY 10 Qty</span>
+                <span class="chart-pos-entry" id="chart-pos-entry">Avg: ₹0.00</span>
+                <span class="chart-pos-pnl" id="chart-pos-pnl">P&L: ₹0.00 (0.00%)</span>
+              </div>
+              <button type="button" class="chart-cut-trade-btn" id="chart-cut-trade-btn" title="Exit / Cut this trade directly from the chart">
+                ✕ Cut Trade
+              </button>
+            </div>
+
+            <div class="chart-canvas-container">
+              <div id="paper-tvchart" style="width: 100%; height: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- Active Positions / Pending Orders -->
+          <div class="paper-positions-card glass-panel">
+            <div class="positions-header-row">
+              <button class="pos-tab active" data-tab="active">Active Positions (<span id="active-positions-count">0</span>)</button>
+              <button class="pos-tab" data-tab="pending">Pending Orders (<span id="pending-orders-count">0</span>)</button>
+            </div>
+            <div class="positions-table-wrapper">
+              <table class="positions-table" id="table-active-positions">
+                <thead>
+                  <tr>
+                    <th>Asset</th><th>Type</th><th>Qty</th><th>Avg Price</th>
+                    <th>Market Price</th><th>Cost</th><th>Value</th><th>P&L</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="positions-tbody">
+                  <tr><td colspan="9" class="empty-table-text">No active positions. Place an order to start trading!</td></tr>
+                </tbody>
+              </table>
+              <table class="positions-table" id="table-pending-orders" style="display:none;">
+                <thead>
+                  <tr>
+                    <th>Asset</th><th>Type</th><th>Buy/Sell</th><th>Trigger</th>
+                    <th>Qty</th><th>LTP</th><th>Total Est.</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="pending-tbody">
+                  <tr><td colspan="8" class="empty-table-text">No pending orders.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- end left column -->
+
+        <!-- Right: Balance + Order Entry + Logs -->
+        <div class="paper-right-column">
+
+          <!-- Portfolio Summary -->
+          <div class="paper-balance-card glass-panel">
+            <h4 class="card-title">💼 Portfolio Summary</h4>
+            <div class="balance-metrics-grid">
+              <div class="balance-stat">
+                <span class="label">Virtual Cash</span>
+                <span class="value" id="balance-cash-val">₹10,00,000.00</span>
+              </div>
+              <div class="balance-stat">
+                <span class="label">Net Worth</span>
+                <span class="value" id="balance-worth-val">₹10,00,000.00</span>
+              </div>
+              <div class="balance-stat">
+                <span class="label">Unrealized P&L</span>
+                <span class="value green" id="balance-pnl-val">₹0.00 (0.00%)</span>
+              </div>
+              <div class="balance-stat">
+                <span class="label">Utilized Margin</span>
+                <span class="value" id="balance-margin-val">₹0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buy/Sell Order Panel -->
+          <div class="paper-order-card glass-panel">
+            <div class="order-type-tabs">
+              <button class="order-tab active btn-buy-mode" id="order-tab-buy">BUY</button>
+              <button class="order-tab btn-sell-mode" id="order-tab-sell">SELL</button>
+            </div>
+            <form class="order-form" id="paper-order-form">
+              <div class="order-style-row">
+                <button type="button" class="style-btn active" data-style="market">Market</button>
+                <button type="button" class="style-btn" data-style="limit">Limit</button>
+                <button type="button" class="style-btn" data-style="sl">Stop Loss</button>
+              </div>
+              <div class="form-group" id="limit-price-group" style="display:none;">
+                <label for="order-price-input">Limit Price (₹)</label>
+                <input type="number" id="order-price-input" placeholder="Enter limit trigger price" min="0.05" step="0.05">
+              </div>
+              <div class="form-group">
+                <label for="order-qty-input">Quantity (Shares)</label>
+                <input type="number" id="order-qty-input" placeholder="Enter quantity to trade" min="1" required>
+              </div>
+              <div class="order-estimate-summary">
+                <div class="est-row"><span class="label">Estimated Price:</span> <span id="est-ltp-val">₹23,356.20</span></div>
+                <div class="est-row"><span class="label">Estimated Margin:</span> <span id="est-margin-val">₹0.00</span></div>
+                <div class="est-row"><span class="label">Available Cash:</span> <span id="est-balance-val">₹10,00,000.00</span></div>
+              </div>
+              <button type="submit" class="order-execute-btn btn-buy-mode" id="order-execute-btn">EXECUTE BUY ORDER</button>
+            </form>
+          </div>
+
+          <!-- Trade Execution Logs -->
+          <div class="paper-history-card glass-panel">
+            <h4 class="card-title">🗓️ Execution Logs</h4>
+            <div class="history-log-scrollable">
+              <ul class="history-log-list" id="trade-history-list">
+                <span class="no-logs-text">No executed trades in this session.</span>
+              </ul>
+            </div>
+          </div>
+
+        </div><!-- end right column -->
+
+      </div>
+    </div><!-- end #view-terminal -->
+
+    <!-- ====================================================== -->
+    <!-- PORTFOLIO VIEW                                           -->
+    <!-- ====================================================== -->
+    <div id="view-portfolio" class="page-view" style="display:none;">
+
+      <!-- Portfolio Sub-Tabs -->
+      <div class="portfolio-subtabs">
+        <button class="port-subtab active" data-subtab="overview">📊 Overview</button>
+        <button class="port-subtab" data-subtab="holdings">📋 Holdings</button>
+        <button class="port-subtab" data-subtab="history">🕐 History</button>
+        <button class="port-subtab" data-subtab="chart">📈 Performance</button>
+        <button class="port-subtab" data-subtab="watchlist">👁️ Watchlist</button>
+      </div>
+
+      <!-- ---- SUB-VIEW: OVERVIEW ---- -->
+      <div class="port-subview active" id="port-overview">
+        <div class="portfolio-overview-grid">
+          <div class="pov-card glass-panel pov-main">
+            <div class="pov-icon-wrap">📊</div>
+            <div class="pov-info">
+              <span class="pov-label">Total Portfolio Value</span>
+              <span class="pov-value" id="pov-total-value">₹10,00,000.00</span>
+              <span class="pov-change" id="pov-total-change">Starting balance</span>
+            </div>
+          </div>
+          <div class="pov-card glass-panel">
+            <div class="pov-icon-wrap pov-icon-yellow">📅</div>
+            <div class="pov-info">
+              <span class="pov-label">Today's P&L</span>
+              <span class="pov-value" id="pov-today-pnl">₹0.00</span>
+              <span class="pov-change" id="pov-today-pct">0.00%</span>
+            </div>
+          </div>
+          <div class="pov-card glass-panel">
+            <div class="pov-icon-wrap pov-icon-purple">💰</div>
+            <div class="pov-info">
+              <span class="pov-label">Total P&L (All Time)</span>
+              <span class="pov-value" id="pov-total-pnl">₹0.00</span>
+              <span class="pov-change" id="pov-total-pnl-pct">0.00%</span>
+            </div>
+          </div>
+          <div class="pov-card glass-panel">
+            <div class="pov-icon-wrap pov-icon-blue">💵</div>
+            <div class="pov-info">
+              <span class="pov-label">Available Cash</span>
+              <span class="pov-value" id="pov-cash">₹10,00,000.00</span>
+              <span class="pov-change">Ready to invest</span>
+            </div>
+          </div>
+          <div class="pov-card glass-panel">
+            <div class="pov-icon-wrap pov-icon-orange">📦</div>
+            <div class="pov-info">
+              <span class="pov-label">Invested Amount</span>
+              <span class="pov-value" id="pov-invested">₹0.00</span>
+              <span class="pov-change" id="pov-positions-count">0 positions</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Allocation + Quick Stats Row -->
+        <div class="overview-bottom-grid">
+          <div class="glass-panel allocation-panel">
+            <h3 class="section-heading">Portfolio Allocation</h3>
+            <div class="allocation-chart-wrap">
+              <svg id="allocation-donut-svg" viewBox="0 0 200 200" class="allocation-donut"></svg>
+              <div class="donut-center-label">
+                <span id="donut-center-val">100%</span>
+                <span class="donut-sub">Cash</span>
+              </div>
+            </div>
+            <div class="allocation-legend" id="allocation-legend">
+              <div class="alloc-legend-item">
+                <span class="alloc-dot" style="background:#10b981;"></span>
+                <span class="alloc-legend-label">Cash</span>
+                <span class="alloc-legend-pct" id="alloc-cash-pct">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel quick-stats-panel">
+            <h3 class="section-heading">Quick Stats</h3>
+            <div class="quick-stats-list">
+              <div class="qs-row">
+                <span class="qs-label">🏆 Best Performer</span>
+                <span class="qs-val green" id="qs-best">--</span>
+              </div>
+              <div class="qs-row">
+                <span class="qs-label">📉 Worst Performer</span>
+                <span class="qs-val red" id="qs-worst">--</span>
+              </div>
+              <div class="qs-row">
+                <span class="qs-label">🔄 Total Trades</span>
+                <span class="qs-val" id="qs-trades">0</span>
+              </div>
+              <div class="qs-row">
+                <span class="qs-label">✅ Win Rate</span>
+                <span class="qs-val" id="qs-winrate">--</span>
+              </div>
+              <div class="qs-row">
+                <span class="qs-label">📈 Portfolio Return</span>
+                <span class="qs-val" id="qs-return">0.00%</span>
+              </div>
+              <div class="qs-row">
+                <span class="qs-label">⚠️ Risk Level</span>
+                <span class="qs-val qs-badge qs-low" id="qs-risk">Low</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- end port-overview -->
+
+      <!-- ---- SUB-VIEW: HOLDINGS ---- -->
+      <div class="port-subview" id="port-holdings" style="display:none;">
+        <div class="glass-panel holdings-panel">
+          <div class="holdings-header">
+            <h3 class="section-heading">📋 My Holdings</h3>
+            <span class="pill green" id="holdings-unrealized-pill">Unrealized P&L: ₹0.00</span>
+          </div>
+          <div class="holdings-table-wrap">
+            <table class="port-table" id="holdings-table">
+              <thead>
+                <tr>
+                  <th>Stock</th>
+                  <th>Qty</th>
+                  <th>Avg Price</th>
+                  <th>Current Price</th>
+                  <th>Current Value</th>
+                  <th>P&L (₹)</th>
+                  <th>P&L %</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="holdings-tbody">
+                <tr><td colspan="8" class="empty-table-text">No holdings. Buy stocks from the Trading Terminal to see them here.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- end port-holdings -->
+
+      <!-- ---- SUB-VIEW: HISTORY ---- -->
+      <div class="port-subview" id="port-history" style="display:none;">
+        <div class="glass-panel history-panel">
+          <div class="holdings-header">
+            <h3 class="section-heading">🕐 Transaction History</h3>
+            <button class="btn btn-secondary" id="clear-history-btn" style="font-size:0.72rem;padding:6px 14px;">Clear All</button>
+          </div>
+          <div class="holdings-table-wrap">
+            <table class="port-table" id="history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Stock</th>
+                  <th>Action</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr><td colspan="8" class="empty-table-text">No transaction history yet. Execute trades to see history here.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- end port-history -->
+
+      <!-- ---- SUB-VIEW: PERFORMANCE CHART ---- -->
+      <div class="port-subview" id="port-chart" style="display:none;">
+        <div class="glass-panel perf-chart-panel">
+          <div class="perf-chart-header">
+            <h3 class="section-heading">📈 Portfolio Performance</h3>
+            <div class="perf-interval-group">
+              <button class="perf-interval-btn active" data-days="7">7D</button>
+              <button class="perf-interval-btn" data-days="30">1M</button>
+              <button class="perf-interval-btn" data-days="90">3M</button>
+            </div>
+          </div>
+          <div class="perf-stats-row">
+            <div class="perf-stat">
+              <span class="perf-stat-label">Starting Value</span>
+              <span class="perf-stat-val">₹10,00,000</span>
+            </div>
+            <div class="perf-stat">
+              <span class="perf-stat-label">Current Value</span>
+              <span class="perf-stat-val" id="perf-current-val">₹10,00,000</span>
+            </div>
+            <div class="perf-stat">
+              <span class="perf-stat-label">Total Return</span>
+              <span class="perf-stat-val" id="perf-total-return">+₹0.00</span>
+            </div>
+            <div class="perf-stat">
+              <span class="perf-stat-label">Max Drawdown</span>
+              <span class="perf-stat-val" id="perf-max-dd">0.00%</span>
+            </div>
+          </div>
+          <div class="perf-chart-container">
+            <svg id="perf-chart-svg" viewBox="0 0 800 300" class="perf-svg"></svg>
+          </div>
+        </div>
+
+        <!-- Stock Performance Breakdown -->
+        <div class="glass-panel stock-perf-panel">
+          <h3 class="section-heading">📊 Stock Performance Breakdown</h3>
+          <div class="stock-perf-grid" id="stock-perf-grid">
+            <!-- Loaded dynamically by JS -->
+          </div>
+        </div>
+      </div><!-- end port-chart -->
+
+      <!-- ---- SUB-VIEW: WATCHLIST ---- -->
+      <div class="port-subview" id="port-watchlist" style="display:none;">
+        <div class="glass-panel watchlist-panel">
+          <div class="watchlist-header">
+            <h3 class="section-heading">👁️ My Watchlist</h3>
+            <div class="watchlist-add-row">
+              <select id="watchlist-add-select" class="stock-selector" style="font-size:0.78rem;padding:8px 12px;">
+                <option value="">-- Add Stock --</option>
+                <option value="NIFTY">NIFTY 50 INDEX</option>
+                <option value="RELIANCE">RELIANCE INDUSTRIES</option>
+                <option value="TCS">TATA CONSULTANCY SERVICES</option>
+                <option value="INFY">INFOSYS</option>
+                <option value="HDFCBANK">HDFC BANK</option>
+                <option value="SBIN">STATE BANK OF INDIA</option>
+                <option value="ICICIBANK">ICICI BANK</option>
+                <option value="TATAMOTORS">TATA MOTORS</option>
+                <option value="WIPRO">WIPRO</option>
+                <option value="BAJFINANCE">BAJAJ FINANCE</option>
+              </select>
+              <button class="btn btn-primary" id="watchlist-add-btn" style="font-size:0.78rem;padding:8px 16px;">+ Add to Watchlist</button>
+            </div>
+          </div>
+          <div class="watchlist-grid" id="watchlist-grid"></div>
+          <p class="watchlist-empty-text" id="watchlist-empty-msg">
+            No stocks in your watchlist. Add stocks using the selector above.
+          </p>
+        </div>
+      </div><!-- end port-watchlist -->
+
+    </div><!-- end #view-portfolio -->
+
+    <!-- SEBI Disclaimer -->
+    <footer class="simulator-disclaimer-card">
+      <p><strong>SEBI/Educational Warning:</strong> TradeXP Paper Trading Terminal is a virtual learning sandbox. All capital (₹10,00,000), margin, orders, and holdings are purely simulated. No real money is traded and no interaction with NSE/BSE occurs.</p>
+    </footer>
+
+    <!-- Mobile Bottom Nav -->
+    <div class="bottom-nav-bar" id="bottom-nav-bar">
+      <a href="index.html" class="bottom-nav-item"><span class="bnav-icon">🏠</span><span class="bnav-label">Home</span></a>
+      <a href="dashboard.html" class="bottom-nav-item"><span class="bnav-icon">🎓</span><span class="bnav-label">Learn</span></a>
+      <a href="research.html" class="bottom-nav-item"><span class="bnav-icon">🔍</span><span class="bnav-label">Research</span></a>
+      <a href="games.html" class="bottom-nav-item"><span class="bnav-icon">🎮</span><span class="bnav-label">Games</span></a>
+      <a href="ai.html" class="bottom-nav-item"><span class="bnav-icon">🤖</span><span class="bnav-label">Mentor</span></a>
+    </div>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="paper-trading.js"></script>
+  <script src="sidebar-nav.js"></script>
+</body>
+</html>
