@@ -66,3 +66,4 @@ As part of **TradeXP V6**, the codebase is being transitioned from an accumulate
 3. **Configure Redirect**: Add route redirect in `vercel.json` from `/course-journey` to `/dashboard.html`.
 4. **Clean Assets & Code**: Delete obsolete `journey.js`, `journey.css`, `course-journey.html`, and unreferenced 3D images.
 5. **Update Test Expectations**: Replace tests expecting 3D assets with tests verifying the horizontal module architecture.
+

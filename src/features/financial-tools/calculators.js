@@ -68,3 +68,4 @@ export function calculateRiskReward(entryPrice, targetPrice, stopLossPrice) {
 if (typeof window !== 'undefined') {
   window.TradeXPCalculators = { calculateSIP, calculateLumpsum, calculateSWP, calculateRiskReward };
 }
+

@@ -47,3 +47,4 @@ If a critical defect occurs in production:
    git revert <BAD_COMMIT_SHA>
    git push origin main
    ```
+

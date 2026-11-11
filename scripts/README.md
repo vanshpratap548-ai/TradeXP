@@ -15,3 +15,4 @@ Validates JavaScript syntax and database integrity across all course modules and
 ```bash
 node scripts/validate.cjs
 ```
+

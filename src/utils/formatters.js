@@ -34,3 +34,4 @@ export function formatStreak(days) {
 if (typeof window !== 'undefined') {
   window.TradeXPFormatters = { formatINR, formatPercentage, formatXP, formatStreak };
 }
+
