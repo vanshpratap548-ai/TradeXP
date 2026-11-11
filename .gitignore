@@ -5,3 +5,4 @@ venv/
 .env
 .backups/
 scratch/
+.DS_Store

@@ -1,8 +1,9 @@
 /**
- * TradeXP Course & Database Integrity Validator
+ * TradeXP Course & Database Integrity Validator (V7 Modular)
  */
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 
 const root = path.resolve(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -19,14 +20,28 @@ const criticalFiles = [
   'assessment.js',
   'auth.js',
   'search.js',
-  'theme.js'
+  'theme.js',
+  'src/features/academy/courses/registry.js',
+  'src/features/academy/dashboard/dashboard.js',
+  'src/features/academy/lesson-player/lesson.js',
+  'src/features/academy/assessments/assessment.js',
+  'src/features/academy/progress/progress-sync.js',
+  'src/features/authentication/auth.js',
+  'src/features/financial-tools/calculators.js',
+  'src/features/academy/progress-model.js',
+  'src/utils/formatters.js'
 ];
 
 let errors = 0;
 for (const file of criticalFiles) {
   try {
+    const fullPath = path.join(root, file);
     const code = read(file);
-    new Function(code);
+    if (code.includes('export ')) {
+      execSync(`node --check "${fullPath}"`);
+    } else {
+      new Function(code);
+    }
     console.log(`  ✓ ${file} syntax valid`);
   } catch (err) {
     console.error(`  ✗ ${file} syntax error:`, err.message);
